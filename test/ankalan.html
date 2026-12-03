@@ -174,7 +174,7 @@
       };
 
       let app = {
-        tab:"form", emode:"single", sub:"गणित", openDet:true, openAsk:false, openAdd:false, idx:0, q:"", dSub:"सभी", dQ:"", status:"",
+        tab:"form", emode:"single", sub:"गणित", openDet:true, openAsk:false, openAdd:false, idx:0, q:"", dSub:"सभी", dQ:"", status:"Firebase से डेटा लोड हो रहा है...",
         common:Object.assign({block:"",sankul:"",school:"",dise:"",teacher:"",desig:"",mobile:""}, getJ(K.C,{})),
         stObj:null, roster:[], forms:[], stuSubs:[]
       };
@@ -183,16 +183,18 @@
       loadSub("गणित");
       const saveAll = () => { setJ(K.C, app.common); setJ(K.S(app.sub), app.stObj); };
 
-      async function loadFromFirebase() {
-        app.status = "Firebase से डेटा लोड हो रहा है...";
-        render();
+      async function safeGetDocs(colName) {
         try {
-          const [studSnap, formsSnap, stuSubSnap] = await Promise.all([
-            getDocs(collection(db, "students")),
-            getDocs(collection(db, "ankan_forms")),
-            getDocs(collection(db, "student_submissions"))
-          ]);
+          return await getDocs(collection(db, colName));
+        } catch (e) {
+          console.warn(`Collection ${colName} error:`, e);
+          return null;
+        }
+      }
 
+      async function loadFromFirebase() {
+        const studSnap = await safeGetDocs("students");
+        if (studSnap) {
           const loadedRoster = [];
           studSnap.forEach((docSnap) => {
             const d = docSnap.data();
@@ -212,7 +214,23 @@
             }
           });
           app.roster = loadedRoster;
+          if (app.common.dise.trim()) {
+            ldStuds(false);
+          } else {
+            app.status = `✔ Firebase से कक्षा 9 के ${app.roster.length} विद्यार्थी लोड हुए। UDISE Code डालकर खोजें।`;
+          }
+          render();
+        } else {
+          app.status = "ℹ 'students' लोड नहीं हो सका। UDISE या नाम मैन्युअल भर सकते हैं।";
+          render();
+        }
 
+        const [formsSnap, stuSubSnap] = await Promise.all([
+          safeGetDocs("ankan_forms"),
+          safeGetDocs("student_submissions")
+        ]);
+
+        if (formsSnap) {
           const loadedForms = [];
           formsSnap.forEach((docSnap) => {
             const d = docSnap.data();
@@ -236,7 +254,9 @@
             });
           });
           app.forms = loadedForms;
+        }
 
+        if (stuSubSnap) {
           const loadedStuSubs = [];
           stuSubSnap.forEach((docSnap) => {
             const d = docSnap.data();
@@ -259,16 +279,8 @@
             });
           });
           app.stuSubs = loadedStuSubs;
-
-          if (app.common.dise.trim()) {
-            ldStuds(false);
-          } else {
-            app.status = `✔ Firebase से कक्षा 9 के ${app.roster.length} विद्यार्थी लोड हुए। UDISE Code डालकर खोजें।`;
-          }
-        } catch (err) {
-          console.error("Firebase load error:", err);
-          app.status = "❌ Firebase से डेटा लोड नहीं हो सका: " + (err.message || "Firestore Rules जाँचें");
         }
+
         render();
       }
 
@@ -410,7 +422,7 @@
           const disInp=document.getElementById("f-dis");
           if(disInp) disInp.value=val;
           saveAll();
-          if(val.length===11) ldStuds(false);
+          if(val.length===11) ldStuds(true);
         });
         on("ld-st","click",()=>ldStuds(true));
         on("f-sch","input",e=>{app.common.school=e.target.value;saveAll();});
@@ -447,8 +459,9 @@
         document.querySelectorAll("[data-sm]").forEach(i=>i.addEventListener("input",e=>{
           app.stObj.st[app.idx].marks[Number(e.target.dataset.sm)]=e.target.value; saveAll();
           const s=calc(app.stObj), t=s.tots[app.idx];
-          document.getElementById("s-tot").textContent=t!==null?fmt(t):"—";
-          document.getElementById("s-gr").textContent=s.gr[app.idx]||"अपूर्ण";
+          const totEl=document.getElementById("s-tot"), grEl=document.getElementById("s-gr");
+          if(totEl) totEl.textContent=t!==null?fmt(t):"—";
+          if(grEl) grEl.textContent=s.gr[app.idx]||"अपूर्ण";
         }));
         document.querySelectorAll("[data-ab]").forEach(b=>b.addEventListener("click",()=>{ const c=Number(b.dataset.ab); app.stObj.st[app.idx].marks[c]=(app.stObj.st[app.idx].marks[c]||"").trim()==="अ"?"":"अ"; saveAll(); render(); }));
         on("sv-one","click",saveOne);
@@ -582,6 +595,8 @@
         }
       });
 
+      // तुरंत UI render करें ताकि स्क्रीन खाली न दिखे, फिर Firebase से डेटा लाएँ
+      render();
       loadFromFirebase();
     </script>
   </body>
