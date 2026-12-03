@@ -271,128 +271,154 @@
         app.loading = true;
         app.status = "🔍 खोज रहे हैं...";
         render();
+
+        let schoolName = "", block = "", sankul = "";
+        let students = [];
+        let permError = false;
+
+        // 1. School doc (ignore permission error)
         try {
-          // 1. School doc by UDISE as document ID
           const schoolRef = doc(db, "schools", code);
           const schoolSnap = await getDoc(schoolRef);
-          let schoolName = "", block = "", sankul = "";
           if(schoolSnap.exists()) {
             const data = schoolSnap.data();
             schoolName = data.name || data.schoolName || data.school || "";
             block = data.block || "";
             sankul = data.sankul || data.cluster || "";
           }
-
-          // 2. Students for this school (class 9)
-          // Try multiple possible collection / field names for compatibility
-          let students = [];
-          const tryQueries = [
-            { col: "students", field: "diseCode" },
-            { col: "students", field: "udise" },
-            { col: "students", field: "dise" },
-            { col: "roster", field: "diseCode" },
-            { col: "roster", field: "udise" }
-          ];
-
-          for(const qdef of tryQueries) {
-            try {
-              const q = query(collection(db, qdef.col), where(qdef.field, "==", code), limit(200));
-              const snap = await getDocs(q);
-              if(!snap.empty) {
-                students = snap.docs.map(d => {
-                  const x = d.data();
-                  return {
-                    id: d.id,
-                    name: x.studentName || x.name || x.student_name || "",
-                    roll: x.samagraId || x.samagra || x.roll || x.rollNo || "",
-                    samagraId: x.samagraId || x.samagra || x.roll || "",
-                    fatherName: x.fatherName || x.father || x.father_name || "",
-                    motherName: x.motherName || x.mother || "",
-                    gender: x.gender || "",
-                    class: x.class || x.cls || ""
-                  };
-                }).filter(s => !s.class || String(s.class).includes("9") || String(s.class)==="9");
-                if(students.length) break;
-              }
-            } catch(e) { /* try next */ }
-          }
-
-          // Also try subcollection schools/{code}/students
-          if(!students.length) {
-            try {
-              const subSnap = await getDocs(collection(db, "schools", code, "students"));
-              if(!subSnap.empty) {
-                students = subSnap.docs.map(d => {
-                  const x = d.data();
-                  return {
-                    id: d.id,
-                    name: x.studentName || x.name || "",
-                    roll: x.samagraId || x.samagra || x.roll || "",
-                    samagraId: x.samagraId || x.samagra || x.roll || "",
-                    fatherName: x.fatherName || x.father || "",
-                    motherName: x.motherName || "",
-                    gender: x.gender || ""
-                  };
-                });
-              }
-            } catch(e) {}
-          }
-
-          // Update common
-          app.common.dise = code;
-          if(schoolName) app.common.school = schoolName;
-          if(block) app.common.block = block;
-          if(sankul) app.common.sankul = sankul;
-          saveAll();
-
-          // Load students into form
-          const C = app.stObj.ch.length;
-          if(students.length) {
-            app.stObj.st = students.map(s => ({
-              id: s.id || uid("stu"),
-              name: s.name,
-              roll: s.roll || s.samagraId,
-              samagraId: s.samagraId || s.roll,
-              fatherName: s.fatherName || "",
-              motherName: s.motherName || "",
-              gender: s.gender || "",
-              marks: Array(C).fill("")
-            }));
-            app.idx = 0;
-            app.status = "✔ " + students.length + " विद्यार्थी लोड हुए" + (schoolName ? " · " + schoolName : "");
-            say(app.status, "ok");
-          } else {
-            // Keep existing empty rows, just set school info
-            if(schoolName) {
-              app.status = "ℹ स्कूल मिला: " + schoolName + " — विद्यार्थी सूची खाली है। आप मैन्युअली जोड़ सकते हैं।";
-              say(app.status, "warn");
-            } else {
-              app.status = "ℹ इस UDISE कोड पर स्कूल/विद्यार्थी नहीं मिले। नाम मैन्युअली भरें।";
-              say(app.status, "warn");
-            }
-          }
-        } catch(err) {
-          console.error(err);
-          app.status = "त्रुटि: " + (err.message || "डेटा लोड नहीं हो सका");
-          say(app.status, "err");
-        } finally {
-          app.loading = false;
-          render();
+        } catch(e) {
+          if(String(e.message||"").includes("permission") || String(e.code||"").includes("permission")) permError = true;
+          console.warn("School read:", e.message);
         }
+
+        // 2. Students - try multiple collection/field combinations
+        const tryQueries = [
+          { col: "students", field: "diseCode" },
+          { col: "students", field: "udise" },
+          { col: "students", field: "dise" },
+          { col: "roster", field: "diseCode" },
+          { col: "roster", field: "udise" },
+          { col: "students", field: "udiseCode" }
+        ];
+
+        for(const qdef of tryQueries) {
+          try {
+            const q = query(collection(db, qdef.col), where(qdef.field, "==", code), limit(200));
+            const snap = await getDocs(q);
+            if(!snap.empty) {
+              students = snap.docs.map(d => {
+                const x = d.data();
+                return {
+                  id: d.id,
+                  name: x.studentName || x.name || x.student_name || "",
+                  roll: x.samagraId || x.samagra || x.roll || x.rollNo || "",
+                  samagraId: x.samagraId || x.samagra || x.roll || "",
+                  fatherName: x.fatherName || x.father || x.father_name || "",
+                  motherName: x.motherName || x.mother || "",
+                  gender: x.gender || "",
+                  class: x.class || x.cls || ""
+                };
+              }).filter(s => !s.class || String(s.class).includes("9") || String(s.class)==="9");
+              if(students.length) break;
+            }
+          } catch(e) {
+            if(String(e.message||"").includes("permission") || String(e.code||"").includes("permission")) permError = true;
+            // continue to next query
+          }
+        }
+
+        // 3. Subcollection schools/{code}/students
+        if(!students.length) {
+          try {
+            const subSnap = await getDocs(collection(db, "schools", code, "students"));
+            if(!subSnap.empty) {
+              students = subSnap.docs.map(d => {
+                const x = d.data();
+                return {
+                  id: d.id,
+                  name: x.studentName || x.name || "",
+                  roll: x.samagraId || x.samagra || x.roll || "",
+                  samagraId: x.samagraId || x.samagra || x.roll || "",
+                  fatherName: x.fatherName || x.father || "",
+                  motherName: x.motherName || "",
+                  gender: x.gender || ""
+                };
+              });
+            }
+          } catch(e) {
+            if(String(e.message||"").includes("permission") || String(e.code||"").includes("permission")) permError = true;
+          }
+        }
+
+        // Update common fields
+        app.common.dise = code;
+        if(schoolName) app.common.school = schoolName;
+        if(block) app.common.block = block;
+        if(sankul) app.common.sankul = sankul;
+        saveAll();
+
+        // Load students
+        const C = app.stObj.ch.length;
+        if(students.length) {
+          app.stObj.st = students.map(s => ({
+            id: s.id || uid("stu"),
+            name: s.name || "",
+            roll: s.roll || s.samagraId || "",
+            samagraId: s.samagraId || s.roll || "",
+            fatherName: s.fatherName || "",
+            motherName: s.motherName || "",
+            gender: s.gender || "",
+            marks: Array(C).fill("")
+          }));
+          app.idx = 0;
+          app.status = "✔ " + students.length + " विद्यार्थी लोड हुए" + (schoolName ? " · " + schoolName : "");
+          say(app.status, "ok");
+        } else {
+          if(schoolName) {
+            app.status = "ℹ स्कूल मिला: " + schoolName + " — विद्यार्थी सूची नहीं मिली। मैन्युअली जोड़ें।";
+            say(app.status, "warn");
+          } else if(permError) {
+            app.status = "⚠ Permission issue — Firebase Rules में schools/students read allow करें। नाम मैन्युअली भर सकते हैं।";
+            say(app.status, "warn");
+          } else {
+            app.status = "ℹ इस UDISE पर स्कूल/विद्यार्थी नहीं मिले। नाम मैन्युअली भरें।";
+            say(app.status, "warn");
+          }
+        }
+
+        app.loading = false;
+        render();
+      }
+
+      // Remove undefined / null values so Firestore setDoc does not fail
+      function cleanForFirestore(obj) {
+        if (obj === null || obj === undefined) return null;
+        if (Array.isArray(obj)) return obj.map(cleanForFirestore);
+        if (typeof obj === "object" && obj.constructor === Object) {
+          const out = {};
+          for (const [k, v] of Object.entries(obj)) {
+            if (v === undefined) continue;
+            const cleaned = cleanForFirestore(v);
+            if (cleaned !== undefined) out[k] = cleaned;
+          }
+          return out;
+        }
+        return obj;
       }
 
       async function saveStudentToFirebase(rec) {
-        // Save individual student mark record
         const id = rec.id || uid("stusub");
+        const payload = cleanForFirestore({ ...rec, id, updatedAt: new Date().toISOString() });
         const ref = doc(db, "studentMarks", id);
-        await setDoc(ref, { ...rec, id, updatedAt: new Date().toISOString() }, { merge: true });
+        await setDoc(ref, payload, { merge: true });
         return id;
       }
 
       async function saveFormToFirebase(formData) {
         const id = formData.id || uid("frm");
+        const payload = cleanForFirestore({ ...formData, id, updatedAt: new Date().toISOString() });
         const ref = doc(db, "classForms", id);
-        await setDoc(ref, { ...formData, id, updatedAt: new Date().toISOString() }, { merge: true });
+        await setDoc(ref, payload, { merge: true });
         return id;
       }
 
@@ -552,19 +578,51 @@
       async function saveOne(){
         const miss=missInfo(); if(miss.length){say("कृपया भरें: "+miss.join(", "),"err");return;}
         const stu=app.stObj.st[app.idx]; if(!stu||!stu.name.trim()){say("कृपया विद्यार्थी का नाम लिखें।","err");return;}
+        // Ensure student always has a stable id
+        if(!stu.id) { stu.id = uid("stu"); saveAll(); }
         const st=calc(app.stObj), d=snap(), t=st.tots[app.idx]??0, now=new Date().toISOString();
-        const rec={ id:uid("stusub"), block:d.block, sankul:d.sankul, school:d.school, dise:d.dise, teacher:d.teacher, desig:d.desig, mobile:d.mobile, cls:CLS, subject:app.sub, chapters:d.chapters, allotTotal:d.allotTotal, askedTotal:d.askedTotal, gradeLabel:st.gr[app.idx], createdAt:now, updatedAt:now, student:{id:stu.id,name:stu.name.trim(),roll:stu.roll.trim(),samagraId:(stu.samagraId||stu.roll).trim(),fatherName:stu.fatherName,marks:stu.marks,total:t} };
+        const rec = {
+          id: uid("stusub"),
+          block: d.block || "",
+          sankul: d.sankul || "",
+          school: d.school || "",
+          dise: d.dise || "",
+          teacher: d.teacher || "",
+          desig: d.desig || "",
+          mobile: d.mobile || "",
+          cls: CLS,
+          subject: app.sub,
+          chapters: d.chapters || [],
+          allotTotal: d.allotTotal ?? 0,
+          askedTotal: d.askedTotal ?? 0,
+          gradeLabel: st.gr[app.idx] || "अपूर्ण",
+          createdAt: now,
+          updatedAt: now,
+          student: {
+            id: String(stu.id || ""),
+            name: (stu.name || "").trim(),
+            roll: (stu.roll || "").trim(),
+            samagraId: (stu.samagraId || stu.roll || "").trim(),
+            fatherName: (stu.fatherName || "").trim(),
+            marks: Array.isArray(stu.marks) ? stu.marks.map(m => m == null ? "" : String(m)) : [],
+            total: t
+          }
+        };
         try {
           say("सेव हो रहा है...", "warn");
           const id = await saveStudentToFirebase(rec);
           rec.id = id;
-          const i=app.stuSubs.findIndex(x=>x.subject===rec.subject&&x.dise===rec.dise&&x.student?.id===rec.student.id);
+          const i = app.stuSubs.findIndex(x => x.subject===rec.subject && x.dise===rec.dise && x.student?.id===rec.student.id);
           if(i>=0) app.stuSubs[i]=rec; else app.stuSubs.unshift(rec);
           say('✔ विद्यार्थी "'+rec.student.name+'" Firebase में सेव हो गया।',"ok");
           render();
         } catch(err) {
           console.error(err);
-          say("सेव करने में त्रुटि: " + (err.message||""), "err");
+          let msg = err.message || "";
+          if(msg.includes("permission") || msg.includes("Missing or insufficient")) {
+            msg = "Permission denied — Firebase Security Rules में studentMarks collection के लिए write allow करें।";
+          }
+          say("सेव करने में त्रुटि: " + msg, "err");
         }
       }
 
@@ -577,7 +635,21 @@
       document.getElementById("submit-full-btn").addEventListener("click",async ()=>{
         const m=missInfo(); if(m.length){say("कृपया भरें: "+m.join(", "),"err");return;}
         const d=snap(); if(!d.students.length){say("कम से कम एक विद्यार्थी का नाम लिखें।","err");return;}
-        const now=new Date().toISOString(), f=Object.assign({},d,{id:uid("frm"),studentCount:d.students.length,createdAt:now,updatedAt:now});
+        const now=new Date().toISOString();
+        const f = {
+          ...d,
+          id: uid("frm"),
+          studentCount: d.students.length,
+          createdAt: now,
+          updatedAt: now,
+          block: d.block || "",
+          sankul: d.sankul || "",
+          school: d.school || "",
+          dise: d.dise || "",
+          teacher: d.teacher || "",
+          desig: d.desig || "",
+          mobile: d.mobile || ""
+        };
         try {
           say("जमा हो रहा है...", "warn");
           const id = await saveFormToFirebase(f);
@@ -586,7 +658,11 @@
           say("✔ कक्षा 9 ("+app.sub+") पूर्ण प्रपत्र Firebase में जमा हो गया।","ok");
         } catch(err) {
           console.error(err);
-          say("जमा करने में त्रुटि: " + (err.message||""), "err");
+          let msg = err.message || "";
+          if(msg.includes("permission") || msg.includes("Missing or insufficient")) {
+            msg = "Permission denied — Firebase Security Rules में classForms collection के लिए write allow करें।";
+          }
+          say("जमा करने में त्रुटि: " + msg, "err");
         }
       });
 
