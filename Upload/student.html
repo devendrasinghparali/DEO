@@ -1,4 +1,3 @@
-
 ---
 layout: null
 title: Student CSV Upload
@@ -73,6 +72,7 @@ button:disabled{background:#94a3b8}
   width:0%;
   height:100%;
   background:#16a34a;
+  transition: width 0.3s;
 }
 .small{font-size:12px;color:#64748b}
 </style>
@@ -100,9 +100,7 @@ button:disabled{background:#94a3b8}
 <div class="info">
   CSV में ये कॉलम होने चाहिए:
   <br><br>
-  Sr. No., Block, Sankul, School, Dise Code,
-  Samagra Id, Student Name, Father Name,
-  Mother Name, Gender, Class
+  <b>Sr. No., Block, Sankul, School, Dise Code, Samagra Id, Student Name, Father Name, Mother Name, Gender, Class</b>
 </div>
 
 <br>
@@ -123,18 +121,18 @@ button:disabled{background:#94a3b8}
 
 <script type="module">
 
-import { db, auth } from "./firebase-config.js";
+import { db, auth } from "../firebase-config.js";   // ← सही path
 
 import {
   collection,
   doc,
   writeBatch,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 import {
   onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const fileInput = document.getElementById("csvFile");
 const uploadBtn = document.getElementById("uploadBtn");
@@ -150,13 +148,11 @@ onAuthStateChanged(auth, user => {
 
   if(user){
     loginStatus.innerHTML =
-      "Login सफल: " + (user.email || "Authenticated User");
-
+      "✅ Login सफल: " + (user.email || "Authenticated User");
     uploadArea.style.display = "block";
   }else{
     loginStatus.innerHTML =
-      "कृपया पहले Firebase में Login करें।";
-
+      "❌ कृपया पहले Firebase में Login करें।";
     uploadArea.style.display = "none";
   }
 });
@@ -198,7 +194,6 @@ uploadBtn.addEventListener("click", async () => {
   }
 
   const file = fileInput.files[0];
-
   if(!file){
     alert("CSV फाइल चुनें।");
     return;
@@ -210,39 +205,29 @@ uploadBtn.addEventListener("click", async () => {
 
   try{
 
-    const result = await new Promise((resolve,reject) => {
-
-      Papa.parse(file,{
-        header:true,
-        skipEmptyLines:true,
+    const result = await new Promise((resolve, reject) => {
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
         transformHeader: normalizeHeader,
         complete: resolve,
         error: reject
       });
-
     });
 
     if(result.errors.length){
-      throw new Error("CSV पढ़ने में समस्या: " +
-        result.errors[0].message);
+      throw new Error("CSV पढ़ने में समस्या: " + result.errors[0].message);
     }
 
     const fields = result.meta.fields || [];
-
-    const missing = requiredColumns.filter(
-      col => !fields.includes(col)
-    );
+    const missing = requiredColumns.filter(col => !fields.includes(col));
 
     if(missing.length){
-      throw new Error(
-        "CSV में आवश्यक कॉलम नहीं मिले: " + missing.join(", ")
-      );
+      throw new Error("CSV में आवश्यक कॉलम नहीं मिले: " + missing.join(", "));
     }
 
     const rows = result.data.filter(row =>
-      Object.values(row).some(value =>
-        String(value || "").trim() !== ""
-      )
+      Object.values(row).some(value => String(value || "").trim() !== "")
     );
 
     if(!rows.length){
@@ -252,7 +237,7 @@ uploadBtn.addEventListener("click", async () => {
     const records = [];
     const seen = new Set();
 
-    for(let i=0;i<rows.length;i++){
+    for(let i = 0; i < rows.length; i++){
 
       const r = rows[i];
 
@@ -264,9 +249,7 @@ uploadBtn.addEventListener("click", async () => {
       const studentClass = String(r.class || "").trim();
 
       if(!student){
-        throw new Error(
-          "CSV की पंक्ति " + (i+2) + " में Student Name खाली है।"
-        );
+        throw new Error("CSV की पंक्ति " + (i+2) + " में Student Name खाली है।");
       }
 
       if(!samagra && (!dise || !school || !srno)){
@@ -276,16 +259,14 @@ uploadBtn.addEventListener("click", async () => {
         );
       }
 
+      // Unique ID बना रहे हैं
       const uniqueKey = samagra
         ? "samagra_" + dise + "_" + samagra
         : "school_" + dise + "_" + school + "_" + studentClass + "_" + srno;
 
       if(seen.has(uniqueKey)){
-        throw new Error(
-          "CSV में डुप्लीकेट रिकॉर्ड मिला: " + uniqueKey
-        );
+        throw new Error("CSV में डुप्लीकेट रिकॉर्ड मिला: " + uniqueKey);
       }
-
       seen.add(uniqueKey);
 
       records.push({
@@ -306,68 +287,50 @@ uploadBtn.addEventListener("click", async () => {
     }
 
     statusBox.innerHTML =
-      "कुल " + records.length +
-      " विद्यार्थी मिले। Firebase में अपलोड शुरू...";
+      "कुल " + records.length + " विद्यार्थी मिले। Firebase में अपलोड शुरू...";
 
     let uploaded = 0;
 
-    for(let i=0;i<records.length;i+=400){
+    // Batch में 400-400 करके अपलोड
+    for(let i = 0; i < records.length; i += 400){
 
       const batch = writeBatch(db);
-
-      const part = records.slice(i,i+400);
+      const part = records.slice(i, i + 400);
 
       part.forEach(record => {
+        const studentRef = doc(db, "students", record.id);
+        const { id, ...studentData } = record;
 
-        const studentRef = doc(
-          db,
-          "students",
-          record.id
-        );
-
-        const {id,...studentData} = record;
-
-        batch.set(studentRef,{
+        batch.set(studentRef, {
           ...studentData,
-          importedAt: serverTimestamp()
+          importedAt: serverTimestamp(),
+          uploadedBy: currentUser.email || currentUser.uid
         });
-
       });
 
       await batch.commit();
 
       uploaded += part.length;
-
-      const percent = Math.round(
-        (uploaded / records.length) * 100
-      );
-
+      const percent = Math.round((uploaded / records.length) * 100);
       bar.style.width = percent + "%";
 
       statusBox.innerHTML =
-        "अपलोड जारी है... " +
-        uploaded + " / " + records.length;
+        "अपलोड जारी है... " + uploaded + " / " + records.length;
     }
 
     statusBox.innerHTML =
-      "अपलोड सफल!<br><br>" +
+      "✅ अपलोड सफल!<br><br>" +
       "कुल विद्यार्थी: " + records.length +
       "<br>सफल अपलोड: " + uploaded +
-      "<br>Firebase Collection: students";
+      "<br>Firebase Collection: <b>students</b>";
 
     fileInput.value = "";
 
   }catch(error){
-
     console.error(error);
-
-    statusBox.innerHTML =
-      "त्रुटि: " + error.message;
-
+    statusBox.innerHTML = "❌ त्रुटि: " + error.message;
   }finally{
-
     uploadBtn.disabled = !fileInput.files.length;
-
   }
 
 });
