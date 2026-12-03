@@ -1,413 +1,234 @@
+
+---
+layout: null
+title: Student Login
+---
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DEO मॉनिटरिंग लॉगिन - मंदसौर नशा मुक्ति पोर्टल</title>
-    <style>
-        :root {
-            --primary: #ea580c;
-            --primary-dark: #c2410c;
-            --primary-light: #ffedd5;
-            --accent-green: #10b981;
-            --bg-body: #f8fafc;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-        }
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        .navbar {
-            background: linear-gradient(135deg, #9a3412, var(--primary));
-            color: white;
-            padding: 16px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
-        }
-        .navbar h1 { margin: 0; font-size: 19px; font-weight: 700; }
-        .btn-logout {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.4);
-            padding: 7px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 13px;
-        }
-        .btn-logout:hover { background: white; color: var(--primary-dark); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        .main-wrapper {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
+<title>Login | Student Management</title>
 
-        .login-card {
-            width: 100%;
-            max-width: 420px;
-            background: white;
-            padding: 35px 30px;
-            border-radius: 14px;
-            border-top: 5px solid var(--primary);
-            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
-        }
-        .login-card h2 {
-            margin: 0 0 6px 0;
-            color: var(--primary-dark);
-            text-align: center;
-            font-size: 22px;
-        }
-        .login-card p.subtitle {
-            margin: 0 0 24px 0;
-            text-align: center;
-            font-size: 13.5px;
-            color: var(--text-muted);
-        }
-        .form-group { margin-bottom: 16px; }
-        .form-group label {
-            display: block;
-            font-size: 13.5px;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #334155;
-        }
-        .form-control {
-            width: 100%;
-            padding: 11px 13px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14.5px;
-        }
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
-        }
-        .btn-login {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 15.5px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 6px;
-        }
-        .btn-login:hover { opacity: 0.95; }
+<style>
+*{box-sizing:border-box}
 
-        .selection-container {
-            width: 100%;
-            max-width: 950px;
-            display: none;
-        }
-        .welcome-banner {
-            background: white;
-            padding: 22px 26px;
-            border-radius: 12px;
-            border-left: 5px solid var(--primary);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            margin-bottom: 24px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-        .welcome-banner h2 { margin: 0; font-size: 20px; color: var(--text-main); }
-        .welcome-banner p { margin: 4px 0 0 0; font-size: 13.5px; color: var(--text-muted); }
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eef3f8;
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+}
 
-        .stats-row {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-        .mini-stat {
-            background: var(--primary-light);
-            padding: 8px 14px;
-            border-radius: 8px;
-            text-align: center;
-        }
-        .mini-stat strong { display: block; font-size: 18px; color: var(--primary-dark); }
-        .mini-stat span { font-size: 11.5px; color: #7c2d12; font-weight: 600; }
+.login-box{
+ width:100%;
+ max-width:380px;
+ background:white;
+ padding:30px 24px;
+ border-radius:15px;
+ box-shadow:0 5px 25px #0001;
+}
 
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-            gap: 22px;
-            margin-bottom: 24px;
-        }
-        .report-option-card {
-            background: white;
-            border: 2px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 24px 20px;
-            text-decoration: none;
-            color: inherit;
-            transition: all 0.25s ease;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-        }
-        .report-option-card:hover {
-            border-color: var(--primary);
-            transform: translateY(-3px);
-        }
-        .icon-circle {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: var(--primary-light);
-            color: var(--primary-dark);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            margin-bottom: 14px;
-        }
-        .icon-circle.green { background: #dcfce7; color: #15803d; }
-        .report-option-card h3 { margin: 0 0 6px 0; font-size: 17px; color: var(--text-main); }
-        .report-option-card p { margin: 0 0 16px 0; font-size: 13px; color: var(--text-muted); line-height: 1.4; }
-        .open-link { font-weight: 700; font-size: 13.5px; color: var(--primary); display: inline-flex; align-items: center; gap: 6px; }
+.logo{
+ width:65px;
+ height:65px;
+ background:#0b3c5d;
+ color:white;
+ border-radius:50%;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-size:30px;
+ margin:0 auto 15px;
+}
 
-        .summary-card {
-            background: white;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
-        }
-        .summary-card h3 { margin: 0 0 14px 0; font-size: 17px; color: var(--primary-dark); border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-        
-        .table-wrapper { width: 100%; overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-        th { background: #f1f5f9; color: #334155; padding: 10px 12px; text-align: left; font-weight: 700; border-bottom: 2px solid #cbd5e1; }
-        td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #334155; }
-        tr:hover { background-color: #f8fafc; }
-        .total-row { font-weight: 700; background: #fff7ed; }
-    </style>
+h2{
+ text-align:center;
+ color:#0b3c5d;
+ margin:10px 0;
+}
+
+.subtitle{
+ text-align:center;
+ color:#64748b;
+ font-size:14px;
+ margin-bottom:25px;
+}
+
+label{
+ display:block;
+ margin:14px 0 7px;
+ font-size:14px;
+ font-weight:bold;
+}
+
+input{
+ width:100%;
+ padding:13px;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ font-size:16px;
+ outline:none;
+}
+
+input:focus{
+ border-color:#0b3c5d;
+}
+
+button{
+ width:100%;
+ padding:14px;
+ margin-top:22px;
+ background:#0b3c5d;
+ color:white;
+ border:0;
+ border-radius:8px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:disabled{
+ opacity:.6;
+}
+
+#message{
+ text-align:center;
+ font-size:14px;
+ margin-top:15px;
+ color:#dc2626;
+}
+
+.footer{
+ text-align:center;
+ font-size:12px;
+ color:#94a3b8;
+ margin-top:25px;
+}
+</style>
 </head>
+
 <body>
 
-<nav class="navbar">
-    <h1>📊 मंदसौर नशा मुक्ति अभियान - मॉनिटरिंग पोर्टल</h1>
-    <button id="navLogoutBtn" class="btn-logout" style="display: none;" onclick="logout()">लॉग आउट</button>
-</nav>
+<div class="login-box">
 
-<div class="main-wrapper">
-    <div id="loginCard" class="login-card">
-        <h2>ऑफिसर लॉगिन</h2>
-        <p class="subtitle">जिला एवं विकासखण्ड स्तरीय मॉनिटरिंग डैशबोर्ड</p>
-        
-        <div class="form-group">
-            <label>ऑफिसर ईमेल आईडी:</label>
-            <input type="email" id="emailInput" class="form-control" placeholder="example@gmail.com">
-        </div>
-        <div class="form-group">
-            <label>पासवर्ड:</label>
-            <input type="password" id="passwordInput" class="form-control" placeholder="पासवर्ड दर्ज करें">
-        </div>
-        <button class="btn-login" onclick="loginWithEmail()">लॉगिन करें →</button>
-        <p id="loginError" style="color: #dc2626; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 600;"></p>
-        
-        <div style="text-align: center; margin-top: 18px;">
-            <a href="index.html" style="color: var(--primary-dark); text-decoration: none; font-size: 13.5px; font-weight: 600;">← मुख्य पोर्टल पर वापस जाएं</a>
-        </div>
-    </div>
+<div class="logo">🎓</div>
 
-    <div id="selectionSection" class="selection-container">
-        <div class="welcome-banner">
-            <div>
-                <h2>स्वागत है! आप कौन सी रिपोर्ट देखना चाहते हैं?</h2>
-                <p id="loggedUserEmail">लॉगिन सफल</p>
-            </div>
-            <div class="stats-row">
-                <div class="mini-stat">
-                    <strong id="totalRegStat">0</strong>
-                    <span>कुल पंजीकृत छात्र</span>
-                </div>
-                <div class="mini-stat" style="background: #dcfce7;">
-                    <strong id="totalTestStat" style="color: #15803d;">0</strong>
-                    <span style="color: #166534;">संपन्न टेस्ट</span>
-                </div>
-            </div>
-        </div>
+<h2>Student Login</h2>
 
-        <div class="cards-grid">
-            <a href="registered_report-v2.html" class="report-option-card">
-                <div>
-                    <div class="icon-circle">👨‍🎓</div>
-                    <h3>1. पंजीकृत छात्र रिपोर्ट</h3>
-                    <p>ब्लॉक, संकुल, स्कूल और कक्षा के अनुसार कुल पंजीकृत छात्रों की सूची देखें और Excel डाउनलोड करें।</p>
-                </div>
-                <span class="open-link">पंजीकृत रिपोर्ट खोलें →</span>
-            </a>
-
-            <a href="assessment_report-v2.html" class="report-option-card">
-                <div>
-                    <div class="icon-circle green">✅</div>
-                    <h3>2. संपन्न टेस्ट रिपोर्ट</h3>
-                    <p>जिन छात्रों ने प्रश्नोत्तरी पूर्ण कर ली है, उनके प्राप्तांक (Score) देखें और Excel डाउनलोड करें।</p>
-                </div>
-                <span class="open-link" style="color: #15803d;">टेस्ट रिपोर्ट खोलें →</span>
-            </a>
-        </div>
-
-        <div class="summary-card">
-            <h3>📍 ब्लॉक-वार प्रगति संख्या (District & Block Summary)</h3>
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>क्रम.</th>
-                            <th>विकासखण्ड (Block Name)</th>
-                            <th>पंजीकृत छात्र संख्या</th>
-                            <th>संपन्न टेस्ट संख्या</th>
-                        </tr>
-                    </thead>
-                    <tbody id="summaryTableBody">
-                        <tr><td colspan="4" style="text-align: center; color: #64748b; padding: 20px;">डेटा लोड हो रहा है...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+<div class="subtitle">
+विद्यार्थी डेटा प्रबंधन प्रणाली
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<form id="loginForm">
 
-<script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyBFgXs1IxALTNoZXgxEW6MkSrq-Q7dguhw",
-        authDomain: "mandsaur-nashamukt.firebaseapp.com",
-        projectId: "mandsaur-nashamukt",
-        storageBucket: "mandsaur-nashamukt.firebasestorage.app",
-        messagingSenderId: "786976421007",
-        appId: "1:786976421007:web:867af9a4f5c72d2a772cfa",
-        measurementId: "G-LQM8SBLMF8"
-    };
+<label>Email Address</label>
+<input
+ type="email"
+ id="email"
+ placeholder="अपना Email लिखें"
+ required
+ autocomplete="username"
+>
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
+<label>Password</label>
+<input
+ type="password"
+ id="password"
+ placeholder="अपना Password लिखें"
+ required
+ autocomplete="current-password"
+>
 
-    const blocksList = ["Mandsaur", "Malhargarh", "Sitamau", "Garoth", "Bhanpura"];
+<button type="submit" id="loginBtn">
+Login करें
+</button>
 
-    auth.onAuthStateChanged(async (user) => {
-        if (user) {
-            document.getElementById('loginCard').style.display = 'none';
-            document.getElementById('selectionSection').style.display = 'block';
-            document.getElementById('navLogoutBtn').style.display = 'block';
-            document.getElementById('loggedUserEmail').innerText = "लॉगिन आईडी: " + user.email;
-            loadDistrictSummaryFast();
-        } else {
-            document.getElementById('loginCard').style.display = 'block';
-            document.getElementById('selectionSection').style.display = 'none';
-            document.getElementById('navLogoutBtn').style.display = 'none';
-        }
-    });
+<div id="message"></div>
 
-    async function loadDistrictSummaryFast() {
-        let blockData = {};
-        blocksList.forEach(b => {
-            blockData[b] = { reg: 0, test: 0 };
-        });
+</form>
 
-        let totalReg = 0;
-        let totalTest = 0;
+<div class="footer">
+Student Management System
+</div>
 
-        try {
-            // 1. सभी पंजीकृत छात्र एक साथ लोड करके ब्लॉक के हिसाब से गिनना
-            const regSnap = await db.collection("students").get();
-            regSnap.forEach(doc => {
-                const b = doc.data().blockName;
-                if (blockData[b]) {
-                    blockData[b].reg++;
-                }
-                totalReg++;
-            });
-        } catch (e) {
-            console.error("Students load error:", e);
-        }
+</div>
 
-        try {
-            // 2. सभी संपन्न टेस्ट एक साथ लोड करके ब्लॉक के हिसाब से गिनना
-            const testSnap = await db.collection("assessments").get();
-            testSnap.forEach(doc => {
-                const s = doc.data().studentDetails || {};
-                const b = s.blockName;
-                if (blockData[b]) {
-                    blockData[b].test++;
-                }
-                totalTest++;
-            });
-        } catch (e) {
-            console.error("Assessments load error:", e);
-        }
+<script type="module">
 
-        let summaryRowsHtml = "";
-        blocksList.forEach((bName, i) => {
-            const rCount = blockData[bName].reg;
-            const tCount = blockData[bName].test;
-            summaryRowsHtml += `
-                <tr>
-                    <td>${i + 1}</td>
-                    <td><b>${bName}</b></td>
-                    <td>${rCount.toLocaleString('en-IN')}</td>
-                    <td><span style="color: #15803d; font-weight: 700;">${tCount.toLocaleString('en-IN')}</span></td>
-                </tr>
-            `;
-        });
+import { auth } from "./firebase-config.js";
 
-        summaryRowsHtml += `
-            <tr class="total-row">
-                <td>-</td>
-                <td><b>संपूर्ण जिला कुल (Total District)</b></td>
-                <td><b>${totalReg.toLocaleString('en-IN')}</b></td>
-                <td><b style="color: #15803d;">${totalTest.toLocaleString('en-IN')}</b></td>
-            </tr>
-        `;
+import {
+ signInWithEmailAndPassword,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-        document.getElementById('totalRegStat').innerText = totalReg.toLocaleString('en-IN');
-        document.getElementById('totalTestStat').innerText = totalTest.toLocaleString('en-IN');
-        document.getElementById('summaryTableBody').innerHTML = summaryRowsHtml;
-    }
+// पहले से Login होने पर Dashboard खोलें
+onAuthStateChanged(auth, user => {
+ if(user){
+   window.location.replace("students-upload.html");
+ }
+});
 
-    function loginWithEmail() {
-        const email = document.getElementById('emailInput').value.trim();
-        const password = document.getElementById('passwordInput').value.trim();
-        const errEl = document.getElementById('loginError');
+// Login प्रक्रिया
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginBtn = document.getElementById("loginBtn");
 
-        if (!email || !password) {
-            errEl.innerText = "कृपया ईमेल और पासवर्ड दोनों दर्ज करें!";
-            return;
-        }
-        errEl.innerText = "कृपया प्रतीक्षा करें, लॉगिन हो रहा है...";
-        auth.signInWithEmailAndPassword(email, password).catch(err => {
-            errEl.innerText = "लॉगिन असफल: " + err.message;
-        });
-    }
+form.addEventListener("submit", async (e) => {
 
-    function logout() {
-        auth.signOut();
-    }
+ e.preventDefault();
+
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ loginBtn.disabled = true;
+ loginBtn.innerText = "Login हो रहा है...";
+ message.innerText = "";
+
+ try{
+
+   await signInWithEmailAndPassword(
+     auth,
+     email,
+     password
+   );
+
+   message.style.color = "green";
+   message.innerText = "Login सफल!";
+
+   window.location.replace("students-upload.html");
+
+ }catch(error){
+
+   message.style.color = "red";
+
+   if(
+     error.code === "auth/invalid-credential" ||
+     error.code === "auth/wrong-password" ||
+     error.code === "auth/user-not-found"
+   ){
+     message.innerText = "Email या Password गलत है।";
+   }
+   else if(error.code === "auth/too-many-requests"){
+     message.innerText = "बहुत अधिक प्रयास हुए हैं। कुछ देर बाद कोशिश करें।";
+   }
+   else{
+     message.innerText = "Login नहीं हुआ: " + error.message;
+   }
+
+   loginBtn.disabled = false;
+   loginBtn.innerText = "Login करें";
+
+ }
+
+});
+
 </script>
 
 </body>
