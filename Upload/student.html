@@ -121,10 +121,9 @@ button:disabled{background:#94a3b8}
 
 <script type="module">
 
-import { db, auth } from "../firebase-config.js";   // ← सही path
+import { db, auth } from "../firebase-config.js";
 
 import {
-  collection,
   doc,
   writeBatch,
   serverTimestamp
@@ -247,25 +246,33 @@ uploadBtn.addEventListener("click", async () => {
       const school = String(r.school || "").trim();
       const student = String(r.studentname || "").trim();
       const studentClass = String(r.class || "").trim();
+      const father = String(r.fathername || "").trim();
 
       if(!student){
         throw new Error("CSV की पंक्ति " + (i+2) + " में Student Name खाली है।");
       }
 
-      if(!samagra && (!dise || !school || !srno)){
-        throw new Error(
-          "पंक्ति " + (i+2) +
-          " में Samagra Id खाली है। ऐसे रिकॉर्ड के लिए Dise Code, School और Sr. No. जरूरी हैं।"
-        );
+      // ✅ नया Unique Key Logic (डुप्लीकेट समस्या हल)
+      let uniqueKey;
+
+      const isValidSamagra = samagra && 
+                             samagra !== "0" && 
+                             samagra !== "000000000" && 
+                             samagra !== "0000000000" &&
+                             samagra.length >= 8;
+
+      if (isValidSamagra) {
+        // सही Samagra Id है
+        uniqueKey = "samagra_" + dise + "_" + samagra;
+      } else {
+        // Dummy / खाली Samagra Id → School + Class + Sr.No. + Name से unique बनाएँ
+        uniqueKey = "school_" + dise + "_" + school + "_" + studentClass + "_" + srno + "_" + student;
       }
 
-      // Unique ID बना रहे हैं
-      const uniqueKey = samagra
-        ? "samagra_" + dise + "_" + samagra
-        : "school_" + dise + "_" + school + "_" + studentClass + "_" + srno;
-
       if(seen.has(uniqueKey)){
-        throw new Error("CSV में डुप्लीकेट रिकॉर्ड मिला: " + uniqueKey);
+        throw new Error(
+          "CSV में डुप्लीकेट रिकॉर्ड मिला (पंक्ति " + (i+2) + "): " + uniqueKey
+        );
       }
       seen.add(uniqueKey);
 
@@ -279,7 +286,7 @@ uploadBtn.addEventListener("click", async () => {
         "Dise Code": dise,
         "Samagra Id": samagra,
         "Student Name": student,
-        "Father Name": String(r.fathername || "").trim(),
+        "Father Name": father,
         "Mother Name": String(r.mothername || "").trim(),
         "Gender": String(r.gender || "").trim(),
         "Class": studentClass
