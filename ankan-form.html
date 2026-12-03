@@ -10,10 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
-  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script defer src="firebase-config.js"></script>
-
   <style>
     :root {
       --ink: #14213d; --ink-soft: #3d4a63; --muted: #6b7690;
@@ -129,9 +125,9 @@
         <p>अर्द्धवार्षिक परीक्षा में बच्चों को प्राप्त अंकों का चेप्टर / अध्याय अनुसार विवरण</p>
       </div>
       <nav class="nav-links noprint">
-        <a href="class9.html" class="active">कक्षा 9 प्रपत्र</a>
-        <a href="class10.html">कक्षा 10 प्रपत्र</a>
-        <a href="deo-dashboard.html">DEO डैशबोर्ड</a>
+        <a href="ankan-form.html" class="active">कक्षा 9 प्रपत्र</a>
+        <a href="index.html">होम</a>
+        <a href="admin_login.html">एडमिन लॉगिन</a>
       </nav>
     </div>
   </header>
@@ -232,7 +228,15 @@
     </div>
   </section>
 
-  <script>
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import {
+      collection,
+      getDocs,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
     // ---- कक्षा 9 के चारों विषयों का ब्लूप्रिंट ----
     const CLASS_NUM = "9";
     const SUBJECTS_DATA = {
@@ -323,9 +327,8 @@
 
     let currentSub = "गणित";
     let S = null;
-    let MASTER_STUDENTS = []; // Firebase के 'students' कलेक्शन से लोड होगा
+    let MASTER_STUDENTS = [];
 
-    // क्लास मिलान हेल्पर ("Class - 9", "9", "कक्षा 9" आदि सभी को पहचानेगा)
     const isTargetClass = (clsVal) => {
       const m = String(clsVal || "").match(/\d+/);
       return m ? m[0] === CLASS_NUM : false;
@@ -365,42 +368,12 @@
       }, 300);
     };
 
-    // ---- Firebase से 'students' कलेक्शन लोड करना ----
-    function getFirestoreDb() {
-      if (typeof db !== "undefined") return db;
-      if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
-        return firebase.firestore();
-      }
-      return null;
-    }
-
+    // ---- Firebase v10 Modular से 'students' कलेक्शन लोड करना ----
     async function loadMasterFromFirebase() {
       const statusEl = $("auto-status");
       statusEl.textContent = "Firebase से Block, Sankul व School की सूची लोड हो रही है...";
-      
-      // defer स्क्रिप्ट के लोड होने का इंतज़ार करें
-      let firestore = null;
-      for (let i = 0; i < 25; i++) {
-        firestore = getFirestoreDb();
-        if (firestore) break;
-        await new Promise((r) => setTimeout(r, 200));
-      }
-
-      if (!firestore) {
-        statusEl.textContent = "⚠ Firebase से जुड़ाव नहीं हो पाया। firebase-config.js जाँचें।";
-        $("f-block").innerHTML = `<option value="">-- Firebase उपलब्ध नहीं --</option>`;
-        return;
-      }
-
       try {
-        // एक ही बार में कक्षा 9 का सारा डेटा लाकर कैश करें ताकि ड्रॉपडाउन तुरंत काम करें
-        let snap = await firestore.collection("students").where("Class", "in", ["Class - 9", "9", "Class 9", "कक्षा 9"]).get();
-        
-        // यदि Class फॉर्मेट अलग हो तो पूरा students कलेक्शन लेकर फ़िल्टर करें
-        if (snap.empty) {
-          snap = await firestore.collection("students").get();
-        }
-
+        const snap = await getDocs(collection(db, "students"));
         MASTER_STUDENTS = [];
         snap.forEach((doc) => {
           const d = doc.data();
@@ -423,13 +396,14 @@
 
         initFilters();
         if (MASTER_STUDENTS.length) {
-          statusEl.textContent = `✔ Firebase से कक्षा ${CLASS_NUM} के कुल ${MASTER_STUDENTS.length} विद्यार्थियों का डेटा तैयार है। ऊपर से Block चुनें।`;
+          statusEl.textContent = `✔ Firebase से कक्षा ${CLASS_NUM} के ${MASTER_STUDENTS.length} विद्यार्थी लोड हुए। ऊपर से Block चुनें।`;
         } else {
           statusEl.textContent = `ℹ Firebase के 'students' कलेक्शन में कक्षा ${CLASS_NUM} का कोई रिकॉर्ड नहीं मिला।`;
         }
       } catch (err) {
         console.error("Firebase fetch error:", err);
         statusEl.textContent = "❌ Firebase से डेटा पढ़ने में त्रुटि: " + (err.message || "Firestore Rules जाँचें");
+        $("f-block").innerHTML = `<option value="">-- लोड नहीं हो सका --</option>`;
       }
     }
 
@@ -521,7 +495,6 @@
         return sameBlock && sameSankul && (sameDise || sameSch);
       });
 
-      // Sr. No. या नाम के अनुसार क्रमबद्ध करें
       matched.sort((a, b) => {
         const na = Number(a.srNo), nb = Number(b.srNo);
         if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
@@ -565,7 +538,6 @@
     $("f-school-sel").addEventListener("change", autoFillStudentsForSchool);
     $("reload-studs-btn").addEventListener("click", autoFillStudentsForSchool);
 
-    // ऊपर के खाने
     const HF = { school: "f-school", dise: "f-dise", teacher: "f-teacher", desig: "f-desig", mobile: "f-mobile" };
     Object.entries(HF).forEach(([k, id]) => {
       $(id).value = commonInfo[k] ?? "";
@@ -580,7 +552,6 @@
     $("t-hi").addEventListener("input", () => { S.hi = $("t-hi").value; recalc(); save(); });
     $("t-lo").addEventListener("input", () => { S.lo = $("t-lo").value; recalc(); save(); });
 
-    // ---- तालिका बनाना ----
     let refs = { marks: [], tot: [] };
     function render() {
       const C = S.ch.length;
@@ -813,19 +784,16 @@
       if (!d.students.length || !d.students.some((s) => s.name)) { say("कम से कम एक विद्यार्थी का नाम लिखें।", "err"); return; }
       if (problems.length) { say("इन खानों के अंक जाँचें (पूछे गए अंक से ज़्यादा हैं):\n" + problems.slice(0, 5).join("\n"), "err"); return; }
       if (!d.chapters.some((c) => c.asked > 0) && !confirm("'पूछे गए प्रश्नानुसार अंक' की पंक्ति खाली है, इसलिए श्रेणी की गिनती नहीं बनेगी। फिर भी जमा करें?")) return;
-      
-      const firestore = getFirestoreDb();
-      if (!firestore) { say("Firebase से जुड़ाव नहीं है। 'Excel (CSV)' डाउनलोड करके भेजें।", "err"); return; }
 
       const btn = $("submit-btn");
       btn.disabled = true;
       say(`कक्षा 9 (${d.subject}) का प्रपत्र जमा हो रहा है...`);
       try {
-        const ref = await firestore.collection("ankan_forms").add({
+        const ref = await addDoc(collection(db, "ankan_forms"), {
           ...d,
           studentCount: d.students.length,
           source: "ankan-form-v3",
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          createdAt: serverTimestamp()
         });
         say(`✔ कक्षा 9 (${d.subject}) का प्रपत्र सफलतापूर्वक जमा हो गया। (कोड: ${ref.id.slice(0, 8)})`, "ok");
       } catch (err) {
@@ -835,7 +803,7 @@
     });
 
     loadSubject("गणित");
-    window.addEventListener("DOMContentLoaded", loadMasterFromFirebase);
+    loadMasterFromFirebase();
   </script>
 </body>
 </html>
