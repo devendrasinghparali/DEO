@@ -10,25 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Firebase Modular -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getFirestore, collection, getDocs, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCxk16OtY3tvYgp8QVjDp4_l3rp5I0ychg",
-      authDomain: "th-mandsaur.firebaseapp.com",
-      projectId: "th-mandsaur",
-      storageBucket: "th-mandsaur.firebasestorage.app",
-      messagingSenderId: "118485242902",
-      appId: "1:118485242902:web:754be2fec87bd113b59137"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    window.db = getFirestore(app);
-    window.firebaseReady = true;
-    window.dispatchEvent(new Event("firebase-ready"));
-  </script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script defer src="firebase-config.js"></script>
 
   <style>
     :root {
@@ -167,12 +151,12 @@
 
     <!-- शाला फ़िल्टर व शिक्षक की जानकारी -->
     <section class="card">
-      <h2 class="noprint">2. Block, Sankul व School चुनें <span class="auto-pill">बच्चों के नाम Firebase से ऑटो-लोड होंगे</span></h2>
+      <h2 class="noprint">2. Block, Sankul व School चुनें <span class="auto-pill">Firebase से ऑटो-लोड</span></h2>
       <div class="filter-box noprint">
         <div class="grid g4" style="margin-top:0">
           <div>
             <label for="f-block">Block (विकासखंड)</label>
-            <select class="fld" id="f-block"><option value="">-- Block चुनें --</option></select>
+            <select class="fld" id="f-block"><option value="">-- डेटा लोड हो रहा है... --</option></select>
           </div>
           <div>
             <label for="f-sankul">Sankul (संकुल)</label>
@@ -248,9 +232,7 @@
     </div>
   </section>
 
-  <script type="module">
-    import { collection, getDocs, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
+  <script>
     // ---- कक्षा 9 के चारों विषयों का ब्लूप्रिंट ----
     const CLASS_NUM = "9";
     const SUBJECTS_DATA = {
@@ -341,7 +323,13 @@
 
     let currentSub = "गणित";
     let S = null;
-    let allStudentsCache = [];   // Firebase से आए सभी students
+    let MASTER_STUDENTS = []; // Firebase के 'students' कलेक्शन से लोड होगा
+
+    // क्लास मिलान हेल्पर ("Class - 9", "9", "कक्षा 9" आदि सभी को पहचानेगा)
+    const isTargetClass = (clsVal) => {
+      const m = String(clsVal || "").match(/\d+/);
+      return m ? m[0] === CLASS_NUM : false;
+    };
 
     function freshSubState(sub) {
       const list = SUBJECTS_DATA[sub] || SUBJECTS_DATA["गणित"];
@@ -377,51 +365,81 @@
       }, 300);
     };
 
-    // ====================== Firebase से डेटा लोड ======================
-    async function loadAllStudentsFromFirebase() {
-      if (!window.db) {
-        $("auto-status").textContent = "Firebase अभी तैयार नहीं है...";
+    // ---- Firebase से 'students' कलेक्शन लोड करना ----
+    function getFirestoreDb() {
+      if (typeof db !== "undefined") return db;
+      if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+        return firebase.firestore();
+      }
+      return null;
+    }
+
+    async function loadMasterFromFirebase() {
+      const statusEl = $("auto-status");
+      statusEl.textContent = "Firebase से Block, Sankul व School की सूची लोड हो रही है...";
+      
+      // defer स्क्रिप्ट के लोड होने का इंतज़ार करें
+      let firestore = null;
+      for (let i = 0; i < 25; i++) {
+        firestore = getFirestoreDb();
+        if (firestore) break;
+        await new Promise((r) => setTimeout(r, 200));
+      }
+
+      if (!firestore) {
+        statusEl.textContent = "⚠ Firebase से जुड़ाव नहीं हो पाया। firebase-config.js जाँचें।";
+        $("f-block").innerHTML = `<option value="">-- Firebase उपलब्ध नहीं --</option>`;
         return;
       }
 
-      $("auto-status").textContent = "Firebase से छात्रों की सूची लोड हो रही है...";
-
       try {
-        const snap = await getDocs(collection(window.db, "students"));
-        allStudentsCache = [];
+        // एक ही बार में कक्षा 9 का सारा डेटा लाकर कैश करें ताकि ड्रॉपडाउन तुरंत काम करें
+        let snap = await firestore.collection("students").where("Class", "in", ["Class - 9", "9", "Class 9", "कक्षा 9"]).get();
+        
+        // यदि Class फॉर्मेट अलग हो तो पूरा students कलेक्शन लेकर फ़िल्टर करें
+        if (snap.empty) {
+          snap = await firestore.collection("students").get();
+        }
 
-        snap.forEach(doc => {
+        MASTER_STUDENTS = [];
+        snap.forEach((doc) => {
           const d = doc.data();
-          allStudentsCache.push({
-            srNo: d["Sr. No."] || "",
-            block: (d["Block"] || "").trim(),
-            sankul: (d["Sankul"] || "").trim(),
-            school: (d["School"] || "").trim(),
-            diseCode: (d["Dise Code"] || "").trim(),
-            samagraId: (d["Samagra Id"] || "").trim(),
-            studentName: (d["Student Name"] || "").trim(),
-            fatherName: (d["Father Name"] || "").trim(),
-            motherName: (d["Mother Name"] || "").trim(),
-            gender: (d["Gender"] || "").trim(),
-            className: String(d["Class"] || "").trim()
-          });
+          if (isTargetClass(d["Class"] ?? d.className)) {
+            MASTER_STUDENTS.push({
+              srNo: String(d["Sr. No."] ?? d.srNo ?? "").trim(),
+              block: String(d["Block"] ?? d.block ?? "").trim(),
+              sankul: String(d["Sankul"] ?? d.sankul ?? "").trim(),
+              school: String(d["School"] ?? d.school ?? "").trim(),
+              diseCode: String(d["Dise Code"] ?? d.diseCode ?? "").trim(),
+              samagraId: String(d["Samagra Id"] ?? d.samagraId ?? "").trim(),
+              studentName: String(d["Student Name"] ?? d.studentName ?? "").trim(),
+              fatherName: String(d["Father Name"] ?? d.fatherName ?? "").trim(),
+              motherName: String(d["Mother Name"] ?? d.motherName ?? "").trim(),
+              gender: String(d["Gender"] ?? d.gender ?? "").trim(),
+              className: String(d["Class"] ?? d.className ?? "").trim()
+            });
+          }
         });
 
-        $("auto-status").textContent = `✔ Firebase से ${allStudentsCache.length} छात्रों का डेटा लोड हो गया।`;
         initFilters();
+        if (MASTER_STUDENTS.length) {
+          statusEl.textContent = `✔ Firebase से कक्षा ${CLASS_NUM} के कुल ${MASTER_STUDENTS.length} विद्यार्थियों का डेटा तैयार है। ऊपर से Block चुनें।`;
+        } else {
+          statusEl.textContent = `ℹ Firebase के 'students' कलेक्शन में कक्षा ${CLASS_NUM} का कोई रिकॉर्ड नहीं मिला।`;
+        }
       } catch (err) {
-        console.error(err);
-        $("auto-status").textContent = "❌ Firebase से डेटा लोड नहीं हो सका: " + err.message;
+        console.error("Firebase fetch error:", err);
+        statusEl.textContent = "❌ Firebase से डेटा पढ़ने में त्रुटि: " + (err.message || "Firestore Rules जाँचें");
       }
     }
 
-    // ---- Block -> Sankul -> School फ़िल्टर ----
+    // ---- Block -> Sankul -> School फ़िल्टर लॉजिक ----
     function initFilters() {
-      const blocks = [...new Set(allStudentsCache.map(x => x.block).filter(Boolean))].sort();
-      $("f-block").innerHTML = `<option value="">-- Block चुनें --</option>` +
-        blocks.map(b => `<option value="\( {esc(b)}"> \){esc(b)}</option>`).join("");
+      const blocks = [...new Set(MASTER_STUDENTS.map((x) => x.block).filter(Boolean))].sort((a, b) => a.localeCompare(b, "hi"));
+      $("f-block").innerHTML = `<option value="">-- Block चुनें (${blocks.length}) --</option>` +
+        blocks.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
 
-      if (commonInfo.block) {
+      if (commonInfo.block && blocks.includes(commonInfo.block)) {
         $("f-block").value = commonInfo.block;
         populateSankuls(commonInfo.block, commonInfo.sankul);
         if (commonInfo.sankul) {
@@ -441,15 +459,13 @@
         sSel.disabled = true;
         return;
       }
-
       const sankuls = [...new Set(
-        allStudentsCache.filter(x => x.block === block).map(x => x.sankul).filter(Boolean)
-      )].sort();
+        MASTER_STUDENTS.filter((x) => x.block === block).map((x) => x.sankul).filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b, "hi"));
 
-      sSel.innerHTML = `<option value="">-- Sankul चुनें --</option>` +
-        sankuls.map(sk => `<option value="\( {esc(sk)}"> \){esc(sk)}</option>`).join("");
+      sSel.innerHTML = `<option value="">-- Sankul चुनें (${sankuls.length}) --</option>` +
+        sankuls.map((sk) => `<option value="${esc(sk)}">${esc(sk)}</option>`).join("");
       sSel.disabled = false;
-
       if (selectedSankul && sankuls.includes(selectedSankul)) {
         sSel.value = selectedSankul;
       }
@@ -462,29 +478,21 @@
         schSel.disabled = true;
         return;
       }
-
       const map = new Map();
-      allStudentsCache
-        .filter(x => x.block === block && x.sankul === sankul)
-        .forEach(x => {
-          if (x.school && !map.has(x.school)) {
-            map.set(x.school, x.diseCode || "");
-          }
-        });
+      MASTER_STUDENTS.filter((x) => x.block === block && x.sankul === sankul).forEach((x) => {
+        if (x.school && !map.has(x.school)) map.set(x.school, x.diseCode || "");
+      });
+      const sortedSchools = [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], "hi"));
 
-      schSel.innerHTML = `<option value="">-- School चुनें --</option>` +
-        [...map.entries()].map(([sch, dise]) =>
-          `<option value="\( {esc(sch)}" data-dise=" \){esc(dise)}">\( {esc(sch)} \){dise ? ` (${esc(dise)})` : ""}</option>`
-        ).join("");
+      schSel.innerHTML = `<option value="">-- School चुनें (${sortedSchools.length}) --</option>` +
+        sortedSchools.map(([sch, dise]) => `<option value="${esc(sch)}" data-dise="${esc(dise)}">${esc(sch)}${dise ? ` (${esc(dise)})` : ""}</option>`).join("");
       schSel.disabled = false;
-
       if (selectedSchool && map.has(selectedSchool)) {
         schSel.value = selectedSchool;
       }
     }
 
-    // स्कूल चुनने पर कक्षा 9 के बच्चे ऑटो भरना
-    async function autoFillStudentsForSchool() {
+    function autoFillStudentsForSchool() {
       const block = $("f-block").value;
       const sankul = $("f-sankul").value;
       const schOpt = $("f-school-sel").selectedOptions[0];
@@ -505,14 +513,19 @@
 
       if (!school && !dise) return;
 
-      $("auto-status").textContent = "बच्चों की सूची लोड की जा रही है...";
-
-      // कक्षा 9 के बच्चे फ़िल्टर करें
-      const matched = allStudentsCache.filter(x => {
-        const sameClass = String(x.className).replace(/[^\d]/g, "") === CLASS_NUM;
+      const matched = MASTER_STUDENTS.filter((x) => {
+        const sameBlock = !block || x.block === block;
+        const sameSankul = !sankul || x.sankul === sankul;
         const sameDise = dise && x.diseCode === dise;
         const sameSch = school && x.school === school;
-        return sameClass && (sameDise || sameSch);
+        return sameBlock && sameSankul && (sameDise || sameSch);
+      });
+
+      // Sr. No. या नाम के अनुसार क्रमबद्ध करें
+      matched.sort((a, b) => {
+        const na = Number(a.srNo), nb = Number(b.srNo);
+        if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+        return a.studentName.localeCompare(b.studentName, "hi");
       });
 
       if (matched.length) {
@@ -528,13 +541,12 @@
         }));
         render();
         save();
-        \( ("auto-status").textContent = `✔ " \){school || dise}" के कक्षा ${CLASS_NUM} के ${matched.length} बच्चों के नाम Firebase से भर दिए गए हैं।`;
+        $("auto-status").textContent = `✔ "${school || dise}" के कक्षा ${CLASS_NUM} के ${matched.length} बच्चों के नाम व Samagra ID ऑटोमैटिक भर दिए गए हैं।`;
       } else {
-        \( ("auto-status").textContent = `ℹ इस स्कूल/कक्षा ( \){CLASS_NUM}) के लिए Firebase में अभी नाम नहीं मिले।`;
+        $("auto-status").textContent = `ℹ इस स्कूल/कक्षा (${CLASS_NUM}) के लिए Firebase में अभी नाम नहीं मिले — आप मैन्युअल या Excel पेस्ट करके भर सकते हैं।`;
       }
     }
 
-    // Event listeners
     $("f-block").addEventListener("change", () => {
       commonInfo.block = $("f-block").value;
       commonInfo.sankul = "";
@@ -568,7 +580,7 @@
     $("t-hi").addEventListener("input", () => { S.hi = $("t-hi").value; recalc(); save(); });
     $("t-lo").addEventListener("input", () => { S.lo = $("t-lo").value; recalc(); save(); });
 
-    // ---- तालिका ----
+    // ---- तालिका बनाना ----
     let refs = { marks: [], tot: [] };
     function render() {
       const C = S.ch.length;
@@ -584,34 +596,34 @@
           else spans.push({ g, n: 1 });
         });
         grpRow = `<tr><th class="lbl sr"></th><th class="lbl nm">पुस्तक / सेक्शन →</th><th></th>` +
-          spans.map((sp) => `<th class="grp" colspan="\( {sp.n}"> \){esc(sp.g)}</th>`).join("") +
+          spans.map((sp) => `<th class="grp" colspan="${sp.n}">${esc(sp.g)}</th>`).join("") +
           `<th class="tot"></th><th class="noprint"></th></tr>`;
       }
 
       let h = `<thead>${grpRow}
         <tr><th class="lbl sr" style="left:0">क्र.</th><th class="lbl nm">Student Name / अध्याय →</th><th class="roll">Samagra ID / रोल</th>` +
-        S.ch.map((c, i) => `<th class="ch"><textarea rows="4" data-k="chname" data-c="\( {i}" aria-label="अध्याय का नाम"> \){esc(c.name)}</textarea><button type="button" class="x noprint" data-rmch="${i}" title="अध्याय हटाएँ">✖</button></th>`).join("") +
+        S.ch.map((c, i) => `<th class="ch"><textarea rows="4" data-k="chname" data-c="${i}" aria-label="अध्याय का नाम">${esc(c.name)}</textarea><button type="button" class="x noprint" data-rmch="${i}" title="अध्याय हटाएँ">✖</button></th>`).join("") +
         `<th class="tot">कुल योग</th><th class="noprint"><button type="button" class="x add" id="add-ch" title="अध्याय जोड़ें">＋</button></th></tr>
         <tr><th class="lbl sr"></th><th class="lbl nm">अध्याय को अंक योजना में आबंटित अंक →</th><th></th>` +
-        S.ch.map((c, i) => `<th><input class="cell" data-k="allot" data-c="\( {i}" inputmode="decimal" value=" \){esc(c.allot)}" aria-label="आबंटित अंक" /></th>`).join("") +
+        S.ch.map((c, i) => `<th><input class="cell" data-k="allot" data-c="${i}" inputmode="decimal" value="${esc(c.allot)}" aria-label="आबंटित अंक" /></th>`).join("") +
         `<th class="tot num" id="t-allot"></th><th class="noprint"></th></tr>
         <tr><th class="lbl sr"></th><th class="lbl nm">अर्द्धवार्षिक परीक्षा में पूछे गए प्रश्नानुसार अंक →</th><th></th>` +
-        S.ch.map((c, i) => `<th><input class="cell" data-k="asked" data-c="\( {i}" inputmode="decimal" value=" \){esc(c.asked)}" aria-label="पूछे गए अंक" /></th>`).join("") +
+        S.ch.map((c, i) => `<th><input class="cell" data-k="asked" data-c="${i}" inputmode="decimal" value="${esc(c.asked)}" aria-label="पूछे गए अंक" /></th>`).join("") +
         `<th class="tot num" id="t-asked"></th><th class="noprint"></th></tr>
-        <tr><th class="lbl sr"></th><th class="lbl nm">बच्चों का विवरण (Firebase से ऑटो-लोडेड) ↓</th><th></th><th colspan="${C + 2}"></th></tr></thead><tbody>` +
+        <tr><th class="lbl sr"></th><th class="lbl nm">बच्चों का विवरण (ऑटो-लोडेड / संपादन योग्य) ↓</th><th></th><th colspan="${C + 2}"></th></tr></thead><tbody>` +
         S.st.map((s, r) => `<tr><td class="sr">${r + 1}</td>
-          <td class="nm"><input class="cell" data-k="name" data-r="\( {r}" value=" \){esc(s.name)}" aria-label="विद्यार्थी का नाम" autocomplete="off" /></td>
-          <td class="roll"><input class="cell" data-k="roll" data-r="\( {r}" value=" \){esc(s.roll)}" aria-label="समग्र आईडी या रोल नंबर" inputmode="numeric" /></td>` +
-          s.marks.map((m, c) => `<td><input class="cell mk" data-k="mark" data-r="\( {r}" data-c=" \){c}" inputmode="decimal" value="${esc(m)}" aria-label="प्राप्त अंक" /></td>`).join("") +
-          `<td class="tot" id="rt-\( {r}"></td><td class="noprint"><button type="button" class="x" data-rmst=" \){r}" title="पंक्ति हटाएँ">✖</button></td></tr>`).join("") +
+          <td class="nm"><input class="cell" data-k="name" data-r="${r}" value="${esc(s.name)}" aria-label="विद्यार्थी का नाम" autocomplete="off" /></td>
+          <td class="roll"><input class="cell" data-k="roll" data-r="${r}" value="${esc(s.roll)}" aria-label="समग्र आईडी या रोल नंबर" inputmode="numeric" /></td>` +
+          s.marks.map((m, c) => `<td><input class="cell mk" data-k="mark" data-r="${r}" data-c="${c}" inputmode="decimal" value="${esc(m)}" aria-label="प्राप्त अंक" /></td>`).join("") +
+          `<td class="tot" id="rt-${r}"></td><td class="noprint"><button type="button" class="x" data-rmst="${r}" title="पंक्ति हटाएँ">✖</button></td></tr>`).join("") +
         `</tbody><tfoot>` +
         [["ex", "उत्कृष्ट श्रेणी में बच्चों की संख्या"], ["sat", "संतोषजनक श्रेणी के बच्चों की संख्या"], ["uns", "असंतोषजनक श्रेणी के बच्चों की संख्या"]].map(([k, label]) =>
           `<tr><th class="lbl sr"></th><th class="lbl nm">${label}</th><th></th>` +
-          Array.from({ length: C + 1 }, (_, c) => `<td id="f-\( {k}- \){c}"></td>`).join("") + `<td class="noprint"></td></tr>`).join("") +
+          Array.from({ length: C + 1 }, (_, c) => `<td id="f-${k}-${c}"></td>`).join("") + `<td class="noprint"></td></tr>`).join("") +
         `</tfoot>`;
       $("sheet").innerHTML = h;
       const t = $("sheet");
-      refs.marks = S.st.map((_, r) => Array.from({ length: C }, (_, c) => t.querySelector(`input[data-k="mark"][data-r="\( {r}"][data-c=" \){c}"]`)));
+      refs.marks = S.st.map((_, r) => Array.from({ length: C }, (_, c) => t.querySelector(`input[data-k="mark"][data-r="${r}"][data-c="${c}"]`)));
       refs.tot = S.st.map((_, r) => $("rt-" + r));
       recalc();
     }
@@ -636,13 +648,13 @@
           const v = num(s.marks[c]), base = num(S.ch[c].asked) || 0;
           const bad = v !== null && (v < 0 || (base > 0 && v > base));
           if (refs.marks[r][c]) refs.marks[r][c].classList.toggle("bad", bad);
-          if (bad) problems.push(`पंक्ति \( {r + 1} ( \){s.name || "बिना नाम"}), "${S.ch[c].name}": ${fmtN(v)} अंक, पूछे गए अंक ${fmtN(base)} हैं`);
+          if (bad) problems.push(`पंक्ति ${r + 1} (${s.name || "बिना नाम"}), "${S.ch[c].name}": ${fmtN(v)} अंक, पूछे गए अंक ${fmtN(base)} हैं`);
           if (v !== null) { tot += v; any = true; bump(v, base, c); }
         }
         if (refs.tot[r]) refs.tot[r].textContent = any ? fmtN(tot) : "";
         if (any) bump(tot, askedT, C);
       });
-      ["ex", "sat", "uns"].forEach((k) => { for (let c = 0; c <= C; c++) { const el = \( (`f- \){k}-${c}`); if (el) el.textContent = cnt[k][c]; } });
+      ["ex", "sat", "uns"].forEach((k) => { for (let c = 0; c <= C; c++) { const el = $(`f-${k}-${c}`); if (el) el.textContent = cnt[k][c]; } });
       S._cnt = cnt;
     }
 
@@ -784,7 +796,7 @@
       const blob = new Blob(["\uFEFF" + csvRows(d).map((r) => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `ankan-class\( {d.cls}- \){d.subject.replace(/\s+/g, "-")}.csv`;
+      a.download = `ankan-class${d.cls}-${d.subject.replace(/\s+/g, "-")}.csv`;
       document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
     });
     $("print-btn").addEventListener("click", () => window.print());
@@ -801,43 +813,29 @@
       if (!d.students.length || !d.students.some((s) => s.name)) { say("कम से कम एक विद्यार्थी का नाम लिखें।", "err"); return; }
       if (problems.length) { say("इन खानों के अंक जाँचें (पूछे गए अंक से ज़्यादा हैं):\n" + problems.slice(0, 5).join("\n"), "err"); return; }
       if (!d.chapters.some((c) => c.asked > 0) && !confirm("'पूछे गए प्रश्नानुसार अंक' की पंक्ति खाली है, इसलिए श्रेणी की गिनती नहीं बनेगी। फिर भी जमा करें?")) return;
-      if (!window.db) { say("Firebase से जुड़ाव नहीं है।", "err"); return; }
+      
+      const firestore = getFirestoreDb();
+      if (!firestore) { say("Firebase से जुड़ाव नहीं है। 'Excel (CSV)' डाउनलोड करके भेजें।", "err"); return; }
 
       const btn = $("submit-btn");
       btn.disabled = true;
       say(`कक्षा 9 (${d.subject}) का प्रपत्र जमा हो रहा है...`);
       try {
-        const ref = await addDoc(collection(window.db, "ankan_forms"), {
+        const ref = await firestore.collection("ankan_forms").add({
           ...d,
           studentCount: d.students.length,
           source: "ankan-form-v3",
-          createdAt: serverTimestamp()
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         say(`✔ कक्षा 9 (${d.subject}) का प्रपत्र सफलतापूर्वक जमा हो गया। (कोड: ${ref.id.slice(0, 8)})`, "ok");
       } catch (err) {
         console.error(err);
-        say("जमा नहीं हो सका। इंटरनेट जाँचकर दोबारा कोशिश करें।", "err");
+        say("जमा नहीं हो सका। इंटरनेट जाँचकर दोबारा कोशिश करें, या 'Excel (CSV)' डाउनलोड करके भेजें।", "err");
       } finally { btn.disabled = false; }
     });
 
-    // ===== शुरूआत =====
-    function startApp() {
-      loadSubject("गणित");
-      loadAllStudentsFromFirebase();
-    }
-
-    if (window.firebaseReady) {
-      startApp();
-    } else {
-      window.addEventListener("firebase-ready", startApp);
-      // fallback timeout
-      setTimeout(() => {
-        if (!window.firebaseReady) {
-          $("auto-status").textContent = "Firebase लोड होने में देरी हो रही है...";
-          startApp();
-        }
-      }, 3000);
-    }
+    loadSubject("गणित");
+    window.addEventListener("DOMContentLoaded", loadMasterFromFirebase);
   </script>
 </body>
 </html>
