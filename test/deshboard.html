@@ -21,7 +21,7 @@
       .topbar-in { max-width:1240px; margin:0 auto; padding:0 12px; height:56px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
       .brand { background:none; border:none; color:#fff; font-weight:800; font-size:1.05rem; white-space:nowrap; flex-shrink:0; }
       .nav { display:flex; gap:6px; overflow-x:auto; align-items:center; }
-      .nav button, .nav a { background:none; border:none; border-bottom:2px solid transparent; color:#cbd5e1; font-size:.88rem; font-weight:700; padding:8px; white-space:nowrap; flex-shrink:0; text-decoration:none; }
+      .nav button { background:none; border:none; border-bottom:2px solid transparent; color:#cbd5e1; font-size:.88rem; font-weight:700; padding:8px; white-space:nowrap; flex-shrink:0; }
       .nav button.active { color:#fff; border-bottom-color:var(--saf); }
       .wrap { max-width:1240px; margin:16px auto 0; padding:0 12px; display:flex; flex-direction:column; gap:14px; }
       @media(min-width:640px){ .wrap{padding:0 24px;} }
@@ -94,9 +94,9 @@
         .print-head { display:block; text-align:center; border-bottom:1px solid #000; padding-bottom:6px; margin-bottom:8px; }
         .print-sheet { display:block !important; }
         .card { border:none; padding:4px 0; }
-        .tbl-wrap { max-height:none; overflow:visible; }
+        .tbl-wrap { max-height:none; overflow:visible; border:none; }
         .sheet .sr, .sheet .nm { position:static; }
-        table.sheet { font-size:9px; }
+        table.sheet { font-size:9px; border-top:1px solid #334155; border-left:1px solid #334155; }
       }
     </style>
   </head>
@@ -106,7 +106,6 @@
         <button type="button" class="brand" id="brand-btn">कक्षा 9 अंकन प्रपत्र</button>
         <nav class="nav">
           <button type="button" class="active">प्रपत्र भरें</button>
-          <a href="report.html">📊 रिपोर्ट डाउनलोड पेज</a>
         </nav>
       </div>
     </header>
@@ -117,6 +116,7 @@
         <div id="status-banner" class="banner hidden" role="status"></div>
         <div style="display:flex;gap:8px;">
           <button type="button" id="submit-full-btn" class="btn btn-s" style="flex:1;min-height:46px;">✔ कक्षा 9 (<span id="sub-lbl">गणित</span>) पूर्ण प्रपत्र जमा करें</button>
+          <button type="button" id="print-bar-btn" class="btn btn-d" style="min-height:46px;">🖨 प्रिंट</button>
         </div>
       </div>
     </section>
@@ -472,7 +472,7 @@
           gRow='<tr><th class="sr"></th><th class="nm">सेक्शन →</th><th></th>'+sp.map(x=>'<th class="grp" colspan="'+x.n+'">'+esc(x.g)+'</th>').join("")+'<th class="tot"></th><th class="noprint"></th></tr>';
         }
         if(!app.stObj.st.length) {
-          return '<div class="banner warn" style="margin-top:12px;">अभी कोई विद्यार्थी सूची में नहीं है। ऊपर UDISE कोड से खोजें या <b>"➕ नया विद्यार्थी जोड़ें"</b> बटन से जोड़ें।</div>';
+          return '<div class="banner warn noprint" style="margin-top:12px;">अभी कोई विद्यार्थी सूची में नहीं है। ऊपर UDISE कोड से खोजें या <b>"➕ नया विद्यार्थी जोड़ें"</b> बटन से जोड़ें।</div>';
         }
         return '<div class="tbl-wrap"><table class="sheet" id="sheet-tbl"><thead>'+gRow+
           '<tr><th class="sr">क्र.</th><th class="nm">Student Name / अध्याय →</th><th style="min-width:110px;">Samagra ID</th>'+
@@ -487,7 +487,12 @@
       }
 
       function render(){
-        document.getElementById("print-head").innerHTML="<strong>कक्षा 9 — "+esc(app.sub)+" अंकन प्रपत्र (जिला मंदसौर)</strong><br><small>शाला: "+esc(app.common.school||"—")+" · डाइस: "+esc(app.common.dise||"—")+" · शिक्षक: "+esc(app.common.teacher||"—")+"</small>";
+        document.getElementById("print-head").innerHTML=
+          "<strong>कक्षा 9 — "+esc(app.sub)+" शैक्षणिक अंकन प्रपत्र (जिला मंदसौर)</strong><br>"+
+          "<small>शाला: "+esc(app.common.school||"—")+" · डाइस कोड: "+esc(app.common.dise||"—")+
+          " · ब्लॉक: "+esc(app.common.block||"—")+" · संकुल: "+esc(app.common.sankul||"—")+
+          " · शिक्षक: "+esc(app.common.teacher||"—")+" ("+esc(app.common.mobile||"—")+")</small>";
+
         const main=document.getElementById("app-main"), st=calc(app.stObj);
 
         app.idx=Math.max(0,Math.min(app.idx,Math.max(0,app.stObj.st.length-1)));
@@ -498,7 +503,7 @@
 
         main.innerHTML =
           '<section class="card noprint"><h2>1. विषय चुनें (कक्षा 9)</h2><div class="sub-grid">'+SUBS.map(s=>'<button type="button" class="sub-btn'+(app.sub===s?' active':'')+'" data-sub="'+esc(s)+'">'+esc(s)+'</button>').join("")+'</div></section>'+
-          '<section class="card"><div class="head"><div><h2>2. शाला व शिक्षक की जानकारी</h2>'+(!app.openDet?'<p class="hint">'+esc(app.common.school||"शाला")+' · '+esc(app.common.dise||"—")+' · '+esc(app.common.teacher||"शिक्षक")+'</p>':'')+'</div><button type="button" class="btn btn-l btn-sm noprint" id="tg-det">'+(app.openDet?'संक्षिप्त करें':'खोलें')+'</button></div>'+
+          '<section class="card noprint"><div class="head"><div><h2>2. शाला व शिक्षक की जानकारी</h2>'+(!app.openDet?'<p class="hint">'+esc(app.common.school||"शाला")+' · '+esc(app.common.dise||"—")+' · '+esc(app.common.teacher||"शिक्षक")+'</p>':'')+'</div><button type="button" class="btn btn-l btn-sm" id="tg-det">'+(app.openDet?'संक्षिप्त करें':'खोलें')+'</button></div>'+
           (app.openDet?(
             '<div class="grid g2" style="margin-top:12px;"><div><label class="lbl req">UDISE / डाइस कोड (11 अंक)</label><div style="display:flex;gap:8px;"><input class="fld mono" id="f-dis" inputmode="numeric" maxlength="11" placeholder="उदा. 23260100101" value="'+esc(app.common.dise)+'"/><button type="button" class="btn btn-p" id="btn-udise-search" style="min-width:110px;">🔍 खोजें</button></div></div>'+
             '<div><label class="lbl">स्थिति</label><p class="hint" style="margin-top:10px;font-weight:700;color:var(--teal-d);">'+esc(app.status||"UDISE डालकर खोजें")+'</p></div></div>'+
@@ -511,7 +516,7 @@
           ):'')+'</section>'+
           '<section class="card"><div class="head noprint"><div><h2>3. अंकों का विवरण — कक्षा 9 '+esc(app.sub)+'</h2><p class="hint">शीट में <b>Student Name / अध्याय</b> लॉक हैं और अंकों में <b>केवल नंबर</b> लिखे जा सकते हैं।</p></div><div class="seg"><button type="button" data-em="single" class="'+(app.emode==='single'?'active':'')+'">एक-एक विद्यार्थी</button><button type="button" data-em="table" class="'+(app.emode==='table'?'active':'')+'">पूर्ण तालिका</button></div></div>'+
           '<div class="thr noprint">सीमा: उत्कृष्ट ≥ <input class="num-only" id="t-hi" inputmode="decimal" value="'+esc(app.stObj.hi)+'"/> % · संतोषजनक ≥ <input class="num-only" id="t-lo" inputmode="decimal" value="'+esc(app.stObj.lo)+'"/> %</div>'+
-          '<div class="row noprint"><button type="button" class="btn btn-p btn-sm" id="tg-add">➕ नया विद्यार्थी जोड़ें</button><button type="button" class="btn btn-l btn-sm" id="tg-ask">⚙ पूछे गए अंक सेट करें</button></div>'+
+          '<div class="row noprint"><button type="button" class="btn btn-p btn-sm" id="tg-add">➕ नया विद्यार्थी जोड़ें</button><button type="button" class="btn btn-l btn-sm" id="tg-ask">⚙ पूछे गए अंक सेट करें</button><button type="button" class="btn btn-d btn-sm" id="print-btn">🖨 प्रपत्र प्रिंट करें</button><button type="button" class="btn btn-r btn-sm" id="clr-s">🗑 ड्राफ्ट साफ़ करें</button></div>'+
           (app.openAdd?'<div class="grid g3 noprint" style="background:#ecfdf5;padding:12px;border-radius:8px;margin-top:10px;"><input class="fld" id="n-nm" placeholder="विद्यार्थी का नाम *"/><input class="fld mono" id="n-rl" inputmode="numeric" placeholder="Samagra ID / रोल"/><div style="display:flex;gap:6px;"><button type="button" class="btn btn-p" id="n-sv" style="flex:1;">जोड़ें</button><button type="button" class="btn btn-l" id="n-cn">रद्द</button></div></div>':'')+
           (app.openAsk?'<div class="grid g3 noprint" style="background:#fffbeb;padding:12px;border-radius:8px;margin-top:10px;">'+app.stObj.ch.map((c,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:6px 8px;border-radius:6px;border:1px solid var(--line);"><span style="font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+(i+1)+'. '+esc(c.name)+'</span><input class="fld mono num-only" data-ak="'+i+'" value="'+esc(c.asked)+'" inputmode="decimal" placeholder="'+esc(c.allot)+'" style="width:68px;min-height:34px;padding:4px;text-align:center;"/></div>').join("")+'</div>':'')+
           (app.emode==="single"?(
@@ -526,8 +531,7 @@
               '<div class="ch-grid">'+app.stObj.ch.map((c,i)=>{ const raw=cur.marks[i]||"", b=!!st.bad[app.idx+"-"+i], nv=num(raw), qv=num(c.asked)||0, cp=(nv!==null&&qv>0)?Math.round((nv/qv)*100):null; return '<div class="ch-card'+(b?' bad':'')+'"><div style="min-width:0;flex:1;">'+(c.grp?'<div style="font-size:.72rem;font-weight:700;color:var(--teal);">'+esc(c.grp)+'</div>':'')+'<div style="font-weight:700;">'+(i+1)+'. '+esc(c.name)+'</div><div class="hint mono" style="font-size:.76rem;">आबंटित: '+esc(c.allot)+' · पूछे गए: '+esc(c.asked||"—")+(cp!==null?' · '+(cp>=hi?'उत्कृष्ट':cp>=lo?'संतोषजनक':'असंतोषजनक')+' ('+cp+'%)':'')+'</div></div><div><input class="mk-in mono num-only'+(b?' bad':'')+'" data-sm="'+i+'" inputmode="decimal" placeholder="0" value="'+esc(raw)+'"/></div></div>'; }).join("")+'</div>'+
               '<div class="row" style="padding-top:12px;border-top:1px solid var(--line);"><button type="button" class="btn btn-s" id="sv-one" style="flex:1;min-width:220px;">✔ इस विद्यार्थी की जानकारी सेव व सबमिट करें</button></div></div>'
             ):'')+'</div><div class="hidden print-sheet">'+tblHTML(st)+'</div>'
-          ):tblHTML(st))+'</section>'+
-          '<section class="card noprint"><h2>4. रिपोर्ट व अन्य विकल्प</h2><div class="row"><a class="btn btn-p" href="report.html">📊 रिपोर्ट डाउनलोड पेज खोलें</a><button type="button" class="btn btn-r" id="clr-s">🗑 ड्राफ्ट साफ़ करें</button></div></section>';
+          ):tblHTML(st))+'</section>';
 
         bind();
       }
@@ -542,6 +546,14 @@
             e.preventDefault();
           });
         });
+      }
+
+      function printForm() {
+        if (!app.stObj.st.length) {
+          say("प्रिंट करने से पहले कम से कम एक विद्यार्थी जोड़ें या UDISE से लोड करें।", "warn");
+          return;
+        }
+        window.print();
       }
 
       function bind(){
@@ -562,6 +574,7 @@
         on("t-lo","input",e=>{e.target.value=onlyDecimal(e.target.value);app.stObj.lo=e.target.value;saveAll();});
         on("tg-ask","click",()=>{app.openAsk=!app.openAsk;render();});
         on("tg-add","click",()=>{app.openAdd=!app.openAdd;render();});
+        on("print-btn","click",printForm);
         on("n-cn","click",()=>{app.openAdd=false;render();});
         on("n-rl","input",e=>{e.target.value=e.target.value.replace(/\D/g,"");});
         on("n-sv","click",()=>{
@@ -672,6 +685,7 @@
       }
 
       document.getElementById("brand-btn").addEventListener("click",()=>{render();});
+      document.getElementById("print-bar-btn").addEventListener("click", printForm);
       document.getElementById("submit-full-btn").addEventListener("click",async ()=>{
         const m=missInfo(); if(m.length){say("कृपया भरें: "+m.join(", "),"err");return;}
         const st=calc(app.stObj);
