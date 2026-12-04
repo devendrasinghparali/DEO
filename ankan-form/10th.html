@@ -9,104 +9,103 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <style>
-    :root { --ink:#14213d; --soft:#334155; --muted:#64748b; --teal:#0f766e; --teal-d:#0b5a54; --saf:#e8890c; --grn:#16794a; --red:#b42318; --bg:#f4f6fa; --card:#fff; --line:#dbe3ee; }
-    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-    body { font-family:"Mukta","Noto Sans Devanagari",system-ui,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; line-height:1.5; padding-bottom:84px; }
-    .mono { font-family:"JetBrains Mono",monospace; font-variant-numeric:tabular-nums; }
-    .hidden { display:none !important; }
-    button, input, select { font:inherit; color:inherit; }
-    button { cursor:pointer; }
-    :focus-visible { outline:3px solid var(--saf); outline-offset:2px; }
-    .topbar { position:sticky; top:0; z-index:30; background:var(--ink); color:#fff; border-bottom:3px solid var(--saf); }
-    .topbar-in { max-width:1240px; margin:0 auto; padding:0 12px; height:56px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-    .brand { background:none; border:none; color:#fff; font-weight:800; font-size:1.05rem; white-space:nowrap; flex-shrink:0; }
-    .nav { display:flex; gap:6px; overflow-x:auto; align-items:center; }
-    .nav button, .nav a { background:none; border:none; border-bottom:2px solid transparent; color:#cbd5e1; font-size:.88rem; font-weight:700; padding:8px; white-space:nowrap; flex-shrink:0; text-decoration:none; }
-    .nav button.active { color:#fff; border-bottom-color:var(--saf); }
-    .wrap { max-width:1240px; margin:16px auto 0; padding:0 12px; display:flex; flex-direction:column; gap:14px; }
-    @media(min-width:640px){ .wrap{padding:0 24px;} }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
-    .head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-    .card h2 { font-size:1.06rem; font-weight:800; }
-    .hint { font-size:.86rem; color:var(--muted); }
-    .grid { display:grid; grid-template-columns:1fr; gap:10px 12px; margin-top:12px; }
-    @media(min-width:640px){ .grid.g2{grid-template-columns:1fr 1fr;} }
-    @media(min-width:960px){ .grid.g3{grid-template-columns:repeat(3,1fr);} .grid.g4{grid-template-columns:repeat(4,1fr);} }
-    label.lbl { display:block; font-size:.82rem; font-weight:700; color:var(--soft); margin-bottom:4px; }
-    .req::after { content:" *"; color:var(--red); }
-    .fld { width:100%; min-height:44px; padding:8px 12px; border:1.5px solid #cbd5e1; border-radius:9px; background:#fff; font-size:.96rem; }
-    .fld:focus { border-color:var(--teal); outline:none; box-shadow:0 0 0 3px rgba(15,118,110,.15); }
-    .fld[readonly] { background:#f1f5f9; font-weight:700; color:#334155; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 14px; border-radius:9px; border:1px solid transparent; font-size:.9rem; font-weight:700; white-space:nowrap; text-decoration:none; }
-    .btn:disabled { opacity:.5; cursor:not-allowed; }
-    .btn-sm { min-height:38px; padding:6px 12px; font-size:.84rem; }
-    .btn-p { background:var(--teal); color:#fff; }
-    .btn-d { background:var(--ink); color:#fff; }
-    .btn-s { background:var(--grn); color:#fff; }
-    .btn-l { background:#f1f5f9; color:var(--ink); border-color:#cbd5e1; }
-    .btn-r { background:#fef2f2; color:var(--red); border-color:#fecaca; }
-    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
-    .sub-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
-    @media(min-width:640px){ .sub-grid{display:flex;flex-wrap:wrap;} }
-    .sub-btn { min-height:44px; padding:8px 16px; border-radius:9px; border:1.5px solid #cbd5e1; background:#f8fafc; font-weight:700; }
-    .sub-btn.active { background:var(--teal); border-color:var(--teal); color:#fff; }
-    .seg { display:inline-flex; padding:4px; background:#f1f5f9; border:1px solid var(--line); border-radius:10px; gap:4px; }
-    .seg button { min-height:38px; padding:6px 12px; border:none; border-radius:7px; background:transparent; font-size:.85rem; font-weight:700; color:var(--soft); white-space:nowrap; }
-    .seg button.active { background:var(--ink); color:#fff; }
-    .thr { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:12px; font-size:.88rem; font-weight:600; }
-    .thr input { width:58px; min-height:38px; text-align:center; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; }
-    .chips { display:flex; gap:6px; overflow-x:auto; padding:4px 0; margin-top:10px; }
-    .chip { min-height:38px; padding:6px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-size:.8rem; font-weight:700; white-space:nowrap; flex-shrink:0; }
-    .chip.saved { background:#ecfdf5; border-color:#a7f3d0; color:#065f46; }
-    .chip.active { background:var(--ink); border-color:var(--ink); color:#fff; }
-    .ch-grid { display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; }
-    @media(min-width:960px){ .ch-grid{grid-template-columns:1fr 1fr;} }
-    .ch-card { border:1px solid var(--line); background:#f8fafc; border-radius:10px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-    .ch-card.bad { border-color:#f87171; background:#fef2f2; }
-    .mk-in { width:84px; min-height:46px; text-align:center; border:1.5px solid #cbd5e1; border-radius:8px; background:#fff; font-size:1rem; font-weight:700; }
-    .mk-in.bad { border-color:var(--red); color:var(--red); }
-    .tbl-wrap { overflow:auto; border:1px solid #1e293b; border-radius:8px; background:#fff; max-height:70vh; margin-top:12px; }
-    table.sheet { border-collapse:separate; border-spacing:0; min-width:100%; font-size:.82rem; color:#000; }
-    .sheet th, .sheet td { border-right:1px solid #334155; border-bottom:1px solid #334155; padding:4px 6px; text-align:center; vertical-align:middle; background:#fff; }
-    .sheet th { background:#f1f5f9; font-weight:700; }
-    .sheet th.grp { background:#e2e8f0; }
-    .sheet .sr { position:sticky; left:0; width:42px; min-width:42px; z-index:2; }
-    .sheet .nm { position:sticky; left:42px; width:180px; min-width:180px; z-index:2; border-right:2px solid #0f172a; text-align:left; font-weight:600; }
-    .sheet .ch { width:110px; min-width:110px; vertical-align:middle; font-size:.77rem; line-height:1.25; }
-    .sheet .ro-val { display:block; padding:4px 2px; font-weight:700; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .sheet input.cell { width:100%; min-height:36px; border:none; background:transparent; text-align:center; font-size:.9rem; font-weight:700; }
-    .sheet input.cell:focus { background:#f0fdfa; outline:2px solid var(--teal); outline-offset:-2px; }
-    .sheet input.cell.bad { background:#fee2e2; color:#991b1b; font-weight:800; }
-    .sheet .tot { background:#f1f5f9; font-weight:800; min-width:66px; }
-    .sheet .num { color:var(--red); font-weight:800; }
-    .x { border:none; background:#fee2e2; color:#991b1b; border-radius:6px; font-weight:800; min-width:26px; min-height:26px; padding:0 6px; }
-    .bar { position:fixed; bottom:0; left:0; right:0; z-index:30; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); padding:10px 12px; box-shadow:0 -4px 16px rgba(20,33,61,.08); }
-    .bar-in { max-width:1240px; margin:0 auto; }
-    .banner { margin-bottom:8px; padding:8px 12px; border-radius:8px; font-size:.88rem; font-weight:700; white-space:pre-line; }
-    .banner.ok { background:#dcf5e7; color:#14532d; }
-    .banner.err { background:#fee2e2; color:#7f1d1d; }
-    .banner.warn { background:#fef3c7; color:#78350f; }
-    .print-head { display:none; }
-    @page { size:A4 landscape; margin:8mm; }
-    @media print {
-      body { background:#fff; padding:0; }
-      .noprint { display:none !important; }
-      .print-head { display:block; text-align:center; border-bottom:1px solid #000; padding-bottom:6px; margin-bottom:8px; }
-      .print-sheet { display:block !important; }
-      .card { border:none; padding:4px 0; }
-      .tbl-wrap { max-height:none; overflow:visible; }
-      .sheet .sr, .sheet .nm { position:static; }
-      table.sheet { font-size:9px; }
-    }
-  </style>
+      :root { --ink:#14213d; --soft:#334155; --muted:#64748b; --teal:#0f766e; --teal-d:#0b5a54; --saf:#e8890c; --grn:#16794a; --red:#b42318; --bg:#f4f6fa; --card:#fff; --line:#dbe3ee; }
+      * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+      body { font-family:"Mukta","Noto Sans Devanagari",system-ui,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; line-height:1.5; padding-bottom:84px; }
+      .mono { font-family:"JetBrains Mono",monospace; font-variant-numeric:tabular-nums; }
+      .hidden { display:none !important; }
+      button, input, select { font:inherit; color:inherit; }
+      button { cursor:pointer; }
+      :focus-visible { outline:3px solid var(--saf); outline-offset:2px; }
+      .topbar { position:sticky; top:0; z-index:30; background:var(--ink); color:#fff; border-bottom:3px solid var(--saf); }
+      .topbar-in { max-width:1240px; margin:0 auto; padding:0 12px; height:56px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .brand { background:none; border:none; color:#fff; font-weight:800; font-size:1.05rem; white-space:nowrap; flex-shrink:0; }
+      .nav { display:flex; gap:6px; overflow-x:auto; align-items:center; }
+      .nav button { background:none; border:none; border-bottom:2px solid transparent; color:#cbd5e1; font-size:.88rem; font-weight:700; padding:8px; white-space:nowrap; flex-shrink:0; }
+      .nav button.active { color:#fff; border-bottom-color:var(--saf); }
+      .wrap { max-width:1240px; margin:16px auto 0; padding:0 12px; display:flex; flex-direction:column; gap:14px; }
+      @media(min-width:640px){ .wrap{padding:0 24px;} }
+      .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+      .head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+      .card h2 { font-size:1.06rem; font-weight:800; }
+      .hint { font-size:.86rem; color:var(--muted); }
+      .grid { display:grid; grid-template-columns:1fr; gap:10px 12px; margin-top:12px; }
+      @media(min-width:640px){ .grid.g2{grid-template-columns:1fr 1fr;} }
+      @media(min-width:960px){ .grid.g3{grid-template-columns:repeat(3,1fr);} .grid.g4{grid-template-columns:repeat(4,1fr);} }
+      label.lbl { display:block; font-size:.82rem; font-weight:700; color:var(--soft); margin-bottom:4px; }
+      .req::after { content:" *"; color:var(--red); }
+      .fld { width:100%; min-height:44px; padding:8px 12px; border:1.5px solid #cbd5e1; border-radius:9px; background:#fff; font-size:.96rem; }
+      .fld:focus { border-color:var(--teal); outline:none; box-shadow:0 0 0 3px rgba(15,118,110,.15); }
+      .fld[readonly] { background:#f1f5f9; font-weight:700; color:#334155; }
+      .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 14px; border-radius:9px; border:1px solid transparent; font-size:.9rem; font-weight:700; white-space:nowrap; text-decoration:none; }
+      .btn:disabled { opacity:.5; cursor:not-allowed; }
+      .btn-sm { min-height:38px; padding:6px 12px; font-size:.84rem; }
+      .btn-p { background:var(--teal); color:#fff; }
+      .btn-d { background:var(--ink); color:#fff; }
+      .btn-s { background:var(--grn); color:#fff; }
+      .btn-l { background:#f1f5f9; color:var(--ink); border-color:#cbd5e1; }
+      .btn-r { background:#fef2f2; color:var(--red); border-color:#fecaca; }
+      .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+      .sub-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+      @media(min-width:640px){ .sub-grid{display:flex;flex-wrap:wrap;} }
+      .sub-btn { min-height:44px; padding:8px 16px; border-radius:9px; border:1.5px solid #cbd5e1; background:#f8fafc; font-weight:700; }
+      .sub-btn.active { background:var(--teal); border-color:var(--teal); color:#fff; }
+      .seg { display:inline-flex; padding:4px; background:#f1f5f9; border:1px solid var(--line); border-radius:10px; gap:4px; }
+      .seg button { min-height:38px; padding:6px 12px; border:none; border-radius:7px; background:transparent; font-size:.85rem; font-weight:700; color:var(--soft); white-space:nowrap; }
+      .seg button.active { background:var(--ink); color:#fff; }
+      .thr { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:12px; font-size:.88rem; font-weight:600; }
+      .thr input { width:58px; min-height:38px; text-align:center; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; }
+      .chips { display:flex; gap:6px; overflow-x:auto; padding:4px 0; margin-top:10px; }
+      .chip { min-height:38px; padding:6px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-size:.8rem; font-weight:700; white-space:nowrap; flex-shrink:0; }
+      .chip.saved { background:#ecfdf5; border-color:#a7f3d0; color:#065f46; }
+      .chip.active { background:var(--ink); border-color:var(--ink); color:#fff; }
+      .ch-grid { display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; }
+      @media(min-width:960px){ .ch-grid{grid-template-columns:1fr 1fr;} }
+      .ch-card { border:1px solid var(--line); background:#f8fafc; border-radius:10px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .ch-card.bad { border-color:#f87171; background:#fef2f2; }
+      .mk-in { width:84px; min-height:46px; text-align:center; border:1.5px solid #cbd5e1; border-radius:8px; background:#fff; font-size:1rem; font-weight:700; }
+      .mk-in.bad { border-color:var(--red); color:var(--red); }
+      .tbl-wrap { overflow:auto; border:1px solid #1e293b; border-radius:8px; background:#fff; max-height:70vh; margin-top:12px; }
+      table.sheet { border-collapse:separate; border-spacing:0; min-width:100%; font-size:.82rem; color:#000; }
+      .sheet th, .sheet td { border-right:1px solid #334155; border-bottom:1px solid #334155; padding:4px 6px; text-align:center; vertical-align:middle; background:#fff; }
+      .sheet th { background:#f1f5f9; font-weight:700; }
+      .sheet th.grp { background:#e2e8f0; }
+      .sheet .sr { position:sticky; left:0; width:42px; min-width:42px; z-index:2; }
+      .sheet .nm { position:sticky; left:42px; width:180px; min-width:180px; z-index:2; border-right:2px solid #0f172a; text-align:left; font-weight:600; }
+      .sheet .ch { width:110px; min-width:110px; vertical-align:middle; font-size:.77rem; line-height:1.25; }
+      .sheet .ro-val { display:block; padding:4px 2px; font-weight:700; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .sheet input.cell { width:100%; min-height:36px; border:none; background:transparent; text-align:center; font-size:.9rem; font-weight:700; }
+      .sheet input.cell:focus { background:#f0fdfa; outline:2px solid var(--teal); outline-offset:-2px; }
+      .sheet input.cell.bad { background:#fee2e2; color:#991b1b; font-weight:800; }
+      .sheet .tot { background:#f1f5f9; font-weight:800; min-width:66px; }
+      .sheet .num { color:var(--red); font-weight:800; }
+      .x { border:none; background:#fee2e2; color:#991b1b; border-radius:6px; font-weight:800; min-width:26px; min-height:26px; padding:0 6px; }
+      .bar { position:fixed; bottom:0; left:0; right:0; z-index:30; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); padding:10px 12px; box-shadow:0 -4px 16px rgba(20,33,61,.08); }
+      .bar-in { max-width:1240px; margin:0 auto; }
+      .banner { margin-bottom:8px; padding:8px 12px; border-radius:8px; font-size:.88rem; font-weight:700; white-space:pre-line; }
+      .banner.ok { background:#dcf5e7; color:#14532d; }
+      .banner.err { background:#fee2e2; color:#7f1d1d; }
+      .banner.warn { background:#fef3c7; color:#78350f; }
+      .print-head { display:none; }
+      @page { size:A4 landscape; margin:8mm; }
+      @media print {
+        body { background:#fff; padding:0; }
+        .noprint { display:none !important; }
+        .print-head { display:block; text-align:center; border-bottom:1px solid #000; padding-bottom:6px; margin-bottom:8px; }
+        .print-sheet { display:block !important; }
+        .card { border:none; padding:4px 0; }
+        .tbl-wrap { max-height:none; overflow:visible; border:none; }
+        .sheet .sr, .sheet .nm { position:static; }
+        table.sheet { font-size:9px; border-top:1px solid #334155; border-left:1px solid #334155; }
+      }
+    </style>
   </head>
   <body>
     <header class="topbar noprint">
       <div class="topbar-in">
         <button type="button" class="brand" id="brand-btn">कक्षा 10 अंकन प्रपत्र</button>
         <nav class="nav">
-          <button type="button" data-tab="form" class="active">प्रपत्र भरें</button>
-          <a href="report.html">📊 रिपोर्ट डाउनलोड पेज</a>
+          <button type="button" class="active">प्रपत्र भरें</button>
         </nav>
       </div>
     </header>
@@ -117,6 +116,7 @@
         <div id="status-banner" class="banner hidden" role="status"></div>
         <div style="display:flex;gap:8px;">
           <button type="button" id="submit-full-btn" class="btn btn-s" style="flex:1;min-height:46px;">✔ कक्षा 10 (<span id="sub-lbl">गणित</span>) पूर्ण प्रपत्र जमा करें</button>
+          <button type="button" id="print-bar-btn" class="btn btn-d" style="min-height:46px;">🖨 प्रिंट</button>
         </div>
       </div>
     </section>
@@ -185,7 +185,7 @@
       const K = { C:"ankan-common-cls10", S:(s)=>"ankan-cls10-"+s };
       const esc = (v) => String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-      // केवल अंक (0-9 और एक दशमलव बिंदु) ही मान्य होंगे - अक्षर पूरी तरह ब्लॉक
+      // केवल संख्या (0-9 और एक दशमलव बिंदु) ही मान्य - अक्षर पूरी तरह ब्लॉक
       const onlyDecimal = (v) => {
         let s = String(v ?? "").replace(/[^0-9.]/g, "");
         const dot = s.indexOf(".");
@@ -202,12 +202,6 @@
       const fresh = (sub) => {
         const l = DATA[sub] || DATA["गणित"];
         return { ch:l.map(x=>({name:x.n,allot:String(x.a),asked:"",grp:x.g||""})), st:[], hi:"75", lo:"33" };
-      };
-
-      let app = {
-        emode:"single", sub:"गणित", openDet:true, openAsk:false, openAdd:false, idx:0, q:"", status:"", loading:false,
-        common:Object.assign({block:"",sankul:"",school:"",dise:"",teacher:"",desig:"",mobile:""}, getJ(K.C,{})),
-        stObj:null, savedIds:new Set()
       };
 
       function normalizeLoadedSub(sub, d) {
@@ -229,6 +223,12 @@
         obj.lo = onlyDecimal(obj.lo || "33") || "33";
         return obj;
       }
+
+      let app = {
+        emode:"single", sub:"गणित", openDet:true, openAsk:false, openAdd:false, idx:0, q:"", status:"", loading:false,
+        common:Object.assign({block:"",sankul:"",school:"",dise:"",teacher:"",desig:"",mobile:"",blockLocked:false,sankulLocked:false}, getJ(K.C,{})),
+        stObj:null, savedIds:new Set()
+      };
 
       function loadSub(s){
         app.sub = s;
@@ -286,13 +286,12 @@
       function missInfo(){
         const m=[];
         if(!app.common.school.trim()) m.push("शाला का नाम");
-        if(!app.common.dise.trim()) m.push("डाइस कोड");
+        if(!/^\d{11}$/.test(app.common.dise.trim())) m.push("11 अंकों का डाइस कोड");
         if(!app.common.teacher.trim()) m.push("अध्यापनकर्ता का नाम");
         if(!/^[6-9]\d{9}$/.test(app.common.mobile.trim())) m.push("सही 10 अंकों का मो. नम्बर");
         return m;
       }
 
-      // कक्षा 10 के विद्यार्थियों की पहचान के लिए फ़िल्टर
       function isClass10(clsVal) {
         if (!clsVal) return true;
         const s = String(clsVal).trim().toUpperCase();
@@ -318,9 +317,9 @@
           const schoolSnap = await getDoc(schoolRef);
           if(schoolSnap.exists()) {
             const data = schoolSnap.data();
-            schoolName = data.name || data.schoolName || data.school || "";
-            block = data.block || "";
-            sankul = data.sankul || data.cluster || "";
+            schoolName = data.name || data.schoolName || data.school || data["School Name"] || data["SCHOOL NAME"] || "";
+            block = data.block || data.Block || data.BLOCK || data["Block Name"] || data["BLOCK NAME"] || "";
+            sankul = data.sankul || data.Sankul || data.SANKUL || data.cluster || data["Sankul Name"] || data["Cluster"] || "";
           }
         } catch(e) {
           if(String(e.message||"").includes("permission")) permError = true;
@@ -338,6 +337,11 @@
             const q = query(collection(db, qdef.col), where(qdef.field, "==", code), limit(300));
             const snap = await getDocs(q);
             if(!snap.empty) {
+              const first = snap.docs[0].data();
+              if(!block) block = first.block || first.Block || first.BLOCK || first["Block Name"] || "";
+              if(!sankul) sankul = first.sankul || first.Sankul || first.SANKUL || first["Sankul Name"] || "";
+              if(!schoolName) schoolName = first.school || first.schoolName || first["School Name"] || "";
+
               students = snap.docs.map(d => {
                 const x = d.data();
                 return {
@@ -383,8 +387,8 @@
 
         app.common.dise = code;
         if(schoolName) app.common.school = schoolName;
-        if(block) app.common.block = block;
-        if(sankul) app.common.sankul = sankul;
+        if(block) { app.common.block = block; app.common.blockLocked = true; } else { app.common.blockLocked = false; }
+        if(sankul) { app.common.sankul = sankul; app.common.sankulLocked = true; } else { app.common.sankulLocked = false; }
         saveAll();
 
         const C = app.stObj.ch.length;
@@ -405,13 +409,13 @@
           say(app.status, "ok");
         } else {
           if(schoolName) {
-            app.status = "ℹ स्कूल मिला: " + schoolName + " — कक्षा 10 की विद्यार्थी सूची नहीं मिली। '➕ नया विद्यार्थी' से जोड़ें।";
+            app.status = "ℹ स्कूल मिला: " + schoolName + " — कक्षा 10 की विद्यार्थी सूची नहीं मिली। '➕ नया विद्यार्थी जोड़ें' से जोड़ें।";
             say(app.status, "warn");
           } else if(permError) {
             app.status = "⚠ Permission issue — Firebase Rules जाँचें।";
             say(app.status, "warn");
           } else {
-            app.status = "ℹ इस UDISE पर स्कूल/कक्षा 10 के विद्यार्थी नहीं मिले। '➕ नया विद्यार्थी' से जोड़ें।";
+            app.status = "ℹ इस UDISE पर स्कूल/कक्षा 10 के विद्यार्थी नहीं मिले। जानकारी भरकर '➕ नया विद्यार्थी जोड़ें' से जोड़ें।";
             say(app.status, "warn");
           }
         }
@@ -435,11 +439,32 @@
         return obj;
       }
 
+      async function updateReportIndexSafely(info) {
+        try {
+          if (!info.dise && !info.school) return;
+          const idxRef = doc(db, "meta", "reportIndex");
+          const snapIdx = await getDoc(idxRef);
+          const items = (snapIdx.exists() && Array.isArray(snapIdx.data().items)) ? [...snapIdx.data().items] : [];
+          const entry = {
+            dise: info.dise || "",
+            school: info.school || "",
+            block: info.block || "",
+            sankul: info.sankul || ""
+          };
+          const exists = items.some(x => x.dise === entry.dise && x.school === entry.school && x.block === entry.block && x.sankul === entry.sankul);
+          if (!exists) {
+            items.push(entry);
+            await setDoc(idxRef, { items, updatedAt: new Date().toISOString() }, { merge: true });
+          }
+        } catch (e) {}
+      }
+
       async function saveStudentToFirebase(rec) {
         const id = rec.id || uid("stusub");
         const payload = cleanForFirestore({ ...rec, id, updatedAt: new Date().toISOString() });
         const ref = doc(db, "studentMarks", id);
         await setDoc(ref, payload, { merge: true });
+        updateReportIndexSafely(rec);
         return id;
       }
 
@@ -448,6 +473,7 @@
         const payload = cleanForFirestore({ ...formData, id, updatedAt: new Date().toISOString() });
         const ref = doc(db, "classForms", id);
         await setDoc(ref, payload, { merge: true });
+        updateReportIndexSafely(formData);
         return id;
       }
 
@@ -460,7 +486,7 @@
           gRow='<tr><th class="sr"></th><th class="nm">सेक्शन →</th><th></th>'+sp.map(x=>'<th class="grp" colspan="'+x.n+'">'+esc(x.g)+'</th>').join("")+'<th class="tot"></th><th class="noprint"></th></tr>';
         }
         if(!app.stObj.st.length) {
-          return '<div class="banner warn" style="margin-top:12px;">अभी कक्षा 10 का कोई विद्यार्थी सूची में नहीं है। ऊपर UDISE कोड से खोजें या <b>"➕ नया विद्यार्थी"</b> बटन से जोड़ें।</div>';
+          return '<div class="banner warn noprint" style="margin-top:12px;">अभी कक्षा 10 का कोई विद्यार्थी सूची में नहीं है। ऊपर UDISE कोड से खोजें या <b>"➕ नया विद्यार्थी जोड़ें"</b> बटन से जोड़ें।</div>';
         }
         return '<div class="tbl-wrap"><table class="sheet" id="sheet-tbl"><thead>'+gRow+
           '<tr><th class="sr">क्र.</th><th class="nm">Student Name / अध्याय →</th><th style="min-width:110px;">Samagra ID</th>'+
@@ -475,7 +501,12 @@
       }
 
       function render(){
-        document.getElementById("print-head").innerHTML="<strong>कक्षा 10 — "+esc(app.sub)+" अंकन प्रपत्र (जिला मंदसौर)</strong><br><small>शाला: "+esc(app.common.school||"—")+" · डाइस: "+esc(app.common.dise||"—")+" · शिक्षक: "+esc(app.common.teacher||"—")+"</small>";
+        document.getElementById("print-head").innerHTML=
+          "<strong>कक्षा 10 — "+esc(app.sub)+" शैक्षणिक अंकन प्रपत्र (जिला मंदसौर)</strong><br>"+
+          "<small>शाला: "+esc(app.common.school||"—")+" · डाइस कोड: "+esc(app.common.dise||"—")+
+          " · ब्लॉक: "+esc(app.common.block||"—")+" · संकुल: "+esc(app.common.sankul||"—")+
+          " · शिक्षक: "+esc(app.common.teacher||"—")+" ("+esc(app.common.mobile||"—")+")</small>";
+
         const main=document.getElementById("app-main"), st=calc(app.stObj);
 
         app.idx=Math.max(0,Math.min(app.idx,Math.max(0,app.stObj.st.length-1)));
@@ -486,7 +517,7 @@
 
         main.innerHTML =
           '<section class="card noprint"><h2>1. विषय चुनें (कक्षा 10)</h2><div class="sub-grid">'+SUBS.map(s=>'<button type="button" class="sub-btn'+(app.sub===s?' active':'')+'" data-sub="'+esc(s)+'">'+esc(s)+'</button>').join("")+'</div></section>'+
-          '<section class="card"><div class="head"><div><h2>2. शाला व शिक्षक की जानकारी</h2>'+(!app.openDet?'<p class="hint">'+esc(app.common.school||"शाला")+' · '+esc(app.common.dise||"—")+' · '+esc(app.common.teacher||"शिक्षक")+'</p>':'')+'</div><button type="button" class="btn btn-l btn-sm noprint" id="tg-det">'+(app.openDet?'संक्षिप्त करें':'खोलें')+'</button></div>'+
+          '<section class="card noprint"><div class="head"><div><h2>2. शाला व शिक्षक की जानकारी</h2>'+(!app.openDet?'<p class="hint">'+esc(app.common.school||"शाला")+' · '+esc(app.common.dise||"—")+' · '+esc(app.common.teacher||"शिक्षक")+'</p>':'')+'</div><button type="button" class="btn btn-l btn-sm" id="tg-det">'+(app.openDet?'संक्षिप्त करें':'खोलें')+'</button></div>'+
           (app.openDet?(
             '<div class="grid g2" style="margin-top:12px;"><div><label class="lbl req">UDISE / डाइस कोड (11 अंक)</label><div style="display:flex;gap:8px;"><input class="fld mono" id="f-dis" inputmode="numeric" maxlength="11" placeholder="उदा. 23260100101" value="'+esc(app.common.dise)+'"/><button type="button" class="btn btn-p" id="btn-udise-search" style="min-width:110px;">🔍 खोजें</button></div></div>'+
             '<div><label class="lbl">स्थिति</label><p class="hint" style="margin-top:10px;font-weight:700;color:var(--teal-d);">'+esc(app.status||"UDISE डालकर कक्षा 10 के विद्यार्थी खोजें")+'</p></div></div>'+
@@ -494,12 +525,12 @@
             '<div><label class="lbl req">अध्यापनकर्ता</label><input class="fld" id="f-tch" value="'+esc(app.common.teacher)+'"/></div>'+
             '<div><label class="lbl">पद</label><input class="fld" id="f-dsg" value="'+esc(app.common.desig)+'"/></div>'+
             '<div><label class="lbl req">मो. नम्बर</label><input class="fld mono" id="f-mob" inputmode="numeric" maxlength="10" value="'+esc(app.common.mobile)+'"/></div>'+
-            '<div><label class="lbl">Block</label><input class="fld" id="f-blk" value="'+esc(app.common.block)+'" readonly/></div>'+
-            '<div><label class="lbl">Sankul</label><input class="fld" id="f-snk" value="'+esc(app.common.sankul)+'" readonly/></div></div>'
+            '<div><label class="lbl">Block (ब्लॉक)</label><input class="fld" id="f-blk" placeholder="ब्लॉक का नाम" value="'+esc(app.common.block)+'"'+(app.common.blockLocked && app.common.block?' readonly':'')+'/></div>'+
+            '<div><label class="lbl">Sankul (संकुल)</label><input class="fld" id="f-snk" placeholder="संकुल का नाम" value="'+esc(app.common.sankul)+'"'+(app.common.sankulLocked && app.common.sankul?' readonly':'')+'/></div></div>'
           ):'')+'</section>'+
           '<section class="card"><div class="head noprint"><div><h2>3. अंकों का विवरण — कक्षा 10 '+esc(app.sub)+'</h2><p class="hint">शीट में <b>Student Name / अध्याय</b> लॉक हैं और अंकों में <b>केवल नंबर</b> लिखे जा सकते हैं।</p></div><div class="seg"><button type="button" data-em="single" class="'+(app.emode==='single'?'active':'')+'">एक-एक विद्यार्थी</button><button type="button" data-em="table" class="'+(app.emode==='table'?'active':'')+'">पूर्ण तालिका</button></div></div>'+
           '<div class="thr noprint">सीमा: उत्कृष्ट ≥ <input class="num-only" id="t-hi" inputmode="decimal" value="'+esc(app.stObj.hi)+'"/> % · संतोषजनक ≥ <input class="num-only" id="t-lo" inputmode="decimal" value="'+esc(app.stObj.lo)+'"/> %</div>'+
-          '<div class="row noprint"><button type="button" class="btn btn-p btn-sm" id="tg-add">➕ नया विद्यार्थी जोड़ें</button><button type="button" class="btn btn-l btn-sm" id="tg-ask">⚙ पूछे गए अंक सेट करें</button></div>'+
+          '<div class="row noprint"><button type="button" class="btn btn-p btn-sm" id="tg-add">➕ नया विद्यार्थी जोड़ें</button><button type="button" class="btn btn-l btn-sm" id="tg-ask">⚙ पूछे गए अंक सेट करें</button><button type="button" class="btn btn-d btn-sm" id="print-btn">🖨 प्रपत्र प्रिंट करें</button><button type="button" class="btn btn-r btn-sm" id="clr-s">🗑 ड्राफ्ट साफ़ करें</button></div>'+
           (app.openAdd?'<div class="grid g3 noprint" style="background:#ecfdf5;padding:12px;border-radius:8px;margin-top:10px;"><input class="fld" id="n-nm" placeholder="विद्यार्थी का नाम *"/><input class="fld mono" id="n-rl" inputmode="numeric" placeholder="Samagra ID / रोल"/><div style="display:flex;gap:6px;"><button type="button" class="btn btn-p" id="n-sv" style="flex:1;">जोड़ें</button><button type="button" class="btn btn-l" id="n-cn">रद्द</button></div></div>':'')+
           (app.openAsk?'<div class="grid g3 noprint" style="background:#fffbeb;padding:12px;border-radius:8px;margin-top:10px;">'+app.stObj.ch.map((c,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:6px 8px;border-radius:6px;border:1px solid var(--line);"><span style="font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+(i+1)+'. '+esc(c.name)+'</span><input class="fld mono num-only" data-ak="'+i+'" value="'+esc(c.asked)+'" inputmode="decimal" placeholder="'+esc(c.allot)+'" style="width:68px;min-height:34px;padding:4px;text-align:center;"/></div>').join("")+'</div>':'')+
           (app.emode==="single"?(
@@ -514,8 +545,7 @@
               '<div class="ch-grid">'+app.stObj.ch.map((c,i)=>{ const raw=cur.marks[i]||"", b=!!st.bad[app.idx+"-"+i], nv=num(raw), qv=num(c.asked)||0, cp=(nv!==null&&qv>0)?Math.round((nv/qv)*100):null; return '<div class="ch-card'+(b?' bad':'')+'"><div style="min-width:0;flex:1;">'+(c.grp?'<div style="font-size:.72rem;font-weight:700;color:var(--teal);">'+esc(c.grp)+'</div>':'')+'<div style="font-weight:700;">'+(i+1)+'. '+esc(c.name)+'</div><div class="hint mono" style="font-size:.76rem;">आबंटित: '+esc(c.allot)+' · पूछे गए: '+esc(c.asked||"—")+(cp!==null?' · '+(cp>=hi?'उत्कृष्ट':cp>=lo?'संतोषजनक':'असंतोषजनक')+' ('+cp+'%)':'')+'</div></div><div><input class="mk-in mono num-only'+(b?' bad':'')+'" data-sm="'+i+'" inputmode="decimal" placeholder="0" value="'+esc(raw)+'"/></div></div>'; }).join("")+'</div>'+
               '<div class="row" style="padding-top:12px;border-top:1px solid var(--line);"><button type="button" class="btn btn-s" id="sv-one" style="flex:1;min-width:220px;">✔ इस विद्यार्थी की जानकारी सेव व सबमिट करें</button></div></div>'
             ):'')+'</div><div class="hidden print-sheet">'+tblHTML(st)+'</div>'
-          ):tblHTML(st))+'</section>'+
-          '<section class="card noprint"><h2>4. रिपोर्ट व अन्य विकल्प</h2><div class="row"><a class="btn btn-p" href="report.html">📊 रिपोर्ट डाउनलोड पेज खोलें</a><button type="button" class="btn btn-r" id="clr-s">🗑 ड्राफ्ट साफ़ करें</button></div></section>';
+          ):tblHTML(st))+'</section>';
 
         bind();
       }
@@ -532,6 +562,14 @@
         });
       }
 
+      function printForm() {
+        if (!app.stObj.st.length) {
+          say("प्रिंट करने से पहले कम से कम एक विद्यार्थी जोड़ें या UDISE से लोड करें।", "warn");
+          return;
+        }
+        window.print();
+      }
+
       function bind(){
         attachNumericGuards();
         const on=(id,ev,fn)=>{ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
@@ -543,11 +581,14 @@
         on("f-tch","input",e=>{app.common.teacher=e.target.value;saveAll();});
         on("f-dsg","input",e=>{app.common.desig=e.target.value;saveAll();});
         on("f-mob","input",e=>{app.common.mobile=e.target.value.replace(/\D/g,"");e.target.value=app.common.mobile;saveAll();});
+        on("f-blk","input",e=>{if(!app.common.blockLocked){app.common.block=e.target.value;saveAll();}});
+        on("f-snk","input",e=>{if(!app.common.sankulLocked){app.common.sankul=e.target.value;saveAll();}});
         document.querySelectorAll("[data-em]").forEach(b=>b.addEventListener("click",()=>{app.emode=b.dataset.em;render();}));
         on("t-hi","input",e=>{e.target.value=onlyDecimal(e.target.value);app.stObj.hi=e.target.value;saveAll();});
         on("t-lo","input",e=>{e.target.value=onlyDecimal(e.target.value);app.stObj.lo=e.target.value;saveAll();});
         on("tg-ask","click",()=>{app.openAsk=!app.openAsk;render();});
         on("tg-add","click",()=>{app.openAdd=!app.openAdd;render();});
+        on("print-btn","click",printForm);
         on("n-cn","click",()=>{app.openAdd=false;render();});
         on("n-rl","input",e=>{e.target.value=e.target.value.replace(/\D/g,"");});
         on("n-sv","click",()=>{
@@ -658,6 +699,7 @@
       }
 
       document.getElementById("brand-btn").addEventListener("click",()=>{render();});
+      document.getElementById("print-bar-btn").addEventListener("click", printForm);
       document.getElementById("submit-full-btn").addEventListener("click",async ()=>{
         const m=missInfo(); if(m.length){say("कृपया भरें: "+m.join(", "),"err");return;}
         const st=calc(app.stObj);
