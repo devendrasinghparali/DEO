@@ -36,6 +36,21 @@ p{line-height:1.6}
   border-radius:8px;
   font-size:14px;
 }
+.row-box{
+  margin:14px 0;
+}
+.row-box label{
+  display:block;
+  font-weight:bold;
+  margin-bottom:6px;
+}
+.row-box input[type=number]{
+  width:100%;
+  padding:11px 12px;
+  border:1px solid #94a3b8;
+  border-radius:8px;
+  font-size:15px;
+}
 input[type=file]{
   width:100%;
   padding:15px;
@@ -97,6 +112,12 @@ button:disabled{background:#94a3b8}
 <label><b>CSV फाइल चुनें</b></label>
 <input type="file" id="csvFile" accept=".csv,text/csv">
 
+<div class="row-box">
+  <label for="startFrom">किस रिकॉर्ड नंबर से शुरू करें? (bache hue bachon ke liye 21401 likhein)</label>
+  <input type="number" id="startFrom" min="1" value="21401">
+  <span class="small">1 se 21400 tak ke records par koi write nahi hoga; sirf is number ke aage ke bachon ka data upload hoga.</span>
+</div>
+
 <div class="info">
   CSV में ये कॉलम होने चाहिए:
   <br><br>
@@ -105,7 +126,7 @@ button:disabled{background:#94a3b8}
 
 <br>
 
-<button id="uploadBtn" disabled>CSV Upload करें</button>
+<button id="uploadBtn" disabled>Sirf Bache Hue Records Upload Karein</button>
 
 <div class="progress">
   <div id="bar"></div>
@@ -134,6 +155,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const fileInput = document.getElementById("csvFile");
+const startFromInput = document.getElementById("startFrom");
 const uploadBtn = document.getElementById("uploadBtn");
 const statusBox = document.getElementById("status");
 const loginStatus = document.getElementById("loginStatus");
@@ -171,6 +193,10 @@ function normalizeHeader(value){
     .replace(/[^a-z0-9]/g,"");
 }
 
+function sleep(ms){
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 const requiredColumns = [
   "srno",
   "block",
@@ -197,6 +223,9 @@ uploadBtn.addEventListener("click", async () => {
     alert("CSV फाइल चुनें।");
     return;
   }
+
+  const rawStart = parseInt(startFromInput.value, 10);
+  const startIndex = (!isNaN(rawStart) && rawStart >= 1) ? (rawStart - 1) : 0;
 
   uploadBtn.disabled = true;
   bar.style.width = "0%";
@@ -233,8 +262,15 @@ uploadBtn.addEventListener("click", async () => {
       throw new Error("CSV में कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
     }
 
+    if(startIndex >= rows.length){
+      throw new Error("Start नंबर (" + (startIndex + 1) + ") कुल रिकॉर्ड (" + rows.length + ") से अधिक है।");
+    }
+
     const records = [];
     const seen = new Set();
+    let skippedEmptyName = 0;
+    let duplicateInCsv = 0;
+    let skippedBeforeStart = 0;
 
     for(let i = 0; i < rows.length; i++){
 
@@ -249,32 +285,35 @@ uploadBtn.addEventListener("click", async () => {
       const father = String(r.fathername || "").trim();
 
       if(!student){
-        throw new Error("CSV की पंक्ति " + (i+2) + " में Student Name खाली है।");
+        skippedEmptyName++;
+        continue;
       }
 
-      // ✅ नया Unique Key Logic (डुप्लीकेट समस्या हल)
       let uniqueKey;
 
-      const isValidSamagra = samagra && 
-                             samagra !== "0" && 
-                             samagra !== "000000000" && 
+      const isValidSamagra = samagra &&
+                             samagra !== "0" &&
+                             samagra !== "000000000" &&
                              samagra !== "0000000000" &&
                              samagra.length >= 8;
 
       if (isValidSamagra) {
-        // सही Samagra Id है
         uniqueKey = "samagra_" + dise + "_" + samagra;
       } else {
-        // Dummy / खाली Samagra Id → School + Class + Sr.No. + Name से unique बनाएँ
         uniqueKey = "school_" + dise + "_" + school + "_" + studentClass + "_" + srno + "_" + student;
       }
 
       if(seen.has(uniqueKey)){
-        throw new Error(
-          "CSV में डुप्लीकेट रिकॉर्ड मिला (पंक्ति " + (i+2) + "): " + uniqueKey
-        );
+        duplicateInCsv++;
+        continue;
       }
       seen.add(uniqueKey);
+
+      // Pehle ke startIndex records skip karein (0 writes)
+      if(i < startIndex){
+        skippedBeforeStart++;
+        continue;
+      }
 
       records.push({
         id: encodeURIComponent(uniqueKey),
@@ -293,16 +332,20 @@ uploadBtn.addEventListener("click", async () => {
       });
     }
 
+    if(!records.length){
+      throw new Error("Record #" + (startIndex + 1) + " ke baad upload karne ke liye koi naya record nahi mila.");
+    }
+
     statusBox.innerHTML =
-      "कुल " + records.length + " विद्यार्थी मिले। Firebase में अपलोड शुरू...";
+      "Pehle ke " + skippedBeforeStart + " records chhode gaye (0 writes). Sirf <b>" + records.length + "</b> bache hue records upload honge...";
 
     let uploaded = 0;
+    const batchSize = 350;
 
-    // Batch में 400-400 करके अपलोड
-    for(let i = 0; i < records.length; i += 400){
+    for(let i = 0; i < records.length; i += batchSize){
 
       const batch = writeBatch(db);
-      const part = records.slice(i, i + 400);
+      const part = records.slice(i, i + batchSize);
 
       part.forEach(record => {
         const studentRef = doc(db, "students", record.id);
@@ -322,20 +365,25 @@ uploadBtn.addEventListener("click", async () => {
       bar.style.width = percent + "%";
 
       statusBox.innerHTML =
-        "अपलोड जारी है... " + uploaded + " / " + records.length;
+        "Upload jaari hai... " + uploaded + " / " + records.length + " (" + percent + "%)";
+
+      await sleep(80);
     }
 
     statusBox.innerHTML =
-      "✅ अपलोड सफल!<br><br>" +
-      "कुल विद्यार्थी: " + records.length +
-      "<br>सफल अपलोड: " + uploaded +
+      "✅ Upload safal!<br><br>" +
+      "Kul CSV rows: " + rows.length +
+      "<br>Skip kiye gaye purane records (0 writes): " + skippedBeforeStart +
+      "<br>Naye upload kiye gaye writes: <b>" + uploaded + "</b>" +
+      "<br>CSV mein duplicate chhode gaye: " + duplicateInCsv +
+      "<br>Khali naam chhode gaye: " + skippedEmptyName +
       "<br>Firebase Collection: <b>students</b>";
 
     fileInput.value = "";
 
   }catch(error){
     console.error(error);
-    statusBox.innerHTML = "❌ त्रुटि: " + error.message;
+    statusBox.innerHTML = "❌ Truti: " + error.message;
   }finally{
     uploadBtn.disabled = !fileInput.files.length;
   }
