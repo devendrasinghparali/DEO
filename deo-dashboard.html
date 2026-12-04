@@ -26,23 +26,24 @@
     .topbar-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .topbar h1 { font-size: 1.25rem; font-weight: 800; }
     .topbar p { font-size: .88rem; color: #b9c4dc; font-weight: 600; }
-    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .nav-links a { color: #fff; text-decoration: none; background: rgba(255,255,255,.12); padding: 6px 12px; border-radius: 8px; font-size: .88rem; font-weight: 700; }
     .nav-links a.active { background: var(--saffron); color: #14213d; }
+    .read-pill { background: #0f766e; color: #fff; padding: 5px 10px; border-radius: 999px; font-size: .8rem; font-weight: 800; }
 
     .container { max-width: 1280px; margin: 16px auto 0; padding: 0 12px; display: flex; flex-direction: column; gap: 14px; }
     .card { background: var(--card); border-radius: var(--radius); padding: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,33,61,.04); }
     .card h2 { font-size: 1.1rem; margin-bottom: 4px; }
     .hint { font-size: .9rem; color: var(--muted); }
 
-    label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 4px; color: var(--ink-soft); }
+    label { display: block; font-weight: 700; font-size: .88rem; margin-bottom: 4px; color: var(--ink-soft); }
     select, input { font: inherit; color: var(--ink); }
-    .fld { width: 100%; min-height: 44px; padding: 8px 12px; border: 1.5px solid #c8d1e2; border-radius: 10px; font-size: .96rem; background: #fff; }
+    .fld { width: 100%; min-height: 44px; padding: 8px 12px; border: 1.5px solid #c8d1e2; border-radius: 10px; font-size: .95rem; background: #fff; }
     .fld:focus { border-color: var(--teal); outline: 3px solid rgba(15,118,110,.2); outline-offset: 0; }
 
     .grid-filters { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
     @media (min-width: 640px) { .grid-filters { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .grid-filters { grid-template-columns: repeat(5, 1fr); } }
+    @media (min-width: 1024px) { .grid-filters { grid-template-columns: repeat(3, 1fr); } }
 
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
     @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -52,18 +53,25 @@
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 10px;
-      padding: 10px 14px; min-height: 42px; font: inherit; font-size: .94rem; font-weight: 700; cursor: pointer;
+      padding: 10px 14px; min-height: 44px; font: inherit; font-size: .94rem; font-weight: 700; cursor: pointer;
     }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn-primary { background: var(--teal); color: #fff; }
+    .btn-dark { background: var(--ink); color: #fff; }
     .btn-success { background: var(--green); color: #fff; }
     .btn-warning { background: var(--saffron); color: #14213d; }
     .btn-light { background: #e9edf5; color: var(--ink); }
     .btn-sm { min-height: 34px; padding: 5px 10px; font-size: .84rem; border-radius: 8px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
 
-    .status-bar { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: .92rem; font-weight: 600; background: #f4f8ff; color: var(--ink-soft); }
-    .status-bar.err { background: #fde4e1; color: #9a1c12; }
-    .status-bar.ok { background: #dcf5e7; color: #0f5f38; }
+    .chk-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: .88rem; font-weight: 600; color: var(--ink-soft); }
+    .chk-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+    .chk-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--teal); }
+
+    .status-bar { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: .92rem; font-weight: 600; background: #f4f8ff; color: var(--ink-soft); border: 1px solid #dbe6ff; }
+    .status-bar.err { background: #fde4e1; color: #9a1c12; border-color: #f8b4ad; }
+    .status-bar.ok { background: #dcf5e7; color: #0f5f38; border-color: #a7e4c3; }
+    .status-bar.warn { background: #fef3c7; color: #78350f; border-color: #fcd34d; }
 
     .tbl-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; max-height: 65vh; }
     table.rep { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 900px; }
@@ -72,6 +80,7 @@
     .rep tr:hover td { background: #fafcff; }
     .num-col { text-align: right !important; font-weight: 700; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: #e6f4f1; color: var(--teal-dark); }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -79,42 +88,45 @@
     <div class="topbar-inner">
       <div>
         <h1>अंकन प्रपत्र रिपोर्ट डैशबोर्ड (जिला मंदसौर)</h1>
-        <p>Block, Sankul व School अनुसार विषयवार प्रपत्र देखें और एक साथ डाउनलोड करें</p>
+        <p>Block या UDISE चुनकर Search करें — कम Read में सटीक रिपोर्ट</p>
       </div>
       <nav class="nav-links">
+        <span class="read-pill" id="read-counter">Firestore Reads: 0</span>
         <a href="ankan-form.html">कक्षा 9 प्रपत्र</a>
         <a href="deo-dashboard.html" class="active">रिपोर्ट डैशबोर्ड</a>
-        <a href="index.html">होम</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="card">
-      <h2>1. फ़िल्टर चुनें (Block → Sankul → School → विषय)</h2>
-      <p class="hint">किसी Block के सभी forms एक साथ डाउनलोड करने के लिए केवल <b>Block</b> और <b>विषय</b> चुनकर "Block के सभी Forms डाउनलोड करें" पर क्लिक करें।</p>
+      <h2>1. फ़िल्टर चुनें और रिपोर्ट खोजें (Search)</h2>
+      <p class="hint">
+        Read बचाने के लिए पेज खुलने पर डेटा लोड नहीं होता। पहले <b>Block</b> (या 11-अंकीय <b>UDISE कोड</b>) चुनकर <b>"🔍 रिपोर्ट खोजें"</b> बटन दबाएँ। Search करने के बाद ही रिपोर्ट डाउनलोड होगी।
+      </p>
 
       <div class="grid-filters">
         <div>
-          <label for="f-block">Block (विकासखंड)</label>
-          <select class="fld" id="f-block"><option value="">सभी Block</option></select>
-        </div>
-        <div>
-          <label for="f-sankul">Sankul (संकुल)</label>
-          <select class="fld" id="f-sankul"><option value="">सभी Sankul</option></select>
-        </div>
-        <div>
-          <label for="f-school">School (शाला)</label>
-          <select class="fld" id="f-school"><option value="">सभी School</option></select>
-        </div>
-        <div>
-          <label for="f-cls">कक्षा</label>
-          <select class="fld" id="f-cls">
-            <option value="">सभी कक्षाएं</option>
-            <option value="9">कक्षा 9</option>
-            <option value="10">कक्षा 10</option>
+          <label for="f-block">Block (विकासखंड) *</label>
+          <select class="fld" id="f-block">
+            <option value="">-- Block चुनें --</option>
+            <option value="Mandsaur">मंदसौर (Mandsaur)</option>
+            <option value="Malhargarh">मल्हारगढ़ (Malhargarh)</option>
+            <option value="Sitamau">सीतामऊ (Sitamau)</option>
+            <option value="Garoth">गरोठ (Garoth)</option>
+            <option value="Bhanpura">भानपुरा (Bhanpura)</option>
+            <option value="__CUSTOM__">अन्य Block नाम लिखें...</option>
+            <option value="__EMPTY__">बिना Block (खाली एंट्री)</option>
+            <option value="__ALL__">सभी Block (अधिकतम 500 फॉर्म)</option>
           </select>
+          <input class="fld hidden" id="f-block-custom" placeholder="Block का नाम लिखें (जैसे Daloda)" style="margin-top:6px;" />
         </div>
+
+        <div>
+          <label for="f-dise">या UDISE कोड से खोजें (सबसे कम Read)</label>
+          <input class="fld" id="f-dise" inputmode="numeric" maxlength="11" placeholder="11 अंकों का UDISE (वैकल्पिक)" />
+        </div>
+
         <div>
           <label for="f-subject">विषय (Subject)</label>
           <select class="fld" id="f-subject">
@@ -125,21 +137,54 @@
             <option value="सामाजिक विज्ञान">सामाजिक विज्ञान</option>
           </select>
         </div>
+
+        <div>
+          <label for="f-sankul">Sankul (Search के बाद फ़िल्टर करें)</label>
+          <select class="fld" id="f-sankul"><option value="">सभी Sankul</option></select>
+        </div>
+
+        <div>
+          <label for="f-school">School (Search के बाद फ़िल्टर करें)</label>
+          <select class="fld" id="f-school"><option value="">सभी School</option></select>
+        </div>
+
+        <div>
+          <label for="f-cls">कक्षा</label>
+          <select class="fld" id="f-cls">
+            <option value="">सभी कक्षाएं</option>
+            <option value="9">कक्षा 9</option>
+            <option value="10">कक्षा 10</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="chk-row">
+        <label>
+          <input type="checkbox" id="chk-dedup" checked />
+          एक शाला+विषय का केवल नवीनतम प्रपत्र दिखाएँ (डुप्लिकेट हटाएँ)
+        </label>
+        <label>
+          <input type="checkbox" id="chk-include-single" />
+          केवल "एक-एक विद्यार्थी" सेव किए गए रिकॉर्ड (studentMarks) भी जोड़ें (अतिरिक्त Reads लगेंगी)
+        </label>
       </div>
 
       <div class="row">
-        <button type="button" class="btn btn-primary" id="btn-refresh">🔄 डेटा रिफ्रेश करें</button>
-        <button type="button" class="btn btn-success" id="btn-dl-block-all">⬇ चयनित Block/फ़िल्टर के सभी Forms (एक साथ CSV)</button>
-        <button type="button" class="btn btn-warning" id="btn-dl-summary">📊 सारांश रिपोर्ट डाउनलोड (CSV)</button>
-        <button type="button" class="btn btn-light" id="btn-reset">↺ फ़िल्टर साफ़ करें</button>
+        <button type="button" class="btn btn-primary" id="btn-search">🔍 रिपोर्ट खोजें (Search)</button>
+        <button type="button" class="btn btn-dark" id="btn-force-refresh" title="कैश छोड़कर सर्वर से ताज़ा डेटा लाएँ">🔄 ताज़ा डेटा लाएँ</button>
+        <button type="button" class="btn btn-success" id="btn-dl-block-all" disabled>⬇ पूर्ण विवरण डाउनलोड (CSV)</button>
+        <button type="button" class="btn btn-warning" id="btn-dl-summary" disabled>📊 सारांश रिपोर्ट डाउनलोड (CSV)</button>
+        <button type="button" class="btn btn-light" id="btn-reset">↺ साफ़ करें</button>
       </div>
 
-      <div id="status-bar" class="status-bar">Firebase से डेटा लोड किया जा रहा है...</div>
+      <div id="status-bar" class="status-bar">
+        पहले Block या UDISE कोड चुनें और <b>"🔍 रिपोर्ट खोजें"</b> बटन पर क्लिक करें।
+      </div>
 
       <div class="stats-grid">
         <div class="stat-box">
           <div class="stat-val" id="st-forms">0</div>
-          <div class="stat-lbl">कुल जमा प्रपत्र (Forms)</div>
+          <div class="stat-lbl">कुल प्राप्त प्रपत्र (Forms)</div>
         </div>
         <div class="stat-box">
           <div class="stat-val" id="st-schools">0</div>
@@ -157,8 +202,8 @@
     </section>
 
     <section class="card">
-      <h2>2. जमा किए गए प्रपत्रों की सूची</h2>
-      <p class="hint">प्रत्येक पंक्ति से आप उस विशिष्ट प्रपत्र का पूरा अंक-विवरण अलग से भी डाउनलोड कर सकते हैं।</p>
+      <h2>2. खोजे गए प्रपत्रों की सूची</h2>
+      <p class="hint">प्रत्येक पंक्ति से आप उस शाला-विषय की अलग CSV भी डाउनलोड कर सकते हैं।</p>
       <div class="tbl-wrap">
         <table class="rep">
           <thead>
@@ -178,7 +223,7 @@
             </tr>
           </thead>
           <tbody id="rep-tbody">
-            <tr><td colspan="12" style="text-align:center;padding:18px">डेटा लोड हो रहा है...</td></tr>
+            <tr><td colspan="12" style="text-align:center;padding:22px;color:#6b7690;">रिपोर्ट देखने के लिए ऊपर Block चुनें और <b>"🔍 रिपोर्ट खोजें"</b> पर क्लिक करें।</td></tr>
           </tbody>
         </table>
       </div>
@@ -186,46 +231,109 @@
   </main>
 
   <script type="module">
-    import { db } from "./firebase-config.js";
-    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // वही Firebase कॉन्फ़िगरेशन जो ankan-form.html में है
+    const firebaseConfig = {
+      apiKey: "AIzaSyCxk16OtY3tvYgp8QVjDp4_l3rp5I0ychg",
+      authDomain: "th-mandsaur.firebaseapp.com",
+      projectId: "th-mandsaur",
+      storageBucket: "th-mandsaur.firebasestorage.app",
+      messagingSenderId: "118485242902",
+      appId: "1:118485242902:web:754be2fec87bd113b59137"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // मंदसौर के ब्लॉक के संभावित नाम (English/Hindi/Upper) - 1 ही query में बिना index के काम करते हैं
+    const BLOCK_VARIANTS = {
+      "Mandsaur":   ["Mandsaur", "MANDSAUR", "mandsaur", "मंदसौर"],
+      "Malhargarh": ["Malhargarh", "MALHARGARH", "malhargarh", "Malhargargh", "मल्हारगढ़"],
+      "Sitamau":    ["Sitamau", "SITAMAU", "sitamau", "सीतामऊ"],
+      "Garoth":     ["Garoth", "GAROTH", "garoth", "गरोठ"],
+      "Bhanpura":   ["Bhanpura", "BHANPURA", "bhanpura", "भानपुरा"]
+    };
 
     const $ = (id) => document.getElementById(id);
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
 
-    let allForms = [];
-    let filteredForms = [];
+    let totalReadsUsed = 0;
+    let rawFetchedForms = [];     // वर्तमान Search से आए प्रपत्र
+    let filteredForms = [];       // सब-फ़िल्टर लगने के बाद प्रपत्र
+    let isSearchReady = false;    // Search क्लिक किए बिना डाउनलोड लॉक रहेगा
+    let lastQueryKey = "";
+    const queryCache = new Map(); // उसी सेशन में दुबारा Search पर Read बचाने हेतु कैश
 
-    function setStatus(msg, type = "") {
+    function addReads(count) {
+      totalReadsUsed += count;
+      $("read-counter").textContent = `Firestore Reads: ${totalReadsUsed}`;
+    }
+
+    function setStatus(htmlOrText, type = "", isHtml = false) {
       const el = $("status-bar");
-      el.textContent = msg;
+      if (isHtml) el.innerHTML = htmlOrText;
+      else el.textContent = htmlOrText;
       el.className = "status-bar" + (type ? " " + type : "");
     }
 
-    function downloadCSV(rows, filename) {
-      const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csvContent = "\uFEFF" + rows.map((r) => r.map(q).join(",")).join("\r\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+    function setDownloadEnabled(enabled) {
+      $("btn-dl-block-all").disabled = !enabled || filteredForms.length === 0;
+      $("btn-dl-summary").disabled = !enabled || filteredForms.length === 0;
     }
 
-    async function loadFormsFromFirebase() {
-      setStatus("Firestore के 'ankan_forms' कलेक्शन से डेटा लाया जा रहा है...");
-      try {
-        const snap = await getDocs(collection(db, "ankan_forms"));
-        allForms = [];
-        snap.forEach((doc) => {
-          const d = doc.data();
-          allForms.push({
-            id: doc.id,
+    function invalidateSearchState(msg) {
+      isSearchReady = false;
+      setDownloadEnabled(false);
+      if (msg) setStatus(msg, "warn");
+    }
+
+    function getQueryParams() {
+      const blockSel = $("f-block").value;
+      const customBlock = $("f-block-custom").value.trim();
+      const dise = $("f-dise").value.replace(/\D/g, "").trim();
+      const includeSingle = $("chk-include-single").checked;
+      return { blockSel, customBlock, dise, includeSingle };
+    }
+
+    function makeQueryKey(p) {
+      return JSON.stringify([p.blockSel, p.blockSel === "__CUSTOM__" ? p.customBlock : "", p.dise, p.includeSingle]);
+    }
+
+    function normalizeFormDoc(id, d) {
+      return {
+        id,
+        block: String(d.block || "").trim(),
+        sankul: String(d.sankul || "").trim(),
+        school: String(d.school || "").trim(),
+        dise: String(d.dise || "").trim(),
+        teacher: String(d.teacher || "").trim(),
+        desig: String(d.desig || "").trim(),
+        mobile: String(d.mobile || "").trim(),
+        cls: String(d.cls || "9").trim(),
+        subject: String(d.subject || "").trim(),
+        chapters: Array.isArray(d.chapters) ? d.chapters : [],
+        allotTotal: d.allotTotal ?? 0,
+        askedTotal: d.askedTotal ?? 0,
+        students: Array.isArray(d.students) ? d.students : [],
+        summary: d.summary || { totalEx: 0, totalSat: 0, totalUns: 0 },
+        updatedAt: String(d.updatedAt || d.createdAt || ""),
+        source: "classForms"
+      };
+    }
+
+    // यदि studentMarks (एक-एक विद्यार्थी) भी जोड़ना हो तो शाला+विषय के अनुसार समूहित करें
+    function groupStudentMarksToForms(docs) {
+      const map = new Map();
+      docs.forEach((docSnap) => {
+        const d = docSnap.data();
+        const key = `${d.dise || d.school || "unknown"}__${d.cls || "9"}__${d.subject || ""}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            id: "sm_" + key,
             block: String(d.block || "").trim(),
             sankul: String(d.sankul || "").trim(),
             school: String(d.school || "").trim(),
@@ -233,67 +341,198 @@
             teacher: String(d.teacher || "").trim(),
             desig: String(d.desig || "").trim(),
             mobile: String(d.mobile || "").trim(),
-            cls: String(d.cls || "").trim(),
+            cls: String(d.cls || "9").trim(),
             subject: String(d.subject || "").trim(),
             chapters: Array.isArray(d.chapters) ? d.chapters : [],
             allotTotal: d.allotTotal ?? 0,
             askedTotal: d.askedTotal ?? 0,
-            students: Array.isArray(d.students) ? d.students : [],
-            summary: d.summary || { totalEx: 0, totalSat: 0, totalUns: 0 },
-            createdAt: d.createdAt || null
+            students: [],
+            summary: { totalEx: 0, totalSat: 0, totalUns: 0 },
+            updatedAt: String(d.updatedAt || d.createdAt || ""),
+            source: "studentMarks"
           });
+        }
+        const grp = map.get(key);
+        if (d.student) {
+          grp.students.push({
+            id: d.student.id || docSnap.id,
+            name: d.student.name || "",
+            roll: d.student.roll || d.student.samagraId || "",
+            samagraId: d.student.samagraId || d.student.roll || "",
+            marks: Array.isArray(d.student.marks) ? d.student.marks : [],
+            total: d.student.total ?? 0
+          });
+          const gl = String(d.gradeLabel || "");
+          if (gl === "उत्कृष्ट") grp.summary.totalEx++;
+          else if (gl === "संतोषजनक") grp.summary.totalSat++;
+          else if (gl === "असंतोषजनक") grp.summary.totalUns++;
+        }
+        const dt = String(d.updatedAt || d.createdAt || "");
+        if (dt > grp.updatedAt) grp.updatedAt = dt;
+      });
+      return [...map.values()];
+    }
+
+    async function buildFirestoreQuery(colName, params) {
+      const colRef = collection(db, colName);
+
+      // 1. यदि 11 अंकों का UDISE दिया है तो सबसे पहले उसी से खोजें (बहुत कम Read)
+      if (params.dise) {
+        if (params.dise.length !== 11) {
+          throw new Error("कृपया 11 अंकों का सही UDISE कोड डालें (या UDISE खाली छोड़कर Block चुनें)।");
+        }
+        return query(colRef, where("dise", "==", params.dise), limit(200));
+      }
+
+      // 2. Block आधारित सिंगल-फ़ील्ड क्वेरी (बिना Composite Index के चलती है)
+      if (!params.blockSel) {
+        throw new Error("कृपया पहले कोई Block चुनें या 11 अंकों का UDISE कोड दर्ज करें।");
+      }
+
+      if (params.blockSel === "__ALL__") {
+        return query(colRef, limit(500));
+      }
+
+      if (params.blockSel === "__EMPTY__") {
+        return query(colRef, where("block", "==", ""), limit(300));
+      }
+
+      if (params.blockSel === "__CUSTOM__") {
+        if (!params.customBlock) {
+          throw new Error("कृपया कस्टम Block का नाम लिखें।");
+        }
+        const variants = [...new Set([
+          params.customBlock,
+          params.customBlock.toUpperCase(),
+          params.customBlock.toLowerCase()
+        ])];
+        return query(colRef, where("block", "in", variants));
+      }
+
+      const variants = BLOCK_VARIANTS[params.blockSel] || [params.blockSel];
+      return query(colRef, where("block", "in", variants));
+    }
+
+    async function runSearch(forceServer = false) {
+      const params = getQueryParams();
+
+      if (!params.dise && params.blockSel === "__ALL__" && forceServer === false) {
+        const ok = confirm("सभी Block का डेटा लाने में अधिक Firestore Reads खर्च हो सकती हैं (अधिकतम 500 प्रपत्र)। क्या आप जारी रखना चाहते हैं?");
+        if (!ok) return;
+      }
+
+      const qKey = makeQueryKey(params);
+
+      // यदि कैश में पहले से है और Force Refresh नहीं किया गया है -> 0 Read!
+      if (!forceServer && queryCache.has(qKey)) {
+        rawFetchedForms = queryCache.get(qKey);
+        lastQueryKey = qKey;
+        isSearchReady = true;
+        populateSubDropdowns();
+        applyLocalFilters();
+        setStatus(`✔ कैश से ${rawFetchedForms.length} प्रपत्र लोड किए गए (0 नई Reads खर्च हुईं)। अब आप रिपोर्ट डाउनलोड कर सकते हैं।`, "ok");
+        return;
+      }
+
+      $("btn-search").disabled = true;
+      $("btn-force-refresh").disabled = true;
+      setDownloadEnabled(false);
+      setStatus("⏳ Firestore से चयनित Block/UDISE के प्रपत्र खोजे जा रहे हैं...");
+
+      try {
+        const qForms = await buildFirestoreQuery("classForms", params);
+        const snapForms = await getDocs(qForms);
+        let readsThisSearch = snapForms.size;
+
+        let list = [];
+        snapForms.forEach((docSnap) => {
+          list.push(normalizeFormDoc(docSnap.id, docSnap.data()));
         });
 
-        populateBlockDropdown();
-        applyFilters();
-        setStatus(`✔ कुल ${allForms.length} प्रपत्र सफलतापूर्वक लोड हुए।`, "ok");
+        // वैकल्पिक: यदि studentMarks भी जोड़ने को कहा गया हो
+        if (params.includeSingle) {
+          const qSingle = await buildFirestoreQuery("studentMarks", params);
+          const snapSingle = await getDocs(qSingle);
+          readsThisSearch += snapSingle.size;
+          const groupedSingle = groupStudentMarksToForms(snapSingle.docs);
+
+          // केवल वही जोड़ें जिनका पूर्ण प्रपत्र classForms में पहले से मौजूद न हो
+          const existingKeys = new Set(list.map((f) => `${f.dise || f.school}__${f.cls}__${f.subject}`));
+          groupedSingle.forEach((gf) => {
+            const k = `${gf.dise || gf.school}__${gf.cls}__${gf.subject}`;
+            if (!existingKeys.has(k)) list.push(gf);
+          });
+        }
+
+        addReads(readsThisSearch);
+        rawFetchedForms = list;
+        lastQueryKey = qKey;
+        queryCache.set(qKey, list);
+        isSearchReady = true;
+
+        populateSubDropdowns();
+        applyLocalFilters();
+
+        if (list.length === 0) {
+          setStatus(`ℹ इस खोज में कोई प्रपत्र नहीं मिला (खर्च Reads: ${readsThisSearch})।`, "warn");
+        } else {
+          setStatus(`✔ सफलतापूर्वक ${list.length} प्रपत्र मिले (इस खोज में खर्च Reads: ${readsThisSearch})। अब आप CSV डाउनलोड कर सकते हैं।`, "ok");
+        }
       } catch (err) {
         console.error(err);
-        setStatus("❌ डेटा लोड नहीं हो सका: " + (err.message || "Firestore Rules या नेटवर्क जाँचें"), "err");
-        $("rep-tbody").innerHTML = `<tr><td colspan="12" style="text-align:center;color:#9a1c12;padding:16px">डेटा पढ़ने में त्रुटि आई।</td></tr>`;
+        isSearchReady = false;
+        setDownloadEnabled(false);
+        setStatus("❌ त्रुटि: " + (err.message || "डेटा पढ़ने में समस्या आई।"), "err");
+      } finally {
+        $("btn-search").disabled = false;
+        $("btn-force-refresh").disabled = false;
       }
     }
 
-    function populateBlockDropdown() {
-      const prevBlock = $("f-block").value;
-      const blocks = [...new Set(allForms.map((f) => f.block).filter(Boolean))].sort((a, b) => a.localeCompare(b, "hi"));
-      $("f-block").innerHTML = `<option value="">सभी Block (${blocks.length})</option>` +
-        blocks.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
-      if (prevBlock && blocks.includes(prevBlock)) $("f-block").value = prevBlock;
-      populateSankulDropdown();
-    }
-
-    function populateSankulDropdown() {
-      const block = $("f-block").value;
+    function populateSubDropdowns() {
       const prevSankul = $("f-sankul").value;
-      const list = allForms.filter((f) => !block || f.block === block);
-      const sankuls = [...new Set(list.map((f) => f.sankul).filter(Boolean))].sort((a, b) => a.localeCompare(b, "hi"));
+      const sankuls = [...new Set(rawFetchedForms.map((f) => f.sankul).filter(Boolean))].sort((a, b) => a.localeCompare(b, "hi"));
       $("f-sankul").innerHTML = `<option value="">सभी Sankul (${sankuls.length})</option>` +
         sankuls.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
       if (prevSankul && sankuls.includes(prevSankul)) $("f-sankul").value = prevSankul;
+
       populateSchoolDropdown();
     }
 
     function populateSchoolDropdown() {
-      const block = $("f-block").value;
       const sankul = $("f-sankul").value;
       const prevSchool = $("f-school").value;
-      const list = allForms.filter((f) => (!block || f.block === block) && (!sankul || f.sankul === sankul));
+      const list = rawFetchedForms.filter((f) => !sankul || f.sankul === sankul);
       const schools = [...new Set(list.map((f) => f.school).filter(Boolean))].sort((a, b) => a.localeCompare(b, "hi"));
       $("f-school").innerHTML = `<option value="">सभी School (${schools.length})</option>` +
         schools.map((sc) => `<option value="${esc(sc)}">${esc(sc)}</option>`).join("");
       if (prevSchool && schools.includes(prevSchool)) $("f-school").value = prevSchool;
     }
 
-    function applyFilters() {
-      const block = $("f-block").value;
+    function deduplicateLatest(forms) {
+      const map = new Map();
+      forms.forEach((f) => {
+        const key = `${f.dise || f.school}__${f.cls}__${f.subject}`;
+        const prev = map.get(key);
+        if (!prev || (f.updatedAt > prev.updatedAt)) {
+          map.set(key, f);
+        }
+      });
+      return [...map.values()];
+    }
+
+    function applyLocalFilters() {
+      if (!isSearchReady) return;
+
       const sankul = $("f-sankul").value;
       const school = $("f-school").value;
       const cls = $("f-cls").value;
       const subject = $("f-subject").value;
+      const dedup = $("chk-dedup").checked;
 
-      filteredForms = allForms.filter((f) => {
-        if (block && f.block !== block) return false;
+      let list = dedup ? deduplicateLatest(rawFetchedForms) : [...rawFetchedForms];
+
+      filteredForms = list.filter((f) => {
         if (sankul && f.sankul !== sankul) return false;
         if (school && f.school !== school) return false;
         if (cls && f.cls !== cls) return false;
@@ -301,7 +540,14 @@
         return true;
       });
 
+      // शाला नाम व विषय अनुसार क्रमबद्ध करें
+      filteredForms.sort((a, b) =>
+        (a.school || "").localeCompare(b.school || "", "hi") ||
+        (a.subject || "").localeCompare(b.subject || "", "hi")
+      );
+
       renderStatsAndTable();
+      setDownloadEnabled(true);
     }
 
     function renderStatsAndTable() {
@@ -333,7 +579,7 @@
           <td>${idx + 1}</td>
           <td>${esc(f.block || "-")}</td>
           <td>${esc(f.sankul || "-")}</td>
-          <td><b>${esc(f.school)}</b><br><span class="hint">${esc(f.dise)}</span></td>
+          <td><b>${esc(f.school || "-")}</b><br><span class="hint">${esc(f.dise)}</span></td>
           <td>कक्षा ${esc(f.cls || "9")}</td>
           <td><span class="badge">${esc(f.subject || "-")}</span></td>
           <td>${esc(f.teacher || "-")}<br><span class="hint">${esc(f.mobile || "")}</span></td>
@@ -341,39 +587,59 @@
           <td class="num-col">${ex}</td>
           <td class="num-col">${sat}</td>
           <td class="num-col">${uns}</td>
-          <td><button type="button" class="btn btn-light btn-sm" data-dl-idx="${idx}">⬇ CSV</button></td>
+          <td><button type="button" class="btn btn-light btn-sm" data-dl-idx="${idx}" ${!isSearchReady ? "disabled" : ""}>⬇ CSV</button></td>
         </tr>`;
       }).join("");
     }
 
-    // एक ही CSV में चयनित सभी forms के अंकों का पूरा विवरण
+    function downloadCSV(rows, filename) {
+      const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csvContent = "\uFEFF" + rows.map((r) => r.map(q).join(",")).join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
     function buildCombinedDetailedCSV(formsList) {
-      const rows = [
-        ["Block", "Sankul", "School", "Dise Code", "कक्षा", "विषय", "अध्यापक", "मोबाइल", "क्र.", "Student Name", "Samagra ID / रोल"]
-      ];
       const maxCh = Math.max(0, ...formsList.map((f) => f.chapters.length));
+      const sameSubject = formsList.length > 0 && formsList.every((f) => f.subject === formsList[0].subject);
+      const sampleChapters = sameSubject ? (formsList.find((f) => f.chapters.length === maxCh)?.chapters || []) : [];
+
+      const header = [
+        "Block", "Sankul", "School", "Dise Code", "कक्षा", "विषय",
+        "अध्यापक", "मोबाइल", "क्र.", "Student Name", "Samagra ID / रोल", "पिता का नाम"
+      ];
       for (let c = 0; c < maxCh; c++) {
-        rows[0].push(`अध्याय/खंड ${c + 1}`);
+        if (sameSubject && sampleChapters[c]?.name) {
+          header.push(`${sampleChapters[c].name} (पूछे गए: ${sampleChapters[c].asked ?? 0})`);
+        } else {
+          header.push(`अध्याय/खंड ${c + 1}`);
+        }
       }
-      rows[0].push("कुल प्राप्त अंक");
+      header.push("कुल प्राप्त अंक");
+
+      const rows = [header];
 
       formsList.forEach((f) => {
-        const chNames = f.chapters.map((ch) => `${ch.name} (पूछे गए: ${ch.asked ?? 0})`);
         if (!f.students.length) {
           rows.push([
             f.block, f.sankul, f.school, f.dise, f.cls, f.subject, f.teacher, f.mobile,
-            "-", "कोई विद्यार्थी डेटा नहीं", "-", ...Array(maxCh).fill(""), 0
+            "-", "कोई विद्यार्थी डेटा नहीं", "-", "-", ...Array(maxCh).fill(""), 0
           ]);
         } else {
           f.students.forEach((st, sIdx) => {
             const row = [
               f.block, f.sankul, f.school, f.dise, f.cls, f.subject, f.teacher, f.mobile,
-              sIdx + 1, st.name || "", st.roll || st.samagraId || ""
+              sIdx + 1, st.name || "", st.roll || st.samagraId || "", st.fatherName || ""
             ];
             for (let c = 0; c < maxCh; c++) {
-              const markVal = Array.isArray(st.marks) ? (st.marks[c] ?? "") : "";
-              const chHeader = chNames[c] ? `[${chNames[c]}] ` : "";
-              row.push(chHeader ? `${markVal}` : markVal);
+              row.push(Array.isArray(st.marks) ? (st.marks[c] ?? "") : "");
             }
             row.push(st.total ?? "");
             rows.push(row);
@@ -401,69 +667,95 @@
       return rows;
     }
 
+    // Event Listeners
     $("f-block").addEventListener("change", () => {
-      $("f-sankul").value = "";
-      $("f-school").value = "";
-      populateSankulDropdown();
-      applyFilters();
+      const v = $("f-block").value;
+      $("f-block-custom").classList.toggle("hidden", v !== "__CUSTOM__");
+      invalidateSearchState('Block बदला गया है — कृपया पहले "🔍 रिपोर्ट खोजें" पर क्लिक करें।');
     });
 
+    $("f-block-custom").addEventListener("input", () => {
+      invalidateSearchState('Block का नाम बदला गया है — कृपया पहले "🔍 रिपोर्ट खोजें" पर क्लिक करें।');
+    });
+
+    $("f-dise").addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/\D/g, "");
+      invalidateSearchState('UDISE कोड बदला गया है — कृपया पहले "🔍 रिपोर्ट खोजें" पर क्लिक करें।');
+    });
+
+    $("chk-include-single").addEventListener("change", () => {
+      invalidateSearchState('डेटा स्रोत बदला गया है — कृपया पहले "🔍 रिपोर्ट खोजें" पर क्लिक करें।');
+    });
+
+    // ये सब-फ़िल्टर बिना किसी Firestore Read के तुरंत काम करते हैं
     $("f-sankul").addEventListener("change", () => {
       $("f-school").value = "";
       populateSchoolDropdown();
-      applyFilters();
+      applyLocalFilters();
     });
+    $("f-school").addEventListener("change", applyLocalFilters);
+    $("f-cls").addEventListener("change", applyLocalFilters);
+    $("f-subject").addEventListener("change", applyLocalFilters);
+    $("chk-dedup").addEventListener("change", applyLocalFilters);
 
-    $("f-school").addEventListener("change", applyFilters);
-    $("f-cls").addEventListener("change", applyFilters);
-    $("f-subject").addEventListener("change", applyFilters);
-
-    $("btn-refresh").addEventListener("click", loadFormsFromFirebase);
+    // केवल Search बटन क्लिक पर Firestore क्वेरी चलेगी
+    $("btn-search").addEventListener("click", () => runSearch(false));
+    $("btn-force-refresh").addEventListener("click", () => runSearch(true));
 
     $("btn-reset").addEventListener("click", () => {
       $("f-block").value = "";
-      $("f-sankul").value = "";
-      $("f-school").value = "";
-      $("f-cls").value = "";
+      $("f-block-custom").value = "";
+      $("f-block-custom").classList.add("hidden");
+      $("f-dise").value = "";
       $("f-subject").value = "";
-      populateSankulDropdown();
-      applyFilters();
+      $("f-sankul").innerHTML = '<option value="">सभी Sankul</option>';
+      $("f-school").innerHTML = '<option value="">सभी School</option>';
+      $("f-cls").value = "";
+      rawFetchedForms = [];
+      filteredForms = [];
+      isSearchReady = false;
+      setDownloadEnabled(false);
+      $("st-forms").textContent = "0";
+      $("st-schools").textContent = "0";
+      $("st-students").textContent = "0";
+      $("st-cats").textContent = "0 / 0 / 0";
+      $("rep-tbody").innerHTML = `<tr><td colspan="12" style="text-align:center;padding:22px;color:#6b7690;">रिपोर्ट देखने के लिए ऊपर Block चुनें और <b>"🔍 रिपोर्ट खोजें"</b> पर क्लिक करें।</td></tr>`;
+      setStatus('फ़िल्टर साफ़ किए गए। नया Block चुनकर "🔍 रिपोर्ट खोजें" दबाएँ।');
     });
 
     $("btn-dl-block-all").addEventListener("click", () => {
-      if (!filteredForms.length) {
-        alert("डाउनलोड करने के लिए चयनित फ़िल्टर में कोई डेटा नहीं है।");
+      if (!isSearchReady || !filteredForms.length) {
+        alert('डाउनलोड करने से पहले कृपया "🔍 रिपोर्ट खोजें" बटन पर क्लिक करें।');
         return;
       }
-      const bName = ($("f-block").value || "सभी-Block").replace(/\s+/g, "-");
+      const bName = ($("f-dise").value || $("f-block").value || "Report").replace(/\s+/g, "-");
       const subName = ($("f-subject").value || "सभी-विषय").replace(/\s+/g, "-");
-      const rows = buildCombinedDetailedCSV(filteredForms);
-      downloadCSV(rows, `ankan-full-report-${bName}-${subName}.csv`);
+      downloadCSV(buildCombinedDetailedCSV(filteredForms), `ankan-full-${bName}-${subName}.csv`);
     });
 
     $("btn-dl-summary").addEventListener("click", () => {
-      if (!filteredForms.length) {
-        alert("सारांश डाउनलोड करने के लिए कोई डेटा नहीं है।");
+      if (!isSearchReady || !filteredForms.length) {
+        alert('डाउनलोड करने से पहले कृपया "🔍 रिपोर्ट खोजें" बटन पर क्लिक करें।');
         return;
       }
-      const bName = ($("f-block").value || "सभी-Block").replace(/\s+/g, "-");
+      const bName = ($("f-dise").value || $("f-block").value || "Report").replace(/\s+/g, "-");
       const subName = ($("f-subject").value || "सभी-विषय").replace(/\s+/g, "-");
-      const rows = buildSummaryCSV(filteredForms);
-      downloadCSV(rows, `ankan-summary-${bName}-${subName}.csv`);
+      downloadCSV(buildSummaryCSV(filteredForms), `ankan-summary-${bName}-${subName}.csv`);
     });
 
     $("rep-tbody").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-dl-idx]");
       if (!btn) return;
+      if (!isSearchReady) {
+        alert('कृपया पहले "🔍 रिपोर्ट खोजें" बटन पर क्लिक करें।');
+        return;
+      }
       const f = filteredForms[Number(btn.dataset.dlIdx)];
       if (!f) return;
-      const rows = buildCombinedDetailedCSV([f]);
       const safeSchool = (f.school || "school").replace(/\s+/g, "-");
       const safeSub = (f.subject || "subject").replace(/\s+/g, "-");
-      downloadCSV(rows, `ankan-${safeSchool}-${safeSub}.csv`);
+      downloadCSV(buildCombinedDetailedCSV([f]), `ankan-${safeSchool}-${safeSub}.csv`);
     });
-
-    loadFormsFromFirebase();
   </script>
 </body>
 </html>
