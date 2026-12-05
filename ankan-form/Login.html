@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firebase Login - Ankan Form</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, "Mukta", sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: #eef1f6; color: #14213d; padding: 16px;
+    }
+    .card {
+      width: 100%; max-width: 380px; background: #fff; padding: 22px;
+      border-radius: 14px; border: 1px solid #dde3ee; box-shadow: 0 6px 20px rgba(0,0,0,.06);
+    }
+    h2 { margin: 0 0 14px; font-size: 1.25rem; text-align: center; }
+    label { display: block; font-size: .9rem; font-weight: 700; margin-top: 10px; margin-bottom: 4px; }
+    input {
+      width: 100%; height: 42px; padding: 8px 12px; border: 1.5px solid #cbd5e1;
+      border-radius: 8px; font-size: 1rem;
+    }
+    .btn {
+      width: 100%; height: 44px; margin-top: 16px; border: none; border-radius: 8px;
+      background: #0f766e; color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .err { color: #b42318; font-size: .88rem; font-weight: 700; margin-top: 10px; min-height: 20px; }
+    #ankan-choice { display: none; margin-top: 14px; }
+    .choice-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .choice-btn {
+      display: block; text-align: center; text-decoration: none; padding: 12px 8px;
+      border-radius: 10px; font-weight: 800; font-size: .95rem;
+    }
+    .b9 { background: #dbeafe; color: #1e3a8a; border: 1.5px solid #93c5fd; }
+    .b10 { background: #dcfce7; color: #14532d; border: 1.5px solid #86efac; }
+    .rep-link { display: block; text-align: center; margin-top: 12px; font-size: .9rem; color: #334155; }
+    .logout-btn {
+      width: 100%; height: 38px; margin-top: 12px; border: 1px solid #cbd5e1;
+      border-radius: 8px; background: #f8fafc; color: #334155; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Ankan Form Login</h2>
+
+    <form id="login-form">
+      <label for="email">Email ID</label>
+      <input id="email" type="email" required placeholder="teacher@example.com" />
+
+      <label for="password">Password</label>
+      <input id="password" type="password" required placeholder="Password darj karein" />
+
+      <button type="submit" class="btn" id="login-btn">Login Karein</button>
+      <div class="err" id="err-msg"></div>
+    </form>
+
+    <div id="ankan-choice">
+      <div id="user-info" style="font-weight:700; text-align:center; font-size:.92rem;"></div>
+      <div style="font-weight:700; text-align:center; margin-top:8px;">Ankan Prapatra Chunein:</div>
+      <div class="choice-box">
+        <a href="9th.html" class="choice-btn b9">9th Ankan</a>
+        <a href="10th.html" class="choice-btn b10">10th Ankan</a>
+      </div>
+      <a href="report.html" class="rep-link">Report Dekhein -></a>
+      <button type="button" class="logout-btn" id="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import {
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const loginForm = document.getElementById("login-form");
+    const loginBtn = document.getElementById("login-btn");
+    const errMsg = document.getElementById("err-msg");
+    const ankanChoice = document.getElementById("ankan-choice");
+    const userInfo = document.getElementById("user-info");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginForm.style.display = "none";
+        ankanChoice.style.display = "block";
+        userInfo.textContent = "Logged in: " + (user.email || "");
+      } else {
+        ankanChoice.style.display = "none";
+        loginForm.style.display = "block";
+      }
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errMsg.textContent = "";
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Login ho raha hai...";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        errMsg.textContent = "Login fail: Email ya Password galat hai.";
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login Karein";
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      loginForm.reset();
+    });
+  </script>
+</body>
+</html>
