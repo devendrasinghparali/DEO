@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#14213d" />
-  <title>ब्लॉकवार रिपोर्ट डाउनलोड | जिला मंदसौर</title>
+  <title>ब्लॉकवार रिपोर्ट डाउनलोड व AI विश्लेषण | जिला मंदसौर</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,6 +14,7 @@
     :root {
       --ink: #14213d; --ink-soft: #3d4a63; --muted: #6b7690;
       --teal: #0f766e; --teal-dark: #0b5a54; --saffron: #e8890c; --green: #16794a; --red: #b42318;
+      --purple: #5b21b6; --purple-bg: #f5f3ff; --purple-line: #ddd6fe;
       --bg: #eef1f6; --card: #fff; --line: #dde3ee; --tint: #f5f7fb; --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -58,6 +59,7 @@
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn-primary { background: var(--teal); color: #fff; }
     .btn-indigo { background: #3730a3; color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
     .btn-dark { background: var(--ink); color: #fff; }
     .btn-success { background: var(--green); color: #fff; }
     .btn-warning { background: var(--saffron); color: #14213d; }
@@ -82,6 +84,20 @@
     .num-col { text-align: right !important; font-weight: 700; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: #e6f4f1; color: var(--teal-dark); }
     .badge-cls { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: .75rem; font-weight: 800; background: #fef3c7; color: #92400e; margin-right: 4px; }
+
+    /* AI Section Styles */
+    .ai-card { border-color: var(--purple-line); background: linear-gradient(180deg, #faf8ff 0%, #ffffff 100%); }
+    .ai-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    @media (min-width: 768px) { .ai-grid { grid-template-columns: repeat(3, 1fr); } }
+    .ai-box { background: #fff; border: 1px solid var(--purple-line); border-radius: 12px; padding: 12px; }
+    .ai-box h4 { font-size: .95rem; font-weight: 800; margin-bottom: 6px; color: var(--purple); }
+    .ai-list { padding-left: 18px; font-size: .9rem; color: var(--ink-soft); }
+    .ai-list li { margin-bottom: 5px; }
+    .qa-box { margin-top: 14px; background: var(--tint); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .qa-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .qa-chip { background: #fff; border: 1px solid #cbd5e1; color: var(--ink); border-radius: 999px; padding: 5px 11px; font-size: .82rem; font-weight: 700; cursor: pointer; }
+    .qa-chip:hover { border-color: var(--purple); color: var(--purple); background: var(--purple-bg); }
+    .qa-answer { margin-top: 10px; background: #fff; border: 1px solid var(--purple-line); border-radius: 10px; padding: 12px; font-size: .93rem; white-space: pre-line; line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -89,7 +105,7 @@
     <div class="topbar-inner">
       <div>
         <h1>रिपोर्ट डाउनलोड डैशबोर्ड (जिला मंदसौर)</h1>
-        <p>कक्षा 9 व कक्षा 10 की ब्लॉक/संकुल/स्कूलवार रिपोर्ट देखें और CSV डाउनलोड करें</p>
+        <p>कक्षा 9 व कक्षा 10 की ब्लॉक/संकुल/स्कूलवार रिपोर्ट देखें, CSV डाउनलोड करें और AI विश्लेषण पूछें</p>
       </div>
       <nav class="nav-links">
         <span class="read-pill" id="read-counter">Firestore Reads: 0</span>
@@ -202,8 +218,50 @@
       </div>
     </section>
 
+    <section class="card ai-card">
+      <h2>2. AI विश्लेषण और रिपोर्ट से जुड़े प्रश्न (0 अतिरिक्त Read)</h2>
+      <p class="hint">
+        रिपोर्ट खोजने के बाद यहाँ क्लिक करके जानें कि <b>किस अध्याय में ज़्यादा समस्या है</b>, <b>कौन-सा स्कूल पिछड़ रहा है</b>, और <b>किसने अच्छा प्रदर्शन किया है</b> — साथ ही रिपोर्ट के संबंध में कोई भी सवाल पूछें।
+      </p>
+
+      <div class="row">
+        <button type="button" class="btn btn-purple" id="btn-ai-analyze" disabled>✨ AI विश्लेषण तैयार करें</button>
+        <input class="fld" id="ai-api-key" type="password" placeholder="वैकल्पिक: Gemini API Key (खाली छोड़ने पर तुरंत स्मार्ट विश्लेषण चलेगा)" style="max-width:380px;" />
+      </div>
+
+      <div class="ai-grid" id="ai-cards">
+        <div class="ai-box">
+          <h4>📉 कठिन अध्याय (अधिक समस्या)</h4>
+          <ul class="ai-list" id="ai-weak-chapters"><li>रिपोर्ट खोजने के बाद "✨ AI विश्लेषण तैयार करें" दबाएँ।</li></ul>
+        </div>
+        <div class="ai-box">
+          <h4>⚠ पिछड़ रहे स्कूल</h4>
+          <ul class="ai-list" id="ai-lagging-schools"><li>यहाँ कम प्रदर्शन या असंतोषजनक श्रेणी वाले स्कूल दिखेंगे।</li></ul>
+        </div>
+        <div class="ai-box">
+          <h4>🏆 बेहतर प्रदर्शन व सुझाव</h4>
+          <ul class="ai-list" id="ai-top-insights"><li>यहाँ शीर्ष स्कूल/विषय और सुधारात्मक सुझाव दिखेंगे।</li></ul>
+        </div>
+      </div>
+
+      <div class="qa-box">
+        <label for="ai-question">💬 रिपोर्ट के संबंध में कुछ पूछना हो तो यहाँ लिखें:</label>
+        <div class="qa-chips">
+          <button type="button" class="qa-chip" data-q="किस अध्याय में बच्चों को सबसे ज़्यादा समस्या आ रही है?">किस अध्याय में सबसे ज़्यादा समस्या है?</button>
+          <button type="button" class="qa-chip" data-q="कौन से स्कूल सबसे ज़्यादा पिछड़ रहे हैं?">कौन से स्कूल पिछड़ रहे हैं?</button>
+          <button type="button" class="qa-chip" data-q="किस स्कूल या विषय ने सबसे अच्छा प्रदर्शन किया है?">किसने सबसे अच्छा प्रदर्शन किया?</button>
+          <button type="button" class="qa-chip" data-q="सुधार के लिए मुख्य 3 सुझाव क्या होने चाहिए?">सुधार के लिए मुख्य सुझाव</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input class="fld" id="ai-question" placeholder="उदा. कक्षा 9 या 10 में किस अध्याय में असंतोषजनक बच्चे ज़्यादा हैं?" style="flex:1;min-width:240px;" />
+          <button type="button" class="btn btn-purple" id="btn-ai-ask" disabled>पूछें</button>
+        </div>
+        <div id="ai-answer" class="qa-answer" style="display:none;"></div>
+      </div>
+    </section>
+
     <section class="card">
-      <h2>2. प्राप्त प्रपत्रों की सूची</h2>
+      <h2>3. प्राप्त प्रपत्रों की सूची</h2>
       <p class="hint">एक बार Search करने के बाद कक्षा, संकुल, स्कूल या विषय बदलने पर 0 अतिरिक्त Read खर्च होगी।</p>
       <div class="tbl-wrap">
         <table class="rep">
@@ -258,6 +316,7 @@
     let rawFetchedForms = [];
     let filteredForms = [];
     let isSearchReady = false;
+    let latestAnalysis = null;
     const queryCache = new Map();
 
     function addReads(n) {
@@ -272,8 +331,11 @@
     }
 
     function setDownloadEnabled(enabled) {
-      $("btn-dl-all").disabled = !enabled || filteredForms.length === 0;
-      $("btn-dl-summary").disabled = !enabled || filteredForms.length === 0;
+      const hasData = enabled && filteredForms.length > 0;
+      $("btn-dl-all").disabled = !hasData;
+      $("btn-dl-summary").disabled = !hasData;
+      $("btn-ai-analyze").disabled = !hasData;
+      $("btn-ai-ask").disabled = !hasData;
     }
 
     function lockDownloads(msg) {
@@ -570,7 +632,7 @@
         rawFetchedForms = queryCache.get(qKey);
         isSearchReady = true;
         applyLocalFilters();
-        setStatus(`✔ कैश से ${rawFetchedForms.length} प्रपत्र दिखाए जा रहे हैं (0 नई Reads खर्च हुईं)। अब रिपोर्ट डाउनलोड करें।`, "ok");
+        setStatus(`✔ कैश से ${rawFetchedForms.length} प्रपत्र दिखाए जा रहे हैं (0 नई Reads खर्च हुईं)। अब रिपोर्ट डाउनलोड या AI विश्लेषण करें।`, "ok");
         return;
       }
 
@@ -586,7 +648,7 @@
         queryCache.set(qKey, rawFetchedForms);
         isSearchReady = true;
         applyLocalFilters();
-        setStatus(`✔ प्राप्त डेटा से ${rawFetchedForms.length} प्रपत्र लोड हुए (0 नई Reads खर्च हुईं)। अब रिपोर्ट डाउनलोड करें।`, "ok");
+        setStatus(`✔ प्राप्त डेटा से ${rawFetchedForms.length} प्रपत्र लोड हुए (0 नई Reads खर्च हुईं)। अब रिपोर्ट डाउनलोड या AI विश्लेषण करें।`, "ok");
         return;
       }
 
@@ -624,7 +686,7 @@
         if (!list.length) {
           setStatus(`ℹ इस खोज पर कोई डेटा नहीं मिला (खर्च Reads: ${readsNow})।`, "warn");
         } else {
-          setStatus(`✔ ${list.length} प्रपत्र मिले (खर्च Reads: ${readsNow})। अब आप CSV डाउनलोड कर सकते हैं।`, "ok");
+          setStatus(`✔ ${list.length} प्रपत्र मिले (खर्च Reads: ${readsNow})। अब CSV डाउनलोड करें या AI विश्लेषण देखें।`, "ok");
         }
       } catch (err) {
         console.error(err);
@@ -682,6 +744,7 @@
         (a.subject || "").localeCompare(b.subject || "", "hi")
       );
 
+      latestAnalysis = null;
       renderTable();
       setDownloadEnabled(true);
     }
@@ -721,6 +784,299 @@
         <td class="num-col">${Number(f.summary?.totalUns ?? 0)}</td>
         <td><button type="button" class="btn btn-light btn-sm" data-dl-idx="${idx}">⬇ CSV</button></td>
       </tr>`).join("");
+    }
+
+    // --- AI & Statistical Report Analyzer ---
+    function computeReportMetrics(formsList) {
+      const chapterMap = new Map();
+      const schoolMap = new Map();
+      const subjectMap = new Map();
+      let totalStudents = 0, totalEx = 0, totalSat = 0, totalUns = 0;
+
+      formsList.forEach((f) => {
+        const clsLabel = f.cls ? `कक्षा ${f.cls}` : "";
+        const sub = f.subject || "अन्य";
+        const subKey = `${clsLabel} ${sub}`.trim();
+        if (!subjectMap.has(subKey)) {
+          subjectMap.set(subKey, { subject: subKey, forms: 0, students: 0, ex: 0, sat: 0, uns: 0, scoreSum: 0, maxSum: 0 });
+        }
+        const subStat = subjectMap.get(subKey);
+        subStat.forms++;
+
+        const ex = Number(f.summary?.totalEx ?? 0);
+        const sat = Number(f.summary?.totalSat ?? 0);
+        const uns = Number(f.summary?.totalUns ?? 0);
+        const stuCount = f.students.length;
+
+        totalStudents += stuCount;
+        totalEx += ex;
+        totalSat += sat;
+        totalUns += uns;
+
+        subStat.students += stuCount;
+        subStat.ex += ex;
+        subStat.sat += sat;
+        subStat.uns += uns;
+
+        const schKey = f.dise || f.school || f.id;
+        if (!schoolMap.has(schKey)) {
+          schoolMap.set(schKey, {
+            school: f.school || "अज्ञात शाला",
+            dise: f.dise || "",
+            sankul: f.sankul || "",
+            block: f.block || "",
+            students: 0,
+            ex: 0,
+            sat: 0,
+            uns: 0,
+            totalMarksSum: 0
+          });
+        }
+        const sc = schoolMap.get(schKey);
+        sc.students += stuCount;
+        sc.ex += ex;
+        sc.sat += sat;
+        sc.uns += uns;
+
+        const askedTotal = f.chapters.reduce((a, c) => a + (Number(c.asked) || 0), 0);
+        f.students.forEach((st) => {
+          const t = Number(st.total) || 0;
+          sc.totalMarksSum += t;
+          if (askedTotal > 0) {
+            subStat.scoreSum += t;
+            subStat.maxSum += askedTotal;
+          }
+        });
+
+        f.chapters.forEach((ch, idx) => {
+          const chName = ch.name || `अध्याय ${idx + 1}`;
+          const asked = Number(ch.asked) || 0;
+          const key = `${subKey}::${chName}`;
+          if (!chapterMap.has(key)) {
+            chapterMap.set(key, { subject: subKey, chapter: chName, askedSum: 0, obtainedSum: 0, entries: 0, lowCount: 0 });
+          }
+          const cm = chapterMap.get(key);
+          f.students.forEach((st) => {
+            const rawM = Array.isArray(st.marks) ? st.marks[idx] : "";
+            if (rawM !== "" && rawM !== null && rawM !== undefined && !isNaN(Number(rawM))) {
+              const m = Number(rawM);
+              cm.obtainedSum += m;
+              cm.askedSum += asked;
+              cm.entries++;
+              if (asked > 0 && (m / asked) < 0.33) cm.lowCount++;
+            }
+          });
+        });
+      });
+
+      const weakChapters = [...chapterMap.values()]
+        .filter((c) => c.askedSum > 0 && c.entries > 0)
+        .map((c) => ({ ...c, pct: Math.round((c.obtainedSum / c.askedSum) * 1000) / 10 }))
+        .sort((a, b) => a.pct - b.pct || b.lowCount - a.lowCount);
+
+      const schoolStats = [...schoolMap.values()].map((s) => {
+        const graded = s.ex + s.sat + s.uns;
+        const weakRatio = graded > 0 ? Math.round((s.uns / graded) * 1000) / 10 : 0;
+        const goodRatio = graded > 0 ? Math.round(((s.ex + s.sat) / graded) * 1000) / 10 : 0;
+        const avgMarks = s.students > 0 ? Math.round((s.totalMarksSum / s.students) * 10) / 10 : 0;
+        return { ...s, graded, weakRatio, goodRatio, avgMarks };
+      });
+
+      const laggingSchools = [...schoolStats]
+        .filter((s) => s.graded > 0)
+        .sort((a, b) => b.weakRatio - a.weakRatio || a.goodRatio - b.goodRatio);
+
+      const topSchools = [...schoolStats]
+        .filter((s) => s.graded > 0)
+        .sort((a, b) => b.goodRatio - a.goodRatio || b.avgMarks - a.avgMarks);
+
+      const subjectStats = [...subjectMap.values()].map((s) => ({
+        ...s,
+        avgPct: s.maxSum > 0 ? Math.round((s.scoreSum / s.maxSum) * 1000) / 10 : null
+      }));
+
+      return {
+        formsCount: formsList.length,
+        schoolsCount: schoolMap.size,
+        totalStudents,
+        totalEx,
+        totalSat,
+        totalUns,
+        weakChapters,
+        laggingSchools,
+        topSchools,
+        subjectStats
+      };
+    }
+
+    function renderLocalAIAnalysis(m) {
+      $("ai-weak-chapters").innerHTML = m.weakChapters.length
+        ? m.weakChapters.slice(0, 4).map((c) =>
+            `<li><b>${esc(c.chapter)}</b> (${esc(c.subject)}): औसत <b>${c.pct}%</b>, कम अंक वाले बच्चे: <b>${c.lowCount}</b></li>`
+          ).join("")
+        : `<li>अध्यायवार अंकों का डेटा उपलब्ध नहीं है या पूछे गए अंक (asked) दर्ज नहीं किए गए हैं।</li>`;
+
+      $("ai-lagging-schools").innerHTML = m.laggingSchools.length
+        ? m.laggingSchools.slice(0, 4).map((s) =>
+            `<li><b>${esc(s.school)}</b>: असंतोषजनक <b>${s.uns}/${s.graded}</b> (${s.weakRatio}%), औसत अंक <b>${s.avgMarks}</b></li>`
+          ).join("")
+        : `<li>पिछड़ते स्कूलों की गणना के लिए पर्याप्त श्रेणी डेटा नहीं मिला।</li>`;
+
+      const topItems = [];
+      if (m.topSchools.length) {
+        const t = m.topSchools[0];
+        topItems.push(`<li>शीर्ष प्रदर्शन: <b>${esc(t.school)}</b> (${t.goodRatio}% उत्कृष्ट/संतोषजनक, औसत अंक ${t.avgMarks})</li>`);
+      }
+      if (m.weakChapters.length) {
+        topItems.push(`<li>सबसे पहले <b>"${esc(m.weakChapters[0].chapter)}"</b> पर अभ्यास/रेमेडियल सत्र लें।</li>`);
+      }
+      if (m.laggingSchools.length && m.laggingSchools[0].weakRatio >= 40) {
+        topItems.push(`<li><b>${esc(m.laggingSchools[0].school)}</b> में विशेष शैक्षणिक सहायता की आवश्यकता है।</li>`);
+      }
+      if (!topItems.length) {
+        topItems.push(`<li>कुल ${m.formsCount} प्रपत्र और ${m.totalStudents} विद्यार्थी प्रविष्टियों का सारांश तैयार है।</li>`);
+      }
+      $("ai-top-insights").innerHTML = topItems.join("");
+    }
+
+    async function callGeminiForReport(promptText, metrics) {
+      const apiKey = ($("ai-api-key").value || window.GEMINI_API_KEY || "").trim();
+      if (!apiKey) return null;
+
+      const compactContext = {
+        forms: metrics.formsCount,
+        schools: metrics.schoolsCount,
+        students: metrics.totalStudents,
+        categories: { excellent: metrics.totalEx, satisfactory: metrics.totalSat, unsatisfactory: metrics.totalUns },
+        weakChapters: metrics.weakChapters.slice(0, 6),
+        laggingSchools: metrics.laggingSchools.slice(0, 6),
+        topSchools: metrics.topSchools.slice(0, 5),
+        subjects: metrics.subjectStats
+      };
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `तुम एक शैक्षणिक रिपोर्ट विश्लेषक हो। नीचे दिए गए आँकड़ों के आधार पर सरल व स्पष्ट हिंदी में उत्तर दो:\nआँकड़े: ${JSON.stringify(compactContext)}\nनिर्देश/प्रश्न: ${promptText}`
+            }]
+          }]
+        })
+      });
+
+      if (!res.ok) throw new Error("Gemini API उत्तर नहीं दे सका (" + res.status + ")");
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+    }
+
+    function answerQuestionLocally(qText, m) {
+      const ql = qText.toLowerCase();
+      const lines = [];
+
+      if (ql.includes("अध्याय") || ql.includes("समस्या") || ql.includes("कमजोर") || ql.includes("कठिन")) {
+        if (m.weakChapters.length) {
+          lines.push("📉 जिन अध्यायों में बच्चों को अधिक समस्या दिख रही है:");
+          m.weakChapters.slice(0, 5).forEach((c, i) => {
+            lines.push(`${i + 1}. ${c.chapter} (${c.subject}) — औसत ${c.pct}%, ${c.lowCount} बच्चों के अंक 33% से कम।`);
+          });
+        } else {
+          lines.push("अध्यायवार अंकों का पूरा विवरण उपलब्ध नहीं है।");
+        }
+      }
+
+      if (ql.includes("पिछड़") || ql.includes("स्कूल") || ql.includes("शाला") || ql.includes("ध्यान")) {
+        if (m.laggingSchools.length) {
+          lines.push("\n⚠ पिछड़ रहे / ध्यान देने योग्य स्कूल:");
+          m.laggingSchools.slice(0, 5).forEach((s, i) => {
+            lines.push(`${i + 1}. ${s.school} — असंतोषजनक ${s.uns}/${s.graded} (${s.weakRatio}%), औसत कुल अंक: ${s.avgMarks}`);
+          });
+        }
+      }
+
+      if (ql.includes("अच्छा") || ql.includes("शीर्ष") || ql.includes("top") || ql.includes("बेहतर") || ql.includes("विषय")) {
+        if (m.topSchools.length) {
+          lines.push("\n🏆 बेहतर प्रदर्शन करने वाले स्कूल:");
+          m.topSchools.slice(0, 3).forEach((s, i) => {
+            lines.push(`${i + 1}. ${s.school} — ${s.goodRatio}% (उत्कृष्ट+संतोषजनक), औसत कुल अंक: ${s.avgMarks}`);
+          });
+        }
+        if (m.subjectStats.length) {
+          lines.push("\n📚 विषयवार स्थिति:");
+          m.subjectStats.forEach((sub) => {
+            lines.push(`• ${sub.subject}: ${sub.forms} प्रपत्र, ${sub.students} बच्चे${sub.avgPct !== null ? ", औसत " + sub.avgPct + "%" : ""}`);
+          });
+        }
+      }
+
+      if (!lines.length) {
+        lines.push(`📊 वर्तमान रिपोर्ट सारांश: ${m.formsCount} प्रपत्र, ${m.schoolsCount} शालाएँ, ${m.totalStudents} विद्यार्थी।`);
+        lines.push(`श्रेणियाँ: उत्कृष्ट ${m.totalEx}, संतोषजनक ${m.totalSat}, असंतोषजनक ${m.totalUns}।`);
+        if (m.weakChapters[0]) lines.push(`सबसे कमजोर अध्याय: ${m.weakChapters[0].chapter} (${m.weakChapters[0].pct}%)।`);
+        if (m.laggingSchools[0]) lines.push(`सबसे अधिक असंतोषजनक अनुपात वाली शाला: ${m.laggingSchools[0].school} (${m.laggingSchools[0].weakRatio}%)।`);
+      }
+
+      if (ql.includes("सुझाव") || ql.includes("उपाय") || ql.includes("कैसे")) {
+        lines.push("\n💡 सुधारात्मक कदम:");
+        lines.push("1. सबसे कम प्रतिशत वाले अध्यायों के मुख्य बिंदुओं पर दोबारा अभ्यास कराएँ।");
+        lines.push("2. असंतोषजनक श्रेणी के बच्चों के लिए छोटे समूह में रेमेडियल कक्षाएँ लें।");
+        lines.push("3. शीर्ष प्रदर्शन करने वाली शालाओं की कार्यप्रणाली साझा करें।");
+      }
+
+      return lines.join("\n");
+    }
+
+    async function handleAIAnalyze() {
+      if (!isSearchReady || !filteredForms.length) return;
+      $("btn-ai-analyze").disabled = true;
+      const m = computeReportMetrics(filteredForms);
+      latestAnalysis = m;
+      renderLocalAIAnalysis(m);
+
+      try {
+        const aiText = await callGeminiForReport(
+          "कठिन अध्याय, पिछड़ रहे स्कूल, बेहतर प्रदर्शन और सुधार के सुझाव संक्षेप में बिंदुवार दें।",
+          m
+        );
+        if (aiText) {
+          $("ai-answer").style.display = "block";
+          $("ai-answer").textContent = "✨ Gemini AI विश्लेषण:\n\n" + aiText;
+        }
+      } catch (err) {
+        console.warn(err);
+      } finally {
+        $("btn-ai-analyze").disabled = false;
+      }
+    }
+
+    async function handleAIQuestion() {
+      if (!isSearchReady || !filteredForms.length) return;
+      const qText = ($("ai-question").value || "").trim();
+      if (!qText) {
+        $("ai-answer").style.display = "block";
+        $("ai-answer").textContent = "कृपया रिपोर्ट से जुड़ा कोई प्रश्न लिखें।";
+        return;
+      }
+
+      $("btn-ai-ask").disabled = true;
+      const m = latestAnalysis || computeReportMetrics(filteredForms);
+      latestAnalysis = m;
+      renderLocalAIAnalysis(m);
+
+      $("ai-answer").style.display = "block";
+      $("ai-answer").textContent = "⏳ उत्तर तैयार किया जा रहा है...";
+
+      try {
+        const aiText = await callGeminiForReport(qText, m);
+        $("ai-answer").textContent = aiText
+          ? `💬 प्रश्न: ${qText}\n\n${aiText}`
+          : `💬 प्रश्न: ${qText}\n\n${answerQuestionLocally(qText, m)}`;
+      } catch (err) {
+        $("ai-answer").textContent = `💬 प्रश्न: ${qText}\n\n${answerQuestionLocally(qText, m)}`;
+      } finally {
+        $("btn-ai-ask").disabled = false;
+      }
     }
 
     function downloadCSV(rows, filename) {
@@ -821,6 +1177,19 @@
 
     $("btn-search").addEventListener("click", () => runSearch(false));
     $("btn-force-refresh").addEventListener("click", () => runSearch(true));
+    $("btn-ai-analyze").addEventListener("click", handleAIAnalyze);
+    $("btn-ai-ask").addEventListener("click", handleAIQuestion);
+
+    $("ai-question").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !$("btn-ai-ask").disabled) handleAIQuestion();
+    });
+
+    document.querySelectorAll(".qa-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        $("ai-question").value = chip.dataset.q || "";
+        if (!$("btn-ai-ask").disabled) handleAIQuestion();
+      });
+    });
 
     $("btn-reset").addEventListener("click", () => {
       $("f-class").value = "";
@@ -829,9 +1198,16 @@
       $("f-school").value = "";
       $("f-dise").value = "";
       $("f-subject").value = "";
+      $("ai-question").value = "";
+      $("ai-answer").style.display = "none";
+      $("ai-answer").textContent = "";
+      $("ai-weak-chapters").innerHTML = `<li>रिपोर्ट खोजने के बाद "✨ AI विश्लेषण तैयार करें" दबाएँ।</li>`;
+      $("ai-lagging-schools").innerHTML = `<li>यहाँ कम प्रदर्शन या असंतोषजनक श्रेणी वाले स्कूल दिखेंगे।</li>`;
+      $("ai-top-insights").innerHTML = `<li>यहाँ शीर्ष स्कूल/विषय और सुधारात्मक सुझाव दिखेंगे।</li>`;
       populateSankulDropdown();
       rawFetchedForms = [];
       filteredForms = [];
+      latestAnalysis = null;
       isSearchReady = false;
       setDownloadEnabled(false);
       $("st-forms").textContent = "0";
