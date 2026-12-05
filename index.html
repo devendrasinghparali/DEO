@@ -4,141 +4,39 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>जिला शिक्षा अधिकारी मंदसौर</title>
-
 <style>
-*{
- margin:0;
- padding:0;
- box-sizing:border-box;
- font-family:"Noto Sans Devanagari",Arial,sans-serif;
-}
-
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Noto Sans Devanagari",Arial,sans-serif}
 html{scroll-behavior:smooth;scroll-padding-top:130px}
-body{
- background:#f3f6fa;
- color:#263445;
-}
+body{background:#f3f6fa;color:#263445}
+.container{max-width:1150px;margin:22px auto;padding:0 15px}
 
-/* ANKAN BAR */
-.ankan-bar{
- background:#e6f4f1;
- padding:12px;
- text-align:center;
- border-bottom:2px solid #0f766e;
-}
-.ankan-link{
- display:inline-flex;
- align-items:center;
- gap:10px;
- color:#0b5a54;
- text-decoration:none;
- font-weight:bold;
- font-size:17px;
- cursor:pointer;
-}
-.ankan-icon{
- width:42px;
- height:42px;
- border-radius:50%;
- background:#0f766e;
- color:white;
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:22px;
- animation:blink 1.2s infinite;
- box-shadow:0 0 12px rgba(15,118,110,0.5);
-}
-@keyframes blink{
- 0%,100%{opacity:1;transform:scale(1)}
- 50%{opacity:.55;transform:scale(1.1)}
-}
+/* NOTICE BOX */
+.nbox{background:#fff;border-radius:12px;box-shadow:0 3px 14px #0000001a;overflow:hidden;border:1px solid #e2e8f0}
+.nbox-head{background:linear-gradient(120deg,#0b3c5d,#087e9c);color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;padding:13px 14px;border-bottom:4px solid #e67e22}
+.nbox-head .ic{font-size:22px}
+.nbox-head h2{font-size:19px;font-weight:800;letter-spacing:.3px}
+.nbox-body{max-height:380px;overflow-y:auto;padding:6px 0}
+.nitem{display:flex;gap:12px;align-items:flex-start;padding:13px 18px;border-bottom:1px solid #eef2f7;text-decoration:none;color:#263445;transition:background .2s}
+.nitem:last-child{border-bottom:0}
+.nitem:hover{background:#f8fafc}
+.ntag{flex-shrink:0;background:#e67e22;color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;margin-top:2px}
+.ntxt{font-size:14px;line-height:1.7;font-weight:600}
+.ndate{display:block;font-size:11px;color:#94a3b8;font-weight:600;margin-top:2px}
+.nempty{text-align:center;padding:26px 15px;color:#64748b;font-size:14px}
 
-/* HERO */
-.hero{
- margin:20px auto;
- max-width:1150px;
- padding:55px 20px;
- text-align:center;
- border-radius:12px;
- color:white;
- background:linear-gradient(120deg,#07518b,#1399a8);
-}
-.hero h1{font-size:30px;margin-bottom:12px}
-.hero p{font-size:16px;line-height:1.8}
-.hero button{
- margin-top:20px;
- background:#fff;
- color:#07518b;
- padding:12px 25px;
- border:0;
- border-radius:5px;
- font-weight:bold;
- cursor:pointer;
-}
-
-/* CONTAINER */
-.container{
- max-width:1150px;
- margin:25px auto;
- padding:0 15px;
-}
-.section-title{
- font-size:22px;
- color:#074b7b;
- border-left:5px solid #f39c12;
- padding-left:12px;
- margin-bottom:18px;
-}
-.cards{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:16px;
-}
-.card{
- background:white;
- border-radius:9px;
- padding:22px;
- box-shadow:0 3px 12px #00000012;
- border-bottom:3px solid #07849b;
- transition:.3s;
-}
-.card:hover{transform:translateY(-4px)}
-.card .emoji{font-size:30px}
-.card h3{font-size:17px;margin:12px 0;color:#074b7b}
-.card p{font-size:13px;line-height:1.7;color:#64748b}
-.card a{
- display:inline-block;
- margin-top:12px;
- text-decoration:none;
- color:#087d9d;
- font-weight:bold;
-}
-
-/* NOTICES */
-.notice{
- background:white;
- padding:20px;
- border-radius:8px;
- box-shadow:0 3px 12px #00000010;
-}
-.notice p{
- padding:12px 5px;
- border-bottom:1px solid #eee;
- font-size:14px;
-}
-.notice span{color:#e67e22;font-weight:bold}
+/* PORTAL LINKS */
+.ptitle{text-align:center;margin-bottom:6px;font-size:21px;font-weight:800;color:#0b3c5d}
+.psub{text-align:center;font-size:13px;color:#64748b;margin-bottom:18px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.pcard{display:flex;align-items:center;gap:14px;background:#fff;border-radius:12px;padding:16px 18px;text-decoration:none;box-shadow:0 3px 12px #00000012;border-left:5px solid #e67e22;transition:transform .25s,box-shadow .25s}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0000001f}
+.pcard .pi{width:48px;height:48px;border-radius:12px;background:#0b3c5d;display:flex;align-items:center;justify-content:center;font-size:25px;flex-shrink:0}
+.pcard .pn{display:block;font-size:16px;font-weight:800;color:#0b3c5d}
+.pcard .pd{display:block;font-size:12.5px;color:#64748b;margin-top:3px;font-weight:600}
+.pcard .pa{margin-left:auto;color:#e67e22;font-size:20px;font-weight:800}
 
 /* FOOTER */
-footer{
- margin-top:40px;
- background:#062e59;
- color:white;
- padding:28px 15px;
- text-align:center;
- font-size:14px;
- line-height:2;
-}
+footer{margin-top:36px;background:#0b3c5d;color:#fff;padding:20px 15px;text-align:center;font-size:13px;line-height:1.9;border-top:4px solid #e67e22}
 
 /* POPUP OVERLAY */
 .popup-overlay{
@@ -280,15 +178,15 @@ footer{
  font-size:13px;
 }
 
+
 @media(max-width:600px){
- .hero h1{font-size:23px}
- .ankan-link{font-size:14px}
+ .nbox-head h2{font-size:16px}
+ .ptitle{font-size:18px}
  .popup-header h2{font-size:19px}
  .popup-content{padding:15px}
 }
 </style>
 </head>
-
 <body>
 
 <!-- HEADER -->
@@ -377,11 +275,9 @@ footer{
     </div>
     <div class="dh-side-body">
       <a href="#" onclick="dhToggle()"><span class="dh-ic">🏠</span><span>होम</span></a>
-      <a href="#about" onclick="dhToggle()"><span class="dh-ic">ℹ️</span><span>हमारे बारे में</span></a>
       <a href="#notices" onclick="dhToggle()"><span class="dh-ic">📢</span><span>सूचनाएँ एवं आदेश</span></a>
       <a href="#services" onclick="dhToggle()"><span class="dh-ic">🔗</span><span>महत्वपूर्ण लिंक</span></a>
       <a onclick="dhToggle();openLoginPopup()"><span class="dh-ic">🔐</span><span>लॉगिन</span></a>
-      <a href="#gallery" onclick="dhToggle()"><span class="dh-ic">📸</span><span>गैलरी</span></a>
       <a href="#contact" onclick="dhToggle()"><span class="dh-ic">📞</span><span>संपर्क</span></a>
 
       <p class="dh-side-label">त्वरित लिंक्स</p>
@@ -414,11 +310,9 @@ footer{
     <div class="dh-nav-in">
       <div class="dh-nav-l">
         <a href="#" class="dh-active">🏠 <span>होम</span></a>
-        <a href="#about">ℹ️ <span>हमारे बारे में</span></a>
         <a href="#notices">📢 <span>सूचनाएँ एवं आदेश</span></a>
         <a href="#services">🔗 <span>महत्वपूर्ण लिंक</span></a>
         <a onclick="openLoginPopup()">🔐 <span>लॉगिन</span></a>
-        <a href="#gallery">📸 <span>गैलरी</span></a>
         <a href="#contact">📞 <span>संपर्क</span></a>
       </div>
       <div class="dh-nav-r"><span class="dh-pulse"></span><span>विभागीय सूचनाएँ व अपडेट्स</span></div>
@@ -439,130 +333,36 @@ footer{
 </script>
 <!-- ===== END HEADER ===== -->
 
-<!-- QUICK BAR -->
-<div class="ankan-bar">
- <a href="javascript:void(0)"
-    onclick="openLoginPopup()"
-    class="ankan-link">
-  <span class="ankan-icon">🔐</span>
-  <span>एडमिन / अंकन लॉगिन पॉप-अप खोलें</span>
-  <span>🟢</span>
- </a>
-</div>
-
-<!-- HERO -->
-<section class="hero">
- <h1>जिला शिक्षा अधिकारी कार्यालय, मंदसौर</h1>
- <p>
- शिक्षा, संस्कार एवं गुणवत्तापूर्ण शिक्षण के माध्यम से
- उज्ज्वल भविष्य का निर्माण।
- </p>
- <p>शिक्षा के क्षेत्र में नवाचार एवं विकास की ओर एक सार्थक पहल।</p>
- <button onclick="openLoginPopup()">
- 🔐 लॉगिन पॉप-अप खोलें
- </button>
-</section>
-
-<!-- ABOUT -->
-<div class="container" id="about">
- <h2 class="section-title">विभागीय जानकारी</h2>
- <div class="cards">
-
-  <div class="card">
-   <div class="emoji">🏫</div>
-   <h3>हमारे बारे में</h3>
-   <p>जिला शिक्षा अधिकारी कार्यालय मंदसौर की विभागीय जानकारी।</p>
-  </div>
-
-  <div class="card">
-   <div class="emoji">👨‍🏫</div>
-   <h3>शिक्षक एवं कर्मचारी</h3>
-   <p>शिक्षकों एवं विभागीय कर्मचारियों से संबंधित जानकारियाँ।</p>
-  </div>
-
-  <div class="card">
-   <div class="emoji">📚</div>
-   <h3>शैक्षणिक गतिविधियाँ</h3>
-   <p>विद्यालयों में संचालित शैक्षणिक कार्यक्रम एवं गतिविधियाँ।</p>
-  </div>
-
- </div>
-</div>
-
-<!-- NOTICES -->
+<!-- NOTICE BOX -->
 <div class="container" id="notices">
- <h2 class="section-title">सूचनाएँ एवं विभागीय आदेश</h2>
- <div class="notice">
-  <p>📢 <span>नई सूचना</span> — विभागीय आदेश एवं परिपत्र यहाँ प्रदर्शित होंगे।</p>
-  <p>📢 <span>महत्वपूर्ण</span> — शिक्षक एवं कर्मचारी संबंधी सूचनाएँ।</p>
-  <p>📢 <span>अपडेट</span> — विद्यालयों के लिए आवश्यक दिशा-निर्देश।</p>
-  <p>📢 <span>सूचना</span> — शैक्षणिक गतिविधियों एवं कार्यक्रमों की जानकारी।</p>
+ <div class="nbox">
+  <div class="nbox-head"><span class="ic">📢</span><h2>सूचना / अपडेट</h2><span class="ic">📢</span></div>
+  <div class="nbox-body" id="noticeList"><div class="nempty">सूचना लोड हो रही है...</div></div>
  </div>
 </div>
 
-<!-- SERVICES -->
+<!-- IMPORTANT LINKS -->
 <div class="container" id="services">
- <h2 class="section-title">महत्वपूर्ण लिंक</h2>
- <div class="cards">
-
-  <div class="card">
-   <div class="emoji">🔐</div>
-   <h3>एडमिन लॉगिन</h3>
-   <p>लॉगिन पॉप-अप के माध्यम से आगे बढ़ें।</p>
-   <a href="javascript:void(0)" onclick="openLoginPopup()">लॉगिन खोलें →</a>
-  </div>
-
-  <div class="card">
-   <div class="emoji">💻</div>
-   <h3>Education Portal 3.0</h3>
-   <p>शिक्षा विभाग का ऑनलाइन पोर्टल।</p>
-   <a href="https://educationportal3.in/" target="_blank">पोर्टल खोलें →</a>
-  </div>
-
-  <div class="card">
-   <div class="emoji">📊</div>
-   <h3>UDISE+</h3>
-   <p>विद्यालय संबंधी जानकारी एवं डेटा प्रबंधन।</p>
-   <a href="https://udiseplus.gov.in/" target="_blank">वेबसाइट खोलें →</a>
-  </div>
-
-  <div class="card">
-   <div class="emoji">📖</div>
-   <h3>MP Education</h3>
-   <p>स्कूल शिक्षा विभाग की जानकारी।</p>
-   <a href="https://www.educationportal3.in/" target="_blank">जानकारी देखें →</a>
-  </div>
-
- </div>
-</div>
-
-<!-- GALLERY -->
-<div class="container" id="gallery">
- <h2 class="section-title">फोटो गैलरी</h2>
- <div class="cards">
-
-  <div class="card">
-   <div class="emoji">📸</div>
-   <h3>विद्यालय गतिविधियाँ</h3>
-   <p>जिले के विद्यालयों की गतिविधियों के छायाचित्र।</p>
-  </div>
-
-  <div class="card">
-   <div class="emoji">🎓</div>
-   <h3>शैक्षणिक कार्यक्रम</h3>
-   <p>विभागीय कार्यक्रमों एवं आयोजनों की झलकियाँ।</p>
-  </div>
-
+ <h2 class="ptitle">🏛️ महत्वपूर्ण लिंक</h2>
+ <p class="psub">मध्यप्रदेश स्कूल शिक्षा विभाग के महत्वपूर्ण पोर्टल</p>
+ <div class="pgrid">
+  <a class="pcard" href="https://educationportal3.in/" target="_blank" rel="noopener">
+   <div class="pi">🏛️</div>
+   <div><span class="pn">Education Portal 3.0</span><span class="pd">मुख्य पोर्टल एवं लॉगिन</span></div>
+   <span class="pa">›</span>
+  </a>
+  <a class="pcard" href="https://udiseplus.gov.in/" target="_blank" rel="noopener">
+   <div class="pi">📊</div>
+   <div><span class="pn">UDISE+ Portal</span><span class="pd">विद्यालय डेटा प्रबंधन</span></div>
+   <span class="pa">›</span>
+  </a>
  </div>
 </div>
 
 <!-- FOOTER -->
 <footer id="contact">
- <h3>कार्यालय जिला शिक्षा अधिकारी, मंदसौर</h3>
- <p>जिला मंदसौर, मध्यप्रदेश</p>
- <p>संपर्क विवरण एवं कार्यालय का पता यहाँ अपडेट करें।</p>
- <hr style="margin:15px 0;opacity:.3">
- <p>© 2026 जिला शिक्षा अधिकारी कार्यालय मंदसौर</p>
+ <div>कार्यालय जिला शिक्षा अधिकारी, मंदसौर</div>
+ <div>© 2026 जिला शिक्षा अधिकारी कार्यालय मंदसौर</div>
 </footer>
 
 <!-- LOGIN POPUP -->
@@ -653,6 +453,33 @@ document.addEventListener("keydown", function(e){
   closeLoginPopup();
  }
 });
+</script>
+
+<script>
+/* ===== सूचनाएँ यहाँ जोड़ें / बदलें =====
+   tag: लेबल (जैसे "नई", "महत्वपूर्ण"), text: सूचना, date: दिनांक, link: (वैकल्पिक) PDF / पेज का लिंक */
+const NOTICES = [
+ {tag:"नई", text:"विभागीय आदेश एवं परिपत्र यहाँ प्रदर्शित होंगे।", date:"", link:""},
+ {tag:"महत्वपूर्ण", text:"शिक्षक एवं कर्मचारी संबंधी सूचनाएँ।", date:"", link:""},
+ {tag:"अपडेट", text:"विद्यालयों के लिए आवश्यक दिशा-निर्देश।", date:"", link:""}
+];
+
+(function(){
+ var box=document.getElementById("noticeList");
+ if(!NOTICES.length){box.innerHTML='<div class="nempty">कोई सूचना उपलब्ध नहीं है।</div>';return;}
+ box.innerHTML="";
+ NOTICES.forEach(function(n){
+  var el=document.createElement(n.link?"a":"div");
+  el.className="nitem";
+  if(n.link){el.href=n.link;el.target="_blank";el.rel="noopener";}
+  var tag=document.createElement("span");tag.className="ntag";tag.textContent=n.tag||"सूचना";
+  var wrap=document.createElement("div");
+  var t=document.createElement("span");t.className="ntxt";t.textContent=n.text;
+  wrap.appendChild(t);
+  if(n.date){var d=document.createElement("span");d.className="ndate";d.textContent=n.date;wrap.appendChild(d);}
+  el.appendChild(tag);el.appendChild(wrap);box.appendChild(el);
+ });
+})();
 </script>
 
 </body>
