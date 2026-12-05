@@ -132,7 +132,7 @@ nav a:hover{background:#087e9c}
 }
 .card:hover{transform:translateY(-4px)}
 .card .emoji{font-size:30px}
-.card h3{font-size:17px;margin:12px 0;color:#07518b}
+.card h3{font-size:17px;margin:12px 0;color:#074b7b}
 .card p{font-size:13px;line-height:1.7;color:#64748b}
 .card a{
  display:inline-block;
@@ -183,16 +183,16 @@ footer{
 .popup-box{
  background:#fff;
  width:100%;
- max-width:450px;
+ max-width:440px;
  border-radius:16px;
  overflow:hidden;
  box-shadow:0 10px 40px #0005;
- animation:popupShow .35s ease;
+ animation:popupShow .3s ease;
  position:relative;
 }
 
 @keyframes popupShow{
- from{transform:scale(.85);opacity:0}
+ from{transform:scale(.88);opacity:0}
  to{transform:scale(1);opacity:1}
 }
 
@@ -200,21 +200,21 @@ footer{
  background:linear-gradient(120deg,#073b75,#0f766e);
  color:white;
  text-align:center;
- padding:22px 15px;
+ padding:20px 15px;
  border-bottom:3px solid #e8890c;
 }
 
 .popup-header .icon{
- font-size:42px;
+ font-size:38px;
 }
 .popup-header h2{
- font-size:22px;
+ font-size:21px;
  margin-top:6px;
 }
 .popup-header p{
  font-size:13px;
  margin-top:6px;
- line-height:1.6;
+ line-height:1.5;
  opacity:0.95;
 }
 
@@ -222,7 +222,6 @@ footer{
  padding:20px;
 }
 
-/* Login Form Inside Popup */
 .login-label{
  display:block;
  font-size:14px;
@@ -266,57 +265,23 @@ footer{
  margin-top:10px;
  text-align:center;
 }
-.logged-badge{
- background:#dcfce7;
+.login-ok{
  color:#14532d;
+ background:#dcfce7;
+ border:1px solid #86efac;
  padding:8px 12px;
  border-radius:8px;
  font-size:13px;
  font-weight:bold;
+ margin-top:10px;
  text-align:center;
- margin-bottom:14px;
- border:1px solid #86efac;
-}
-
-.popup-link{
- display:flex;
- align-items:center;
- gap:13px;
- padding:15px;
- margin-bottom:13px;
- border:1.5px solid #dbe3ee;
- border-radius:10px;
- text-decoration:none;
- color:#14213d;
- font-weight:bold;
- background:#f8fafc;
- transition:.25s;
-}
-
-.popup-link:hover{
- background:#ecfdf5;
- border-color:#0f766e;
- transform:translateX(4px);
-}
-
-.popup-link .link-icon{
- font-size:28px;
- min-width:36px;
- text-align:center;
-}
-
-.popup-link small{
- display:block;
- color:#64748b;
- font-weight:normal;
- margin-top:4px;
- font-size:12px;
+ display:none;
 }
 
 .popup-actions{
  display:flex;
  gap:10px;
- margin-top:6px;
+ margin-top:12px;
 }
 
 .popup-close{
@@ -334,20 +299,9 @@ footer{
  background:#087e9c;
 }
 
-.popup-logout{
- padding:12px 16px;
- background:#fee2e2;
- color:#991b1b;
- border:1px solid #fca5a5;
- border-radius:8px;
- font-size:14px;
- font-weight:bold;
- cursor:pointer;
-}
-
 .popup-footer{
  text-align:center;
- padding:0 15px 16px;
+ padding:0 15px 15px;
  color:#0b5a54;
  font-weight:bold;
  font-size:13px;
@@ -382,18 +336,18 @@ footer{
  <a href="#about">हमारे बारे में</a>
  <a href="#notices">सूचनाएँ एवं आदेश</a>
  <a href="#services">महत्वपूर्ण लिंक</a>
- <a href="javascript:void(0)" onclick="openAnkanPopup()">अंकन प्रपत्र</a>
+ <a href="javascript:void(0)" onclick="openLoginPopup()">लॉगिन</a>
  <a href="#gallery">गैलरी</a>
  <a href="#contact">संपर्क</a>
 </nav>
 
-<!-- ANKAN FORM QUICK BAR -->
+<!-- QUICK BAR -->
 <div class="ankan-bar">
  <a href="javascript:void(0)"
-    onclick="openAnkanPopup()"
+    onclick="openLoginPopup()"
     class="ankan-link">
-  <span class="ankan-icon">📝</span>
-  <span>शैक्षणिक अंकन प्रपत्र भरें (कक्षा 9वीं एवं कक्षा 10वीं)</span>
+  <span class="ankan-icon">🔐</span>
+  <span>एडमिन / अंकन लॉगिन पॉप-अप खोलें</span>
   <span>🟢</span>
  </a>
 </div>
@@ -406,8 +360,8 @@ footer{
  उज्ज्वल भविष्य का निर्माण।
  </p>
  <p>शिक्षा के क्षेत्र में नवाचार एवं विकास की ओर एक सार्थक पहल।</p>
- <button onclick="openAnkanPopup()">
- 📝 शैक्षणिक अंकन प्रपत्र खोलें
+ <button onclick="openLoginPopup()">
+ 🔐 लॉगिन पॉप-अप खोलें
  </button>
 </section>
 
@@ -454,10 +408,10 @@ footer{
  <div class="cards">
 
   <div class="card">
-   <div class="emoji">📝</div>
-   <h3>शैक्षणिक अंकन प्रपत्र</h3>
-   <p>कक्षा 9वीं व 10वीं के विषयवार अंक ऑनलाइन दर्ज करें।</p>
-   <a href="javascript:void(0)" onclick="openAnkanPopup()">प्रपत्र खोलें →</a>
+   <div class="emoji">🔐</div>
+   <h3>एडमिन लॉगिन</h3>
+   <p>लॉगिन पॉप-अप के माध्यम से आगे बढ़ें।</p>
+   <a href="javascript:void(0)" onclick="openLoginPopup()">लॉगिन खोलें →</a>
   </div>
 
   <div class="card">
@@ -513,79 +467,35 @@ footer{
  <p>© 2026 जिला शिक्षा अधिकारी कार्यालय मंदसौर</p>
 </footer>
 
-<!-- ANKAN LOGIN + FORM SELECTION POPUP -->
-<div class="popup-overlay" id="ankanPopup">
-
+<!-- LOGIN POPUP -->
+<div class="popup-overlay" id="loginPopup">
  <div class="popup-box">
 
   <div class="popup-header">
    <div class="icon">🔐</div>
-   <h2 id="popupHeading">अंकन प्रपत्र लॉगिन</h2>
+   <h2>लॉगिन</h2>
    <p>जिला शिक्षा अधिकारी कार्यालय, मंदसौर</p>
-   <p id="popupSubtext">प्रपत्र भरने के लिए पहले लॉगिन करें</p>
+   <p>लॉगिन करते ही Admin Login पेज पर रीडायरेक्ट होगा</p>
   </div>
 
   <div class="popup-content">
+   <form id="popupLoginForm">
+    <label class="login-label" for="userId">यूज़र आईडी / ईमेल</label>
+    <input class="login-input" id="userId" type="text" required placeholder="यूज़र आईडी या ईमेल दर्ज करें">
 
-   <!-- STEP 1: FIREBASE LOGIN VIEW -->
-   <div id="loginView">
-    <form id="firebaseLoginForm">
-     <label class="login-label" for="loginEmail">ईमेल आईडी (Email)</label>
-     <input class="login-input" id="loginEmail" type="email" required placeholder="उदा. school@gmail.com">
+    <label class="login-label" for="userPass">पासवर्ड</label>
+    <input class="login-input" id="userPass" type="password" required placeholder="पासवर्ड दर्ज करें">
 
-     <label class="login-label" for="loginPass">पासवर्ड (Password)</label>
-     <input class="login-input" id="loginPass" type="password" required placeholder="पासवर्ड दर्ज करें">
+    <button type="submit" class="login-submit" id="popupLoginBtn">लॉगिन करें</button>
+    <div class="login-ok" id="loginOkMsg">✔ लॉगिन सफल! रीडायरेक्ट हो रहा है...</div>
+    <div class="login-err" id="loginErrMsg"></div>
+   </form>
 
-     <button type="submit" class="login-submit" id="loginSubmitBtn">लॉगिन करें</button>
-     <div class="login-err" id="loginErrMsg"></div>
-    </form>
-
-    <div class="popup-actions" style="margin-top:12px;">
-     <button type="button" class="popup-close" onclick="closeAnkanPopup()">
-      ✖ बंद करें
-     </button>
-    </div>
+   <div class="popup-actions">
+    <button type="button" class="popup-close" onclick="closeLoginPopup()">
+     ✖ बंद करें
+    </button>
    </div>
-
-   <!-- STEP 2: CLASS 9 / 10 SELECTION VIEW (AFTER LOGIN) -->
-   <div id="formSelectView" style="display:none;">
-    <div class="logged-badge" id="loggedUserText">✔ लॉगिन सफल</div>
-
-    <!-- LINK 1: CLASS 9 -->
-    <a href="ankan-form/9th.html" class="popup-link">
-     <span class="link-icon">📘</span>
-     <span>
-      9वीं का प्रपत्र भरें
-      <small>कक्षा 9वीं विषयवार अंकन प्रपत्र खोलें</small>
-     </span>
-    </a>
-
-    <!-- LINK 2: CLASS 10 -->
-    <a href="ankan-form/10th.html" class="popup-link">
-     <span class="link-icon">📗</span>
-     <span>
-      10वीं का प्रपत्र भरें
-      <small>कक्षा 10वीं विषयवार अंकन प्रपत्र खोलें</small>
-     </span>
-    </a>
-
-    <!-- LINK 3: REPORT -->
-    <a href="ankan-form/report.html" class="popup-link">
-     <span class="link-icon">📊</span>
-     <span>
-      रिपोर्ट देखें व डाउनलोड करें
-      <small>ब्लॉक व शालावार अंकन रिपोर्ट डैशबोर्ड</small>
-     </span>
-    </a>
-
-    <div class="popup-actions">
-     <button type="button" class="popup-logout" id="logoutBtn">लॉगआउट</button>
-     <button type="button" class="popup-close" onclick="closeAnkanPopup()">
-      ✖ बंद करें
-     </button>
-    </div>
-   </div>
-
   </div>
 
   <div class="popup-footer">
@@ -595,103 +505,54 @@ footer{
  </div>
 </div>
 
-<!-- FIREBASE LOGIN & POPUP SCRIPT -->
-<script type="module">
-import { auth } from "./ankan-form/firebase-config.js";
-import {
- signInWithEmailAndPassword,
- signOut,
- onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-const loginView = document.getElementById("loginView");
-const formSelectView = document.getElementById("formSelectView");
-const popupHeading = document.getElementById("popupHeading");
-const popupSubtext = document.getElementById("popupSubtext");
-const loggedUserText = document.getElementById("loggedUserText");
-const loginForm = document.getElementById("firebaseLoginForm");
-const loginSubmitBtn = document.getElementById("loginSubmitBtn");
-const loginErrMsg = document.getElementById("loginErrMsg");
-const logoutBtn = document.getElementById("logoutBtn");
-
-function showLoggedInState(user) {
- loginView.style.display = "none";
- formSelectView.style.display = "block";
- popupHeading.textContent = "शैक्षणिक अंकन प्रपत्र";
- popupSubtext.textContent = "प्रपत्र भरने के लिए नीचे से अपनी कक्षा का चयन करें";
- loggedUserText.textContent = "✔ लॉगिन: " + (user.email || "");
-}
-
-function showLoggedOutState() {
- formSelectView.style.display = "none";
- loginView.style.display = "block";
- popupHeading.textContent = "अंकन प्रपत्र लॉगिन";
- popupSubtext.textContent = "प्रपत्र भरने के लिए पहले लॉगिन करें";
-}
-
-onAuthStateChanged(auth, (user) => {
- if (user) {
-  showLoggedInState(user);
- } else {
-  showLoggedOutState();
- }
-});
-
-loginForm.addEventListener("submit", async (e) => {
- e.preventDefault();
- loginErrMsg.textContent = "";
- loginSubmitBtn.disabled = true;
- loginSubmitBtn.textContent = "लॉगिन हो रहा है...";
-
- const email = document.getElementById("loginEmail").value.trim();
- const pass = document.getElementById("loginPass").value;
-
- try {
-  const cred = await signInWithEmailAndPassword(auth, email, pass);
-  showLoggedInState(cred.user);
-  document.getElementById("ankanPopup").style.display = "flex";
- } catch (err) {
-  loginErrMsg.textContent = "लॉगिन असफल: ईमेल या पासवर्ड गलत है।";
- } finally {
-  loginSubmitBtn.disabled = false;
-  loginSubmitBtn.textContent = "लॉगिन करें";
- }
-});
-
-logoutBtn.addEventListener("click", async () => {
- await signOut(auth);
- loginForm.reset();
- showLoggedOutState();
-});
-</script>
-
 <script>
-function openAnkanPopup(){
- document.getElementById("ankanPopup").style.display="flex";
+const REDIRECT_URL = "https://deomandsaur.gmsharipura.in/admin_login.html";
+
+function openLoginPopup(){
+ document.getElementById("loginErrMsg").textContent = "";
+ document.getElementById("loginOkMsg").style.display = "none";
+ document.getElementById("loginPopup").style.display = "flex";
 }
 
-function closeAnkanPopup(){
- document.getElementById("ankanPopup").style.display="none";
+function closeLoginPopup(){
+ document.getElementById("loginPopup").style.display = "none";
 }
+
+document.getElementById("popupLoginForm").addEventListener("submit", function(e){
+ e.preventDefault();
+ const idVal = document.getElementById("userId").value.trim();
+ const passVal = document.getElementById("userPass").value.trim();
+
+ if(!idVal || !passVal){
+  document.getElementById("loginErrMsg").textContent = "कृपया आईडी और पासवर्ड दर्ज करें।";
+  return;
+ }
+
+ document.getElementById("loginErrMsg").textContent = "";
+ document.getElementById("loginOkMsg").style.display = "block";
+ document.getElementById("popupLoginBtn").disabled = true;
+
+ setTimeout(function(){
+  window.location.href = REDIRECT_URL;
+ }, 300);
+});
 
 // वेबसाइट खुलने पर Popup दिखेगा
-window.addEventListener("load",function(){
- setTimeout(function(){
-  openAnkanPopup();
- },600);
+window.addEventListener("load", function(){
+ setTimeout(openLoginPopup, 600);
 });
 
 // Popup के बाहर क्लिक करने पर बंद होगा
-document.getElementById("ankanPopup").addEventListener("click",function(e){
- if(e.target===this){
-  closeAnkanPopup();
+document.getElementById("loginPopup").addEventListener("click", function(e){
+ if(e.target === this){
+  closeLoginPopup();
  }
 });
 
 // ESC बटन से Popup बंद होगा
-document.addEventListener("keydown",function(e){
- if(e.key==="Escape"){
-  closeAnkanPopup();
+document.addEventListener("keydown", function(e){
+ if(e.key === "Escape"){
+  closeLoginPopup();
  }
 });
 </script>
