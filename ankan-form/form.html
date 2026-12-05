@@ -1,3 +1,4 @@
+
 ---
 layout: null
 title: deo
@@ -5,50 +6,76 @@ title: deo
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  {% include header.html %}
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>प्रपत्र चयन करें</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b3c5d">
+
+  <title>अंकन प्रपत्र चयन करें | MP School Guide</title>
+
+  <meta name="description" content="MP School Guide पर कक्षा 9वीं एवं 10वीं के अंकन प्रपत्र चुनें।">
+
   <style>
-    * { box-sizing: border-box; font-family: system-ui, "Mukta", sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, "Mukta", sans-serif;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      background: #eef1f6;
+    }
+
+    .form-container {
+      min-height: 75vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #eef1f6;
-      padding: 16px;
+      padding: 20px 15px;
     }
+
     .box {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       background: #fff;
-      padding: 24px;
+      padding: 28px 24px;
       border-radius: 14px;
       border: 1px solid #dde3ee;
       box-shadow: 0 6px 20px rgba(0,0,0,.06);
       text-align: center;
     }
+
     h2 {
-      margin: 0 0 18px;
-      font-size: 1.25rem;
+      margin: 0 0 22px;
+      font-size: 1.3rem;
       color: #14213d;
     }
+
     .link-btn {
       display: block;
       text-decoration: none;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 15px;
+      margin-bottom: 14px;
       border-radius: 10px;
       font-weight: 800;
       font-size: 1rem;
+      transition: .2s;
     }
+
+    .link-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .link-btn:active {
+      transform: scale(.98);
+    }
+
     .btn-9 {
       background: #dbeafe;
       color: #1e3a8a;
       border: 1.5px solid #93c5fd;
     }
+
     .btn-10 {
       background: #dcfce7;
       color: #14532d;
@@ -56,11 +83,28 @@ title: deo
     }
   </style>
 </head>
+
 <body>
-  <div class="box">
-    <h2>अंकन प्रपत्र चुनें</h2>
-    <a href="9th.html" class="link-btn btn-9">9th Form</a>
-    <a href="10th.html" class="link-btn btn-10">10th Form</a>
-  </div>
+
+  <!-- Website Header -->
+  {% include header.html %}
+
+  <!-- Main Content -->
+  <main class="form-container">
+    <div class="box">
+
+      <h2>अंकन प्रपत्र चुनें</h2>
+
+      <a href="9th.html" class="link-btn btn-9">
+        कक्षा 9वीं का प्रपत्र
+      </a>
+
+      <a href="10th.html" class="link-btn btn-10">
+        कक्षा 10वीं का प्रपत्र
+      </a>
+
+    </div>
+  </main>
+
 </body>
 </html>
