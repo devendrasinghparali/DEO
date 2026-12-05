@@ -13,38 +13,11 @@
  font-family:"Noto Sans Devanagari",Arial,sans-serif;
 }
 
+html{scroll-behavior:smooth;scroll-padding-top:130px}
 body{
  background:#f3f6fa;
  color:#263445;
 }
-
-/* HEADER */
-header{
- background:linear-gradient(120deg,#073b75,#087e9c);
- color:white;
- padding:22px 15px;
- text-align:center;
-}
-.header-title{
- font-size:27px;
- font-weight:bold;
-}
-header p{margin-top:8px;font-size:14px}
-
-/* NAVIGATION */
-nav{
- background:#062e59;
- display:flex;
- justify-content:center;
- flex-wrap:wrap;
-}
-nav a{
- color:white;
- text-decoration:none;
- padding:14px 17px;
- font-size:14px;
-}
-nav a:hover{background:#087e9c}
 
 /* ANKAN BAR */
 .ankan-bar{
@@ -308,9 +281,7 @@ footer{
 }
 
 @media(max-width:600px){
- .header-title{font-size:21px}
  .hero h1{font-size:23px}
- nav a{padding:11px 9px;font-size:12px}
  .ankan-link{font-size:14px}
  .popup-header h2{font-size:19px}
  .popup-content{padding:15px}
@@ -321,25 +292,152 @@ footer{
 <body>
 
 <!-- HEADER -->
-<header>
- <div style="font-size:38px">🏛️</div>
- <div class="header-title">
- कार्यालय जिला शिक्षा अधिकारी, मंदसौर
- </div>
- <p>स्कूल शिक्षा विभाग | मध्यप्रदेश शासन</p>
- <p>जिला मंदसौर, मध्यप्रदेश</p>
-</header>
+<!-- ===== DEO MANDSAUR HEADER (mpschoolguide.in style, no social links) ===== -->
+<style>
+  .dh-scope{font-family:'Noto Sans Devanagari','Plus Jakarta Sans',Arial,sans-serif;position:sticky;top:0;z-index:1000}
+  .dh-scope *{box-sizing:border-box}
+  .dh-scope a{text-decoration:none}
 
-<!-- NAVIGATION -->
-<nav>
- <a href="#">होम</a>
- <a href="#about">हमारे बारे में</a>
- <a href="#notices">सूचनाएँ एवं आदेश</a>
- <a href="#services">महत्वपूर्ण लिंक</a>
- <a href="javascript:void(0)" onclick="openLoginPopup()">लॉगिन</a>
- <a href="#gallery">गैलरी</a>
- <a href="#contact">संपर्क</a>
-</nav>
+  /* Top strip */
+  .dh-strip{background:#08283e;color:#fff;font-size:12px;height:32px;padding:0 16px;display:flex;justify-content:space-between;align-items:center}
+  .dh-strip .dh-hl{color:#fbbf24;font-weight:800;letter-spacing:.3px}
+  .dh-strip .dh-soft{color:#e2e8f0;font-weight:600;margin-right:8px}
+  .dh-strip .dh-r{color:#fcd34d;font-weight:600}
+
+  /* Main bar */
+  .dh-bar{background:#fff;border-bottom:4px solid #e67e22;height:76px;box-shadow:0 3px 10px rgba(0,0,0,.12);display:flex;align-items:center;padding:0 16px}
+  .dh-bar-in{max-width:1280px;margin:0 auto;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .dh-brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .dh-logo{width:48px;height:48px;border-radius:10px;background:#0b3c5d;display:flex;align-items:center;justify-content:center;font-size:27px;flex-shrink:0;transition:box-shadow .2s}
+  .dh-brand:hover .dh-logo{box-shadow:0 0 0 2px #e67e22}
+  .dh-txt{display:flex;flex-direction:column;min-width:0}
+  .dh-title{font-size:19px;font-weight:900;color:#0b3c5d;line-height:1.25}
+  .dh-sub{font-size:12px;font-weight:700;color:#e67e22;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dh-menu-btn{background:#0b3c5d;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;font-family:inherit;transition:background .2s;flex-shrink:0}
+  .dh-menu-btn:hover{background:#e67e22}
+  .dh-burger{display:inline-block;width:18px;height:2px;background:#fff;position:relative}
+  .dh-burger:before,.dh-burger:after{content:"";position:absolute;left:0;width:18px;height:2px;background:#fff}
+  .dh-burger:before{top:-6px}.dh-burger:after{top:6px}
+
+  /* Desktop nav */
+  .dh-nav{background:#0b3c5d;border-bottom:2px solid #0f172a;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+  .dh-nav-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+  .dh-nav-l{display:flex;flex-wrap:wrap}
+  .dh-nav a{color:#f1f5f9;font-size:14px;font-weight:600;padding:11px 16px;border-right:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:7px;transition:background .2s;cursor:pointer}
+  .dh-nav a:hover{background:rgba(0,0,0,.22)}
+  .dh-nav a.dh-active{background:#e67e22;color:#fff;font-weight:700}
+  .dh-nav-r{font-size:12px;font-weight:700;color:#fcd34d;display:flex;align-items:center;gap:6px}
+  .dh-pulse{width:8px;height:8px;border-radius:50%;background:#fcd34d;animation:dhPulse 1.4s infinite}
+  @keyframes dhPulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+  /* Sidebar */
+  .dh-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9998;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+  .dh-overlay.dh-show{opacity:1;visibility:visible}
+  .dh-side{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:85vw;background:#fff;z-index:9999;transform:translateX(-100%);transition:transform .3s;box-shadow:0 0 30px rgba(0,0,0,.35);display:flex;flex-direction:column}
+  .dh-side.dh-open{transform:translateX(0)}
+  .dh-side-head{background:#0b3c5d;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+  .dh-side-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;line-height:1.3}
+  .dh-side-brand .dh-logo{width:38px;height:38px;font-size:22px;background:#fff}
+  .dh-close{background:none;border:0;color:#fff;font-size:26px;cursor:pointer;line-height:1;padding:2px 6px}
+  .dh-close:hover{color:#fcd34d}
+  .dh-side-body{flex:1;overflow-y:auto;padding:10px 0}
+  .dh-side-body a{display:flex;align-items:center;gap:14px;padding:13px 20px;color:#334155;font-size:14px;font-weight:700;border-bottom:1px solid #f1f5f9;cursor:pointer;transition:background .2s}
+  .dh-side-body a:hover{background:#f1f5f9;color:#0b3c5d}
+  .dh-side-body a .dh-ic{width:22px;text-align:center;font-size:16px}
+  .dh-side-label{font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:.8px;margin:18px 20px 8px}
+  .dh-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px}
+  .dh-quick a{background:#f1f5f9;border:0;border-radius:6px;padding:10px;justify-content:center;font-size:12px;font-weight:600}
+  .dh-quick a:hover{background:#0b3c5d;color:#fff}
+  .dh-side-foot{background:#f1f5f9;border-top:1px solid #e2e8f0;text-align:center;padding:12px;font-size:11px;font-weight:700;color:#475569}
+
+  @media(min-width:769px){.dh-menu-btn .dh-mtxt{display:inline}}
+  @media(max-width:768px){
+    .dh-nav{display:none}
+    .dh-menu-btn .dh-mtxt{display:none}
+    .dh-title{font-size:14px}
+    .dh-sub{font-size:10px}
+    .dh-strip .dh-soft{display:none}
+  }
+</style>
+
+<div class="dh-scope" role="banner" id="dhScope">
+
+  <!-- Top strip -->
+  <div class="dh-strip">
+    <div><span class="dh-soft">स्कूल शिक्षा विभाग</span><span class="dh-hl">मध्यप्रदेश शासन</span></div>
+    <div class="dh-r">जिला मंदसौर</div>
+  </div>
+
+  <!-- Sidebar overlay + sidebar (mobile menu) -->
+  <div class="dh-overlay" id="dhOverlay" onclick="dhToggle()"></div>
+  <aside class="dh-side" id="dhSide">
+    <div class="dh-side-head">
+      <div class="dh-side-brand"><div class="dh-logo">🏛️</div><span>जिला शिक्षा अधिकारी<br>मंदसौर</span></div>
+      <button class="dh-close" onclick="dhToggle()" aria-label="बंद करें">&times;</button>
+    </div>
+    <div class="dh-side-body">
+      <a href="#" onclick="dhToggle()"><span class="dh-ic">🏠</span><span>होम</span></a>
+      <a href="#about" onclick="dhToggle()"><span class="dh-ic">ℹ️</span><span>हमारे बारे में</span></a>
+      <a href="#notices" onclick="dhToggle()"><span class="dh-ic">📢</span><span>सूचनाएँ एवं आदेश</span></a>
+      <a href="#services" onclick="dhToggle()"><span class="dh-ic">🔗</span><span>महत्वपूर्ण लिंक</span></a>
+      <a onclick="dhToggle();openLoginPopup()"><span class="dh-ic">🔐</span><span>लॉगिन</span></a>
+      <a href="#gallery" onclick="dhToggle()"><span class="dh-ic">📸</span><span>गैलरी</span></a>
+      <a href="#contact" onclick="dhToggle()"><span class="dh-ic">📞</span><span>संपर्क</span></a>
+
+      <p class="dh-side-label">त्वरित लिंक्स</p>
+      <div class="dh-quick">
+        <a href="https://educationportal3.in/" target="_blank" rel="noopener">Education Portal</a>
+        <a href="https://udiseplus.gov.in/" target="_blank" rel="noopener">UDISE+</a>
+      </div>
+    </div>
+    <div class="dh-side-foot">कार्यालय जिला शिक्षा अधिकारी, मंदसौर</div>
+  </aside>
+
+  <!-- Main header bar -->
+  <div class="dh-bar">
+    <div class="dh-bar-in">
+      <a href="#" class="dh-brand">
+        <div class="dh-logo">🏛️</div>
+        <div class="dh-txt">
+          <span class="dh-title">कार्यालय जिला शिक्षा अधिकारी, मंदसौर</span>
+          <span class="dh-sub">स्कूल शिक्षा विभाग | मध्यप्रदेश शासन</span>
+        </div>
+      </a>
+      <button class="dh-menu-btn" onclick="dhToggle()" aria-label="मेनू">
+        <span class="dh-burger"></span><span class="dh-mtxt">मेनू</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Desktop navigation -->
+  <nav class="dh-nav">
+    <div class="dh-nav-in">
+      <div class="dh-nav-l">
+        <a href="#" class="dh-active">🏠 <span>होम</span></a>
+        <a href="#about">ℹ️ <span>हमारे बारे में</span></a>
+        <a href="#notices">📢 <span>सूचनाएँ एवं आदेश</span></a>
+        <a href="#services">🔗 <span>महत्वपूर्ण लिंक</span></a>
+        <a onclick="openLoginPopup()">🔐 <span>लॉगिन</span></a>
+        <a href="#gallery">📸 <span>गैलरी</span></a>
+        <a href="#contact">📞 <span>संपर्क</span></a>
+      </div>
+      <div class="dh-nav-r"><span class="dh-pulse"></span><span>विभागीय सूचनाएँ व अपडेट्स</span></div>
+    </div>
+  </nav>
+</div>
+
+<script>
+  function dhToggle(){
+    var s=document.getElementById('dhSide'),o=document.getElementById('dhOverlay');
+    var open=s.classList.toggle('dh-open');
+    o.classList.toggle('dh-show',open);
+    document.body.style.overflow=open?'hidden':'';
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&document.getElementById('dhSide').classList.contains('dh-open'))dhToggle();
+  });
+</script>
+<!-- ===== END HEADER ===== -->
 
 <!-- QUICK BAR -->
 <div class="ankan-bar">
