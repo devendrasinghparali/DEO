@@ -31,6 +31,7 @@
     .nav-links a { color: #fff; text-decoration: none; background: rgba(255,255,255,.12); padding: 6px 12px; border-radius: 8px; font-size: .88rem; font-weight: 700; }
     .nav-links a.active { background: var(--saffron); color: #14213d; }
     .read-pill { background: var(--teal); color: #fff; padding: 5px 12px; border-radius: 999px; font-size: .82rem; font-weight: 800; }
+    .auth-pill { background: rgba(255,255,255,.16); color: #fde68a; padding: 5px 10px; border-radius: 8px; font-size: .8rem; font-weight: 700; }
 
     .container { max-width: 1280px; margin: 16px auto 0; padding: 0 12px; display: flex; flex-direction: column; gap: 14px; }
     .card { background: var(--card); border-radius: var(--radius); padding: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,33,61,.04); }
@@ -64,6 +65,7 @@
     .btn-success { background: var(--green); color: #fff; }
     .btn-warning { background: var(--saffron); color: #14213d; }
     .btn-light { background: #e9edf5; color: var(--ink); }
+    .btn-danger-sm { background: #fee2e2; color: #991b1b; }
     .btn-sm { min-height: 34px; padding: 5px 10px; font-size: .84rem; border-radius: 8px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
 
@@ -85,7 +87,6 @@
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: #e6f4f1; color: var(--teal-dark); }
     .badge-cls { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: .75rem; font-weight: 800; background: #fef3c7; color: #92400e; margin-right: 4px; }
 
-    /* AI Section Styles */
     .ai-card { border-color: var(--purple-line); background: linear-gradient(180deg, #faf8ff 0%, #ffffff 100%); }
     .ai-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
     @media (min-width: 768px) { .ai-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -98,6 +99,9 @@
     .qa-chip { background: #fff; border: 1px solid #cbd5e1; color: var(--ink); border-radius: 999px; padding: 5px 11px; font-size: .82rem; font-weight: 700; cursor: pointer; }
     .qa-chip:hover { border-color: var(--purple); color: var(--purple); background: var(--purple-bg); }
     .qa-answer { margin-top: 10px; background: #fff; border: 1px solid var(--purple-line); border-radius: 10px; padding: 12px; font-size: .93rem; white-space: pre-line; line-height: 1.6; }
+
+    .auth-card { max-width: 440px; margin: 28px auto; }
+    .auth-err { color: var(--red); font-weight: 700; font-size: .88rem; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -108,6 +112,8 @@
         <p>कक्षा 9 व कक्षा 10 की ब्लॉक/संकुल/स्कूलवार रिपोर्ट देखें, CSV डाउनलोड करें और AI विश्लेषण पूछें</p>
       </div>
       <nav class="nav-links">
+        <span class="auth-pill" id="auth-user-label">Auth जाँच हो रही है...</span>
+        <button type="button" class="btn btn-danger-sm btn-sm" id="btn-logout" style="display:none;">लॉगआउट</button>
         <span class="read-pill" id="read-counter">Firestore Reads: 0</span>
         <a href="Ankan-form.html">अंकन प्रपत्र (9वीं/10वीं)</a>
         <a href="report.html" class="active">रिपोर्ट डाउनलोड</a>
@@ -115,7 +121,24 @@
     </div>
   </header>
 
-  <main class="container">
+  <section class="card auth-card" id="auth-gate" style="display:none;">
+    <h2>🔐 Firebase लॉगिन आवश्यक</h2>
+    <p class="hint">रिपोर्ट डेटा देखने व डाउनलोड करने के लिए अपने Firebase खाते से लॉगिन करें।</p>
+    <form id="report-login-form" style="margin-top:12px;">
+      <label for="rep-email">ईमेल आईडी (Email)</label>
+      <input class="fld" id="rep-email" type="email" required placeholder="user@example.com" />
+
+      <div style="margin-top:10px;">
+        <label for="rep-pass">पासवर्ड (Password)</label>
+        <input class="fld" id="rep-pass" type="password" required placeholder="पासवर्ड दर्ज करें" />
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="rep-login-btn" style="width:100%;margin-top:14px;">लॉगिन करें</button>
+      <div class="auth-err" id="rep-login-err"></div>
+    </form>
+  </section>
+
+  <main class="container" id="report-main" style="display:none;">
     <section class="card">
       <h2>1. डेटाबेस से ब्लॉक/संकुल/स्कूल चुनें और Search करें</h2>
       <p class="hint">
@@ -291,6 +314,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -303,6 +327,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
     const DIR_CACHE_KEY = "mandsaur-cls9-10-report-dir-v1";
@@ -326,6 +351,7 @@
 
     function setStatus(msg, type = "") {
       const el = $("status-bar");
+      if (!el) return;
       el.textContent = msg;
       el.className = "status-bar" + (type ? " " + type : "");
     }
@@ -427,6 +453,10 @@
     }
 
     async function loadDirectoryFromDatabase() {
+      if (!auth.currentUser) {
+        setStatus("कृपया पहले Firebase में लॉगिन करें।", "err");
+        return;
+      }
       $("btn-load-dir").disabled = true;
       setStatus("⏳ डेटाबेस से ब्लॉक, संकुल व स्कूल सूची लोड हो रही है...");
 
@@ -612,6 +642,11 @@
     }
 
     async function runSearch(forceServer = false) {
+      if (!auth.currentUser) {
+        setStatus("कृपया पहले Firebase में लॉगिन करें।", "err");
+        return;
+      }
+
       const diseInput = $("f-dise").value.replace(/\D/g, "").trim();
       if (diseInput && diseInput.length !== 11) {
         setStatus("कृपया 11 अंकों का सही UDISE कोड डालें (या खाली छोड़ें)।", "err");
@@ -786,7 +821,6 @@
       </tr>`).join("");
     }
 
-    // --- AI & Statistical Report Analyzer ---
     function computeReportMetrics(formsList) {
       const chapterMap = new Map();
       const schoolMap = new Map();
@@ -1144,6 +1178,32 @@
       return rows;
     }
 
+    $("report-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = $("rep-email").value.trim();
+      const pass = $("rep-pass").value;
+      $("rep-login-btn").disabled = true;
+      $("rep-login-btn").textContent = "लॉगिन हो रहा है...";
+      $("rep-login-err").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        $("rep-login-err").textContent = "लॉगिन असफल: ईमेल या पासवर्ड गलत है।";
+      } finally {
+        $("rep-login-btn").disabled = false;
+        $("rep-login-btn").textContent = "लॉगिन करें";
+      }
+    });
+
+    $("btn-logout").addEventListener("click", async () => {
+      await signOut(auth);
+      queryCache.clear();
+      rawFetchedForms = [];
+      filteredForms = [];
+      isSearchReady = false;
+      setDownloadEnabled(false);
+    });
+
     $("btn-load-dir").addEventListener("click", loadDirectoryFromDatabase);
 
     $("f-block").addEventListener("change", () => {
@@ -1244,7 +1304,20 @@
       downloadCSV(buildCombinedDetailedCSV([f]), `ankan-cls${f.cls || ""}-${safeSchool}-${safeSub}.csv`);
     });
 
-    loadDirFromLocalCache();
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        $("auth-user-label").textContent = "✔ " + (user.email || "Logged in");
+        $("btn-logout").style.display = "inline-flex";
+        $("auth-gate").style.display = "none";
+        $("report-main").style.display = "flex";
+        loadDirFromLocalCache();
+      } else {
+        $("auth-user-label").textContent = "🔒 लॉगिन आवश्यक";
+        $("btn-logout").style.display = "none";
+        $("report-main").style.display = "none";
+        $("auth-gate").style.display = "block";
+      }
+    });
   </script>
 </body>
 </html>
