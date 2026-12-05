@@ -105,6 +105,7 @@
       <div class="topbar-in">
         <button type="button" class="brand" id="brand-btn">कक्षा 9 अंकन प्रपत्र</button>
         <nav class="nav">
+          <span id="auth-status-badge" style="font-size:.8rem;color:#fde68a;font-weight:700;padding-right:6px;">जाँच हो रही है...</span>
           <button type="button" class="active">प्रपत्र भरें</button>
         </nav>
       </div>
@@ -123,6 +124,7 @@
 
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -135,6 +137,7 @@
     };
 
     const firebaseApp = initializeApp(firebaseConfig);
+    const auth = getAuth(firebaseApp);
     const db = getFirestore(firebaseApp);
 
     (function () {
@@ -178,7 +181,6 @@
       const K = { C:"ankan-common-cls9", S:(s)=>"ankan-cls9-"+s };
       const esc = (v) => String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-      // केवल संख्या (0-9 और एक दशमलव बिंदु) ही मान्य - अक्षर पूरी तरह ब्लॉक
       const onlyDecimal = (v) => {
         let s = String(v ?? "").replace(/[^0-9.]/g, "");
         const dot = s.indexOf(".");
@@ -219,6 +221,7 @@
 
       let app = {
         emode:"single", sub:"गणित", openDet:true, openAsk:false, openAdd:false, idx:0, q:"", status:"", loading:false,
+        authReady:false, user:null,
         common:Object.assign({block:"",sankul:"",school:"",dise:"",teacher:"",desig:"",mobile:"",blockLocked:false,sankulLocked:false}, getJ(K.C,{})),
         stObj:null, savedIds:new Set()
       };
@@ -291,6 +294,11 @@
           say("कृपया 11 अंकों का सही UDISE कोड डालें।", "err");
           return;
         }
+        if(!auth.currentUser) {
+          say("कृपया पहले Firebase में लॉगिन करें।", "err");
+          render();
+          return;
+        }
         app.loading = true;
         app.status = "🔍 खोज रहे हैं...";
         render();
@@ -309,7 +317,7 @@
             sankul = data.sankul || data.Sankul || data.SANKUL || data.cluster || data["Sankul Name"] || data["Cluster"] || "";
           }
         } catch(e) {
-          if(String(e.message||"").includes("permission")) permError = true;
+          if(e.code === "permission-denied" || String(e.message||"").toLowerCase().includes("permission")) permError = true;
         }
 
         const tryQueries = [
@@ -345,7 +353,7 @@
               if(students.length) break;
             }
           } catch(e) {
-            if(String(e.message||"").includes("permission")) permError = true;
+            if(e.code === "permission-denied" || String(e.message||"").toLowerCase().includes("permission")) permError = true;
           }
         }
 
@@ -361,13 +369,13 @@
                   roll: x["Samagra Id"] || x.samagraId || x.samagra || x.roll || "",
                   samagraId: x["Samagra Id"] || x.samagraId || x.samagra || x.roll || "",
                   fatherName: x["Father Name"] || x.fatherName || x.father || "",
-                  motherName: x["Mother Name"] || x.motherName || "",
+                  motherName: x["Mother Name"] || x.motherName || x.mother || "",
                   gender: x.Gender || x.gender || ""
                 };
               });
             }
           } catch(e) {
-            if(String(e.message||"").includes("permission")) permError = true;
+            if(e.code === "permission-denied" || String(e.message||"").toLowerCase().includes("permission")) permError = true;
           }
         }
 
@@ -487,6 +495,13 @@
       }
 
       function render(){
+        const badge = document.getElementById("auth-status-badge");
+        if (badge) {
+          badge.textContent = app.authReady
+            ? (app.user ? "✔ " + (app.user.email || "Logged in") : "🔒 लॉगिन आवश्यक")
+            : "जाँच हो रही है...";
+        }
+
         document.getElementById("print-head").innerHTML=
           "<strong>कक्षा 9 — "+esc(app.sub)+" शैक्षणिक अंकन प्रपत्र (जिला मंदसौर)</strong><br>"+
           "<small>शाला: "+esc(app.common.school||"—")+" · डाइस कोड: "+esc(app.common.dise||"—")+
@@ -494,6 +509,23 @@
           " · शिक्षक: "+esc(app.common.teacher||"—")+" ("+esc(app.common.mobile||"—")+")</small>";
 
         const main=document.getElementById("app-main"), st=calc(app.stObj);
+
+        if (app.authReady && !app.user) {
+          main.innerHTML =
+            '<section class="card" style="max-width:440px;margin:20px auto;">'+
+            '<h2>🔐 Firebase लॉगिन आवश्यक</h2>'+
+            '<p class="hint" style="margin-top:6px;">डेटा लोड व सेव करने के लिए Firebase खाते से लॉगिन करें।</p>'+
+            '<form id="inline-login-form" style="margin-top:12px;">'+
+            '<label class="lbl req">Email ID</label>'+
+            '<input class="fld" id="in-email" type="email" required placeholder="teacher@example.com"/>'+
+            '<div style="margin-top:10px;"><label class="lbl req">Password</label>'+
+            '<input class="fld" id="in-pass" type="password" required placeholder="Password"/></div>'+
+            '<button type="submit" class="btn btn-p" id="in-login-btn" style="width:100%;margin-top:14px;">लॉगिन करें</button>'+
+            '<div id="in-login-err" style="color:var(--red);font-weight:700;font-size:.86rem;margin-top:8px;"></div>'+
+            '</form></section>';
+          bindAuthForm();
+          return;
+        }
 
         app.idx=Math.max(0,Math.min(app.idx,Math.max(0,app.stObj.st.length-1)));
         const cur=app.stObj.st[app.idx]||null;
@@ -534,6 +566,28 @@
           ):tblHTML(st))+'</section>';
 
         bind();
+      }
+
+      function bindAuthForm() {
+        const f = document.getElementById("inline-login-form");
+        if (!f) return;
+        f.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = document.getElementById("in-email").value.trim();
+          const pass = document.getElementById("in-pass").value;
+          const btn = document.getElementById("in-login-btn");
+          const errEl = document.getElementById("in-login-err");
+          btn.disabled = true;
+          btn.textContent = "लॉगिन हो रहा है...";
+          errEl.textContent = "";
+          try {
+            await signInWithEmailAndPassword(auth, email, pass);
+          } catch (err) {
+            errEl.textContent = "लॉगिन असफल: Email या Password गलत है।";
+            btn.disabled = false;
+            btn.textContent = "लॉगिन करें";
+          }
+        });
       }
 
       function attachNumericGuards(root=document) {
@@ -653,6 +707,7 @@
       }
 
       async function saveOne(){
+        if(!auth.currentUser){ say("कृपया पहले Firebase में लॉगिन करें।","err"); render(); return; }
         const miss=missInfo(); if(miss.length){say("कृपया भरें: "+miss.join(", "),"err");return;}
         const stu=app.stObj.st[app.idx]; if(!stu||!stu.name.trim()){say("कृपया विद्यार्थी चुनें या जोड़ें।","err");return;}
         const st=calc(app.stObj);
@@ -687,6 +742,7 @@
       document.getElementById("brand-btn").addEventListener("click",()=>{render();});
       document.getElementById("print-bar-btn").addEventListener("click", printForm);
       document.getElementById("submit-full-btn").addEventListener("click",async ()=>{
+        if(!auth.currentUser){ say("कृपया पहले Firebase में लॉगिन करें।","err"); render(); return; }
         const m=missInfo(); if(m.length){say("कृपया भरें: "+m.join(", "),"err");return;}
         const st=calc(app.stObj);
         if(st.probs.length){say("कृपया गलत अंक सुधारें:\n"+st.probs.slice(0,3).join("\n"),"err");return;}
@@ -702,6 +758,12 @@
           console.error(err);
           say("जमा करने में त्रुटि: " + (err.message || ""), "err");
         }
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        app.authReady = true;
+        app.user = user || null;
+        render();
       });
 
       render();
