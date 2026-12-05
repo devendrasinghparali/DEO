@@ -87,16 +87,30 @@
       .banner.err { background:#fee2e2; color:#7f1d1d; }
       .banner.warn { background:#fef3c7; color:#78350f; }
       .print-head { display:none; }
-      @page { size:A4 landscape; margin:8mm; }
+
+      /* ===== PRINT (पूरा फ़ॉर्मेट) ===== */
+      #print-area { display:none; }
+      .btn-x { background:#1d6f42; color:#fff; }
+      @page { size:A4 landscape; margin:7mm; }
       @media print {
-        body { background:#fff; padding:0; }
-        .noprint { display:none !important; }
-        .print-head { display:block; text-align:center; border-bottom:1px solid #000; padding-bottom:6px; margin-bottom:8px; }
-        .print-sheet { display:block !important; }
-        .card { border:none; padding:4px 0; }
-        .tbl-wrap { max-height:none; overflow:visible; border:none; }
-        .sheet .sr, .sheet .nm { position:static; }
-        table.sheet { font-size:9px; border-top:1px solid #334155; border-left:1px solid #334155; }
+        html, body { background:#fff !important; padding:0 !important; min-height:0 !important; }
+        .topbar, .wrap, .bar, .noprint, .print-head { display:none !important; }
+        #print-area { display:block !important; }
+        * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        .pa-title { text-align:center; font-size:13px; font-weight:800; color:#000; }
+        .pa-info { text-align:center; font-size:10px; color:#000; margin:2px 0 6px; line-height:1.4; }
+        table.pa { width:100%; table-layout:fixed; border-collapse:collapse; font-size:8.5px; color:#000; }
+        table.pa th, table.pa td { border:0.6px solid #000; padding:1.5px 1px; text-align:center; vertical-align:middle; overflow:hidden; word-break:break-word; }
+        table.pa thead { display:table-header-group; }
+        table.pa tfoot { display:table-row-group; }
+        table.pa tr { page-break-inside:avoid; break-inside:avoid; }
+        table.pa th { background:#e9eef5 !important; font-weight:700; }
+        table.pa th.g { background:#d5dde8 !important; font-size:7.5px; }
+        table.pa td.l { text-align:left; padding-left:3px; }
+        table.pa .vt { height:38mm; padding:0; }
+        table.pa .vt > div { writing-mode:vertical-rl; transform:rotate(180deg); margin:0 auto; font-size:7.5px; line-height:1.1; max-height:36mm; overflow:hidden; text-align:left; }
+        table.pa .tot { font-weight:800; background:#f1f5f9 !important; }
+        table.pa .red { color:#b42318 !important; font-weight:800; }
       }
     </style>
   </head>
@@ -111,6 +125,7 @@
       </div>
     </header>
     <div class="print-head" id="print-head"></div>
+    <div id="print-area"></div>
     <main class="wrap" id="app-main"></main>
     <section class="bar noprint" id="submit-bar">
       <div class="bar-in">
@@ -118,6 +133,7 @@
         <div style="display:flex;gap:8px;">
           <button type="button" id="submit-full-btn" class="btn btn-s" style="flex:1;min-height:46px;">✔ कक्षा 9 (<span id="sub-lbl">गणित</span>) पूर्ण प्रपत्र जमा करें</button>
           <button type="button" id="print-bar-btn" class="btn btn-d" style="min-height:46px;">🖨 प्रिंट</button>
+          <button type="button" id="xl-bar-btn" class="btn btn-x" style="min-height:46px;">📥 Excel</button>
         </div>
       </div>
     </section>
@@ -548,7 +564,7 @@
           ):'')+'</section>'+
           '<section class="card"><div class="head noprint"><div><h2>3. अंकों का विवरण — कक्षा 9 '+esc(app.sub)+'</h2><p class="hint">शीट में <b>Student Name / अध्याय</b> लॉक हैं और अंकों में <b>केवल नंबर</b> लिखे जा सकते हैं।</p></div><div class="seg"><button type="button" data-em="single" class="'+(app.emode==='single'?'active':'')+'">एक-एक विद्यार्थी</button><button type="button" data-em="table" class="'+(app.emode==='table'?'active':'')+'">पूर्ण तालिका</button></div></div>'+
           '<div class="thr noprint">सीमा: उत्कृष्ट ≥ <input class="num-only" id="t-hi" inputmode="decimal" value="'+esc(app.stObj.hi)+'"/> % · संतोषजनक ≥ <input class="num-only" id="t-lo" inputmode="decimal" value="'+esc(app.stObj.lo)+'"/> %</div>'+
-          '<div class="row noprint"><button type="button" class="btn btn-p btn-sm" id="tg-add">➕ नया विद्यार्थी जोड़ें</button><button type="button" class="btn btn-l btn-sm" id="tg-ask">⚙ पूछे गए अंक सेट करें</button><button type="button" class="btn btn-d btn-sm" id="print-btn">🖨 प्रपत्र प्रिंट करें</button><button type="button" class="btn btn-r btn-sm" id="clr-s">🗑 ड्राफ्ट साफ़ करें</button></div>'+
+          '<div class="row noprint"><button type="button" class="btn btn-p btn-sm" id="tg-add">➕ नया विद्यार्थी जोड़ें</button><button type="button" class="btn btn-l btn-sm" id="tg-ask">⚙ पूछे गए अंक सेट करें</button><button type="button" class="btn btn-d btn-sm" id="print-btn">🖨 प्रपत्र प्रिंट करें</button><button type="button" class="btn btn-x btn-sm" id="xl-btn">📥 Excel डाउनलोड</button><button type="button" class="btn btn-r btn-sm" id="clr-s">🗑 ड्राफ्ट साफ़ करें</button></div>'+
           (app.openAdd?'<div class="grid g3 noprint" style="background:#ecfdf5;padding:12px;border-radius:8px;margin-top:10px;"><input class="fld" id="n-nm" placeholder="विद्यार्थी का नाम *"/><input class="fld mono" id="n-rl" inputmode="numeric" placeholder="Samagra ID / रोल"/><div style="display:flex;gap:6px;"><button type="button" class="btn btn-p" id="n-sv" style="flex:1;">जोड़ें</button><button type="button" class="btn btn-l" id="n-cn">रद्द</button></div></div>':'')+
           (app.openAsk?'<div class="grid g3 noprint" style="background:#fffbeb;padding:12px;border-radius:8px;margin-top:10px;">'+app.stObj.ch.map((c,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:6px 8px;border-radius:6px;border:1px solid var(--line);"><span style="font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+(i+1)+'. '+esc(c.name)+'</span><input class="fld mono num-only" data-ak="'+i+'" value="'+esc(c.asked)+'" inputmode="decimal" placeholder="'+esc(c.allot)+'" style="width:68px;min-height:34px;padding:4px;text-align:center;"/></div>').join("")+'</div>':'')+
           (app.emode==="single"?(
@@ -602,12 +618,160 @@
         });
       }
 
+      const SUB_EN = {"गणित":"Maths","अंग्रेजी":"English","विज्ञान":"Science","सामाजिक विज्ञान":"SocialScience"};
+
+      function buildPrintArea(){
+        const o=app.stObj, st=calc(o), C=o.ch.length;
+        const hasG=o.ch.some(c=>c.grp&&c.grp.trim());
+        const cm=app.common;
+        let h='<div class="pa-title">कक्षा '+CLS+' — '+esc(app.sub)+' शैक्षणिक अंकन प्रपत्र (जिला मंदसौर)</div>'+
+          '<div class="pa-info">शाला: '+esc(cm.school||"—")+' · डाइस कोड: '+esc(cm.dise||"—")+' · ब्लॉक: '+esc(cm.block||"—")+' · संकुल: '+esc(cm.sankul||"—")+
+          ' · शिक्षक: '+esc(cm.teacher||"—")+(cm.desig?' ('+esc(cm.desig)+')':'')+' · मो.: '+esc(cm.mobile||"—")+'</div>';
+
+        // column widths (mm-ish via %), chapters share the remaining width equally
+        const colgroup='<colgroup><col style="width:4%"><col style="width:15%"><col style="width:9%">'+
+          Array.from({length:C},()=>'<col>').join('')+'<col style="width:5%"></colgroup>';
+
+        let gRow='';
+        if(hasG){
+          const sp=[];
+          o.ch.forEach(c=>{ const g=(c.grp||"").trim(); if(sp.length&&sp[sp.length-1].g===g) sp[sp.length-1].n++; else sp.push({g,n:1}); });
+          gRow='<tr><th colspan="3"></th>'+sp.map(x=>'<th class="g" colspan="'+x.n+'">'+esc(x.g)+'</th>').join('')+'<th></th></tr>';
+        }
+        h+='<table class="pa">'+colgroup+'<thead>'+gRow+
+          '<tr><th>क्र.</th><th>विद्यार्थी का नाम</th><th>Samagra ID</th>'+
+          o.ch.map(c=>'<th class="vt"><div>'+esc(c.name)+'</div></th>').join('')+'<th>कुल योग</th></tr>'+
+          '<tr><th colspan="3" style="text-align:right;padding-right:4px;">आबंटित अंक →</th>'+o.ch.map(c=>'<th>'+esc(c.allot)+'</th>').join('')+'<th class="red">'+fmt(st.aTot)+'</th></tr>'+
+          '<tr><th colspan="3" style="text-align:right;padding-right:4px;">पूछे गए अंक →</th>'+o.ch.map(c=>'<th>'+esc(c.asked||"")+'</th>').join('')+'<th class="red">'+(st.qTot?fmt(st.qTot):"")+'</th></tr>'+
+          '</thead><tbody>'+
+          o.st.map((s,r)=>'<tr><td>'+(r+1)+'</td><td class="l">'+esc(s.name||"")+'</td><td>'+esc(s.roll||"")+'</td>'+
+            o.ch.map((_,c)=>{ const v=String(s.marks[c]??"").trim(); return '<td'+(st.bad[r+"-"+c]?' class="red"':'')+'>'+esc(v)+'</td>'; }).join('')+
+            '<td class="tot">'+(st.tots[r]!==null?fmt(st.tots[r]):"")+'</td></tr>').join('')+
+          '</tbody><tfoot>'+[["ex","उत्कृष्ट"],["sat","संतोषजनक"],["uns","असंतोषजनक"]].map(([k,l])=>
+            '<tr><th colspan="3" style="text-align:right;padding-right:4px;">'+l+'</th>'+
+            Array.from({length:C+1},(_,c)=>'<td class="red">'+st.cnt[k][c]+'</td>').join('')+'</tr>').join('')+'</tfoot></table>';
+        document.getElementById("print-area").innerHTML=h;
+      }
+      window.addEventListener("beforeprint", buildPrintArea);
+
       function printForm() {
         if (!app.stObj.st.length) {
           say("प्रिंट करने से पहले कम से कम एक विद्यार्थी जोड़ें या UDISE से लोड करें।", "warn");
           return;
         }
+        buildPrintArea();
         window.print();
+      }
+
+      let _exljs = null;
+      function loadExcelJS(){
+        if (window.ExcelJS) return Promise.resolve();
+        if (_exljs) return _exljs;
+        _exljs = new Promise((res, rej) => {
+          const s = document.createElement("script");
+          s.src = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
+          s.onload = res; s.onerror = () => { _exljs = null; rej(new Error("ExcelJS लोड नहीं हुआ (इंटरनेट जाँचें)")); };
+          document.head.appendChild(s);
+        });
+        return _exljs;
+      }
+
+      async function exportExcel(){
+        if (!app.stObj.st.length) { say("Excel बनाने से पहले कम से कम एक विद्यार्थी जोड़ें या UDISE से लोड करें।", "warn"); return; }
+        try {
+          say("Excel तैयार हो रही है...", "warn");
+          await loadExcelJS();
+          const o=app.stObj, st=calc(o), C=o.ch.length, cm=app.common;
+          const hasG=o.ch.some(c=>c.grp&&c.grp.trim());
+          const wb=new ExcelJS.Workbook();
+          const ws=wb.addWorksheet("कक्षा "+CLS+" "+app.sub.slice(0,20), {views:[{state:"frozen", xSplit:3, ySplit:0}]});
+          const lastCol=C+4;                       // क्र., नाम, Samagra + C chapters + कुल योग
+          const border={top:{style:"thin"},left:{style:"thin"},bottom:{style:"thin"},right:{style:"thin"}};
+          const center={vertical:"middle",horizontal:"center",wrapText:true};
+          const fillH={type:"pattern",pattern:"solid",fgColor:{argb:"FFE9EEF5"}};
+          const fillG={type:"pattern",pattern:"solid",fgColor:{argb:"FFD5DDE8"}};
+          const fillT={type:"pattern",pattern:"solid",fgColor:{argb:"FFF1F5F9"}};
+          const red={color:{argb:"FFB42318"},bold:true};
+
+          let r=1;
+          ws.mergeCells(r,1,r,lastCol);
+          ws.getCell(r,1).value="कक्षा "+CLS+" — "+app.sub+" शैक्षणिक अंकन प्रपत्र (जिला मंदसौर)";
+          ws.getCell(r,1).font={bold:true,size:14}; ws.getCell(r,1).alignment=center; ws.getRow(r).height=24; r++;
+          ws.mergeCells(r,1,r,lastCol);
+          ws.getCell(r,1).value="शाला: "+(cm.school||"—")+"   |   डाइस कोड: "+(cm.dise||"—")+"   |   ब्लॉक: "+(cm.block||"—")+"   |   संकुल: "+(cm.sankul||"—")+
+            "   |   शिक्षक: "+(cm.teacher||"—")+(cm.desig?" ("+cm.desig+")":"")+"   |   मो.: "+(cm.mobile||"—");
+          ws.getCell(r,1).alignment=center; ws.getRow(r).height=22; r+=2;
+
+          if(hasG){
+            const sp=[]; o.ch.forEach(c=>{ const g=(c.grp||"").trim(); if(sp.length&&sp[sp.length-1].g===g) sp[sp.length-1].n++; else sp.push({g,n:1}); });
+            let col=4;
+            sp.forEach(x=>{
+              if(x.n>1) ws.mergeCells(r,col,r,col+x.n-1);
+              const c=ws.getCell(r,col); c.value=x.g; c.font={bold:true,size:9}; c.alignment=center; c.fill=fillG;
+              for(let k=0;k<x.n;k++){ ws.getCell(r,col+k).border=border; ws.getCell(r,col+k).fill=fillG; }
+              col+=x.n;
+            });
+            ws.getRow(r).height=30; r++;
+          }
+
+          const hr=r;
+          const heads=["क्र.","विद्यार्थी का नाम","Samagra ID"].concat(o.ch.map(c=>c.name),["कुल योग"]);
+          heads.forEach((t,i)=>{
+            const c=ws.getCell(r,i+1); c.value=t; c.font={bold:true,size:9}; c.border=border; c.fill=fillH;
+            c.alignment = (i>=3&&i<lastCol-1) ? {vertical:"middle",horizontal:"center",textRotation:90,wrapText:true} : center;
+          });
+          ws.getRow(r).height=135; r++;
+
+          const aRow=r;
+          ws.mergeCells(r,1,r,3); ws.getCell(r,1).value="आबंटित अंक →"; ws.getCell(r,1).alignment={horizontal:"right",vertical:"middle"}; ws.getCell(r,1).font={bold:true};
+          o.ch.forEach((c,i)=>{ ws.getCell(r,i+4).value=num(c.allot)??0; });
+          ws.getCell(r,lastCol).value={formula:"SUM("+ws.getCell(r,4).address+":"+ws.getCell(r,lastCol-1).address+")",result:st.aTot}; ws.getCell(r,lastCol).font=red;
+          for(let c=1;c<=lastCol;c++){ const cell=ws.getCell(r,c); cell.border=border; cell.fill=fillH; if(c>3){cell.alignment=center; if(c<lastCol)cell.font={bold:true};} }
+          r++;
+          ws.mergeCells(r,1,r,3); ws.getCell(r,1).value="पूछे गए अंक →"; ws.getCell(r,1).alignment={horizontal:"right",vertical:"middle"}; ws.getCell(r,1).font={bold:true};
+          o.ch.forEach((c,i)=>{ const v=num(c.asked); if(v!==null) ws.getCell(r,i+4).value=v; });
+          ws.getCell(r,lastCol).value={formula:"SUM("+ws.getCell(r,4).address+":"+ws.getCell(r,lastCol-1).address+")",result:st.qTot}; ws.getCell(r,lastCol).font=red;
+          for(let c=1;c<=lastCol;c++){ const cell=ws.getCell(r,c); cell.border=border; cell.fill=fillH; if(c>3){cell.alignment=center; if(c<lastCol)cell.font={bold:true};} }
+          r++;
+
+          const first=r;
+          o.st.forEach((s,i)=>{
+            ws.getCell(r,1).value=i+1; ws.getCell(r,2).value=s.name||""; ws.getCell(r,3).value=String(s.roll||"");
+            ws.getCell(r,3).numFmt="@";
+            o.ch.forEach((_,c)=>{ const v=num(s.marks[c]); if(v!==null){ const cell=ws.getCell(r,c+4); cell.value=v; if(st.bad[i+"-"+c]) cell.font=red; } });
+            ws.getCell(r,lastCol).value={formula:"SUM("+ws.getCell(r,4).address+":"+ws.getCell(r,lastCol-1).address+")",result:st.tots[i]??0};
+            for(let c=1;c<=lastCol;c++){
+              const cell=ws.getCell(r,c); cell.border=border;
+              cell.alignment = c===2 ? {vertical:"middle",horizontal:"left"} : {vertical:"middle",horizontal:"center"};
+            }
+            ws.getCell(r,lastCol).font={bold:true}; ws.getCell(r,lastCol).fill=fillT;
+            r++;
+          });
+
+          [["ex","उत्कृष्ट"],["sat","संतोषजनक"],["uns","असंतोषजनक"]].forEach(([k,l])=>{
+            ws.mergeCells(r,1,r,3); ws.getCell(r,1).value=l; ws.getCell(r,1).alignment={horizontal:"right",vertical:"middle"}; ws.getCell(r,1).font={bold:true};
+            for(let c=0;c<=C;c++) ws.getCell(r,c+4).value=st.cnt[k][c];
+            for(let c=1;c<=lastCol;c++){ const cell=ws.getCell(r,c); cell.border=border; cell.fill=fillH; if(c>3){cell.alignment=center; cell.font=red;} }
+            r++;
+          });
+
+          ws.getColumn(1).width=6; ws.getColumn(2).width=28; ws.getColumn(3).width=16;
+          for(let c=4;c<lastCol;c++) ws.getColumn(c).width=7.5;
+          ws.getColumn(lastCol).width=10;
+          ws.pageSetup={paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}};
+          ws.pageSetup.printTitlesRow=hr+":"+(hr+2);
+
+          const buf=await wb.xlsx.writeBuffer();
+          const blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+          const name="Class"+CLS+"_"+(SUB_EN[app.sub]||"Subject")+"_"+(cm.dise||"form")+".xlsx";
+          const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+          say("✔ Excel डाउनलोड हो गई: "+name,"ok");
+        } catch(err) {
+          console.error(err);
+          say("Excel बनाने में त्रुटि: "+(err.message||""),"err");
+        }
       }
 
       function bind(){
@@ -629,6 +793,7 @@
         on("tg-ask","click",()=>{app.openAsk=!app.openAsk;render();});
         on("tg-add","click",()=>{app.openAdd=!app.openAdd;render();});
         on("print-btn","click",printForm);
+        on("xl-btn","click",exportExcel);
         on("n-cn","click",()=>{app.openAdd=false;render();});
         on("n-rl","input",e=>{e.target.value=e.target.value.replace(/\D/g,"");});
         on("n-sv","click",()=>{
@@ -741,6 +906,7 @@
 
       document.getElementById("brand-btn").addEventListener("click",()=>{render();});
       document.getElementById("print-bar-btn").addEventListener("click", printForm);
+      document.getElementById("xl-bar-btn").addEventListener("click", exportExcel);
       document.getElementById("submit-full-btn").addEventListener("click",async ()=>{
         if(!auth.currentUser){ say("कृपया पहले Firebase में लॉगिन करें।","err"); render(); return; }
         const m=missInfo(); if(m.length){say("कृपया भरें: "+m.join(", "),"err");return;}
