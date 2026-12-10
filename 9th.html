@@ -139,7 +139,7 @@
 
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxk16OtY3tvYgp8QVjDp4_l3rp5I0ychg",
@@ -577,7 +577,6 @@
           '<div class="pa-info">शाला: '+esc(cm.school||"—")+' · डाइस कोड: '+esc(cm.dise||"—")+' · ब्लॉक: '+esc(cm.block||"—")+' · संकुल: '+esc(cm.sankul||"—")+
           ' · शिक्षक: '+esc(o.teacher||"—")+(o.desig?' ('+esc(o.desig)+')':'')+' · मो.: '+esc(o.mobile||"—")+'</div>';
 
-        // column widths (mm-ish via %), chapters share the remaining width equally
         const colgroup='<colgroup><col style="width:4%"><col style="width:15%"><col style="width:9%">'+
           Array.from({length:C},()=>'<col>').join('')+'<col style="width:5%"></colgroup>';
 
@@ -634,7 +633,7 @@
           const hasG=o.ch.some(c=>c.grp&&c.grp.trim());
           const wb=new ExcelJS.Workbook();
           const ws=wb.addWorksheet("कक्षा "+CLS+" "+app.sub.slice(0,20), {views:[{state:"frozen", xSplit:3, ySplit:0}]});
-          const lastCol=C+4;                       // क्र., नाम, Samagra + C chapters + कुल योग
+          const lastCol=C+4;
           const border={top:{style:"thin"},left:{style:"thin"},bottom:{style:"thin"},right:{style:"thin"}};
           const center={vertical:"middle",horizontal:"center",wrapText:true};
           const fillH={type:"pattern",pattern:"solid",fgColor:{argb:"FFE9EEF5"}};
@@ -671,7 +670,6 @@
           });
           ws.getRow(r).height=135; r++;
 
-          const aRow=r;
           ws.mergeCells(r,1,r,3); ws.getCell(r,1).value="आबंटित अंक →"; ws.getCell(r,1).alignment={horizontal:"right",vertical:"middle"}; ws.getCell(r,1).font={bold:true};
           o.ch.forEach((c,i)=>{ ws.getCell(r,i+4).value=num(c.allot)??0; });
           ws.getCell(r,lastCol).value={formula:"SUM("+ws.getCell(r,4).address+":"+ws.getCell(r,lastCol-1).address+")",result:st.aTot}; ws.getCell(r,lastCol).font=red;
@@ -683,7 +681,6 @@
           for(let c=1;c<=lastCol;c++){ const cell=ws.getCell(r,c); cell.border=border; cell.fill=fillH; if(c>3){cell.alignment=center; if(c<lastCol)cell.font={bold:true};} }
           r++;
 
-          const first=r;
           o.st.forEach((s,i)=>{
             ws.getCell(r,1).value=i+1; ws.getCell(r,2).value=s.name||""; ws.getCell(r,3).value=String(s.roll||"");
             ws.getCell(r,3).numFmt="@";
