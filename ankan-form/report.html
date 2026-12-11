@@ -112,8 +112,6 @@
         <p>कक्षा 9 व कक्षा 10 की ब्लॉक/संकुल/स्कूलवार रिपोर्ट देखें, CSV डाउनलोड करें और AI विश्लेषण पूछें</p>
       </div>
       <nav class="nav-links">
-        <span class="auth-pill" id="auth-user-label">Auth जाँच हो रही है...</span>
-        <button type="button" class="btn btn-danger-sm btn-sm" id="btn-logout" style="display:none;">लॉगआउट</button>
         <span class="read-pill" id="read-counter">Firestore Reads: 0</span>
         <a href="Ankan-form.html">अंकन प्रपत्र (9वीं/10वीं)</a>
         <a href="report.html" class="active">रिपोर्ट डाउनलोड</a>
@@ -121,24 +119,7 @@
     </div>
   </header>
 
-  <section class="card auth-card" id="auth-gate" style="display:none;">
-    <h2>🔐 Firebase लॉगिन आवश्यक</h2>
-    <p class="hint">रिपोर्ट डेटा देखने व डाउनलोड करने के लिए अपने Firebase खाते से लॉगिन करें।</p>
-    <form id="report-login-form" style="margin-top:12px;">
-      <label for="rep-email">ईमेल आईडी (Email)</label>
-      <input class="fld" id="rep-email" type="email" required placeholder="user@example.com" />
-
-      <div style="margin-top:10px;">
-        <label for="rep-pass">पासवर्ड (Password)</label>
-        <input class="fld" id="rep-pass" type="password" required placeholder="पासवर्ड दर्ज करें" />
-      </div>
-
-      <button type="submit" class="btn btn-primary" id="rep-login-btn" style="width:100%;margin-top:14px;">लॉगिन करें</button>
-      <div class="auth-err" id="rep-login-err"></div>
-    </form>
-  </section>
-
-  <main class="container" id="report-main" style="display:none;">
+  <main class="container" id="report-main">
     <section class="card">
       <h2>1. डेटाबेस से ब्लॉक/संकुल/स्कूल चुनें और Search करें</h2>
       <p class="hint">
@@ -314,8 +295,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxk16OtY3tvYgp8QVjDp4_l3rp5I0ychg",
@@ -327,7 +307,6 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
     const db = getFirestore(app);
 
     const DIR_CACHE_KEY = "mandsaur-cls9-10-report-dir-v1";
@@ -343,6 +322,7 @@
     let isSearchReady = false;
     let latestAnalysis = null;
     const queryCache = new Map();
+    const queryReads = new Map();
 
     function addReads(n) {
       totalReadsUsed += n;
@@ -385,6 +365,7 @@
         chapters: Array.isArray(d.chapters) ? d.chapters : [],
         students: Array.isArray(d.students) ? d.students : [],
         summary: d.summary || { totalEx: 0, totalSat: 0, totalUns: 0 },
+        thresholds: d.thresholds || null,
         updatedAt: String(d.updatedAt || d.createdAt || ""),
         source: "पूर्ण प्रपत्र"
       };
@@ -410,7 +391,8 @@
             subject: String(d.subject || "").trim(),
             chapters: Array.isArray(d.chapters) ? d.chapters : [],
             students: [],
-            summary: { totalEx: 0, totalSat: 0, totalUns: 0 },
+            summary: { totalEx: 0, totalSat: 0, totalUns: 0, totalInc: 0 },
+            thresholds: null, _ent: [], _thrAt: "",
             updatedAt: String(d.updatedAt || d.createdAt || ""),
             source: "एक-एक विद्यार्थी"
           });
@@ -426,13 +408,32 @@
             marks: Array.isArray(d.student.marks) ? d.student.marks : [],
             total: d.student.total ?? 0
           });
-          const gl = String(d.gradeLabel || "");
-          if (gl === "उत्कृष्ट") grp.summary.totalEx++;
-          else if (gl === "संतोषजनक") grp.summary.totalSat++;
-          else if (gl === "असंतोषजनक") grp.summary.totalUns++;
+          const thrOk = d.thresholds && Number.isFinite(Number(d.thresholds.hi)) && Number.isFinite(Number(d.thresholds.lo));
+          grp._ent.push({ gl: String(d.gradeLabel || ""), t: Number(d.student.total) || 0, q: Number(d.askedTotal) || 0, thr: thrOk ? d.thresholds : null });
+          const du = String(d.updatedAt || d.createdAt || "");
+          if (thrOk && du >= grp._thrAt) { grp._thrAt = du; grp.thresholds = d.thresholds; }
         }
         const dt = String(d.updatedAt || d.createdAt || "");
         if (dt > grp.updatedAt) grp.updatedAt = dt;
+      });
+      // Purane records (bina thresholds) -> saved gradeLabel hi rehta hai.
+      // Naye records -> group ki latest seema se ek jaisi gintee.
+      map.forEach((grp) => {
+        const g = grp.thresholds;
+        grp._ent.forEach((e) => {
+          let gl = e.gl;
+          if (g && e.thr && e.q > 0) {
+            let hi = Number(g.hi), lo = Number(g.lo);
+            if (lo > hi) { const x = hi; hi = lo; lo = x; }
+            const p = Math.round((e.t * 100 / e.q) * 1e6) / 1e6;
+            gl = p >= hi ? "उत्कृष्ट" : p >= lo ? "संतोषजनक" : "असंतोषजनक";
+          }
+          if (gl === "उत्कृष्ट") grp.summary.totalEx++;
+          else if (gl === "संतोषजनक") grp.summary.totalSat++;
+          else if (gl === "असंतोषजनक") grp.summary.totalUns++;
+          else grp.summary.totalInc++;
+        });
+        delete grp._ent; delete grp._thrAt;
       });
       return [...map.values()];
     }
@@ -453,10 +454,6 @@
     }
 
     async function loadDirectoryFromDatabase() {
-      if (!auth.currentUser) {
-        setStatus("कृपया पहले Firebase में लॉगिन करें।", "err");
-        return;
-      }
       $("btn-load-dir").disabled = true;
       setStatus("⏳ डेटाबेस से ब्लॉक, संकुल व स्कूल सूची लोड हो रही है...");
 
@@ -642,10 +639,6 @@
     }
 
     async function runSearch(forceServer = false) {
-      if (!auth.currentUser) {
-        setStatus("कृपया पहले Firebase में लॉगिन करें।", "err");
-        return;
-      }
 
       const diseInput = $("f-dise").value.replace(/\D/g, "").trim();
       if (diseInput && diseInput.length !== 11) {
@@ -687,6 +680,28 @@
         return;
       }
 
+      if (!forceServer && !params.dise && (params.schoolSel || (params.sankulSel && params.sankulSel !== "__EMPTY__"))) {
+        for (const [ck, cv] of queryCache.entries()) {
+          if (ck === "ALL_LOCAL_SEED") continue;
+          let cp; try { cp = JSON.parse(ck); } catch (e) { continue; }
+          const small = (queryReads.get(ck) ?? 9999) < 450;
+          if (small && cp && !cp.dise && !cp.schoolSel && !cp.sankulSel && cp.blockSel === params.blockSel && params.blockSel && params.blockSel !== "__ALL__" && (cp.includeSingle || !params.includeSingle)) {
+            rawFetchedForms = cv.filter((f) => {
+              if (params.schoolSel.startsWith("DISE::")) return f.dise === params.schoolSel.slice(6);
+              if (params.schoolSel.startsWith("NAME::")) return f.school === params.schoolSel.slice(6);
+              if (params.sankulSel) return f.sankul === params.sankulSel;
+              return true;
+            });
+            queryCache.set(qKey, rawFetchedForms);
+            queryReads.set(qKey, queryReads.get(ck));
+            isSearchReady = true;
+            applyLocalFilters();
+            setStatus(`✔ पहले से लोड ब्लॉक डेटा से ${rawFetchedForms.length} प्रपत्र दिखाए (0 नई Reads)। अब रिपोर्ट डाउनलोड या AI विश्लेषण करें।`, "ok");
+            return;
+          }
+        }
+      }
+
       $("btn-search").disabled = true;
       $("btn-force-refresh").disabled = true;
       setDownloadEnabled(false);
@@ -714,6 +729,7 @@
         addReads(readsNow);
         rawFetchedForms = list;
         queryCache.set(qKey, list);
+        queryReads.set(qKey, readsNow);
         isSearchReady = true;
 
         applyLocalFilters();
@@ -786,10 +802,11 @@
 
     function renderTable() {
       const uniqueSchools = new Set(filteredForms.map((f) => f.dise || f.school).filter(Boolean));
-      let totalStuds = 0, totalEx = 0, totalSat = 0, totalUns = 0;
+      let totalStuds = 0, totalEx = 0, totalSat = 0, totalUns = 0, totalInc = 0;
 
       filteredForms.forEach((f) => {
         totalStuds += f.students.length;
+        totalInc += Number(f.summary?.totalInc ?? 0);
         totalEx += Number(f.summary?.totalEx ?? 0);
         totalSat += Number(f.summary?.totalSat ?? 0);
         totalUns += Number(f.summary?.totalUns ?? 0);
@@ -798,7 +815,7 @@
       $("st-forms").textContent = String(filteredForms.length);
       $("st-schools").textContent = String(uniqueSchools.size);
       $("st-students").textContent = String(totalStuds);
-      $("st-cats").textContent = `${totalEx} / ${totalSat} / ${totalUns}`;
+      $("st-cats").textContent = `${totalEx} / ${totalSat} / ${totalUns}` + (totalInc ? ` (अपूर्ण: ${totalInc})` : "");
 
       if (!filteredForms.length) {
         $("rep-tbody").innerHTML = `<tr><td colspan="12" style="text-align:center;padding:18px;color:#6b7690">चयनित फ़िल्टर के अनुसार कोई प्रपत्र नहीं मिला।</td></tr>`;
@@ -897,7 +914,7 @@
               cm.obtainedSum += m;
               cm.askedSum += asked;
               cm.entries++;
-              if (asked > 0 && (m / asked) < 0.33) cm.lowCount++;
+              if (asked > 0 && (m / asked) < (Number(f.thresholds?.lo ?? 33) / 100)) cm.lowCount++;
             }
           });
         });
@@ -1178,32 +1195,6 @@
       return rows;
     }
 
-    $("report-login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = $("rep-email").value.trim();
-      const pass = $("rep-pass").value;
-      $("rep-login-btn").disabled = true;
-      $("rep-login-btn").textContent = "लॉगिन हो रहा है...";
-      $("rep-login-err").textContent = "";
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        $("rep-login-err").textContent = "लॉगिन असफल: ईमेल या पासवर्ड गलत है।";
-      } finally {
-        $("rep-login-btn").disabled = false;
-        $("rep-login-btn").textContent = "लॉगिन करें";
-      }
-    });
-
-    $("btn-logout").addEventListener("click", async () => {
-      await signOut(auth);
-      queryCache.clear();
-      rawFetchedForms = [];
-      filteredForms = [];
-      isSearchReady = false;
-      setDownloadEnabled(false);
-    });
-
     $("btn-load-dir").addEventListener("click", loadDirectoryFromDatabase);
 
     $("f-block").addEventListener("change", () => {
@@ -1304,20 +1295,7 @@
       downloadCSV(buildCombinedDetailedCSV([f]), `ankan-cls${f.cls || ""}-${safeSchool}-${safeSub}.csv`);
     });
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        $("auth-user-label").textContent = "✔ " + (user.email || "Logged in");
-        $("btn-logout").style.display = "inline-flex";
-        $("auth-gate").style.display = "none";
-        $("report-main").style.display = "flex";
-        loadDirFromLocalCache();
-      } else {
-        $("auth-user-label").textContent = "🔒 लॉगिन आवश्यक";
-        $("btn-logout").style.display = "none";
-        $("report-main").style.display = "none";
-        $("auth-gate").style.display = "block";
-      }
-    });
+    loadDirFromLocalCache();
   </script>
 </body>
 </html>
