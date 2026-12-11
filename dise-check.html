@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DISE कोड जाँच — कक्षा 9 और 10 (जिला मंदसौर)</title>
+<style>
+  :root { --bg:#f4f6fb; --card:#fff; --ink:#1e293b; --mut:#64748b; --line:#e2e8f0; --pri:#4338ca; --ok:#15803d; --warn:#b45309; --err:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans Devanagari","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:900px; margin:0 auto; padding:14px; }
+  h1 { font-size:1.15rem; margin:6px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  input { flex:1; min-width:170px; padding:11px 12px; font-size:1rem; border:1px solid var(--line); border-radius:10px; }
+  button { padding:11px 16px; font-size:.95rem; font-weight:700; border:0; border-radius:10px; background:var(--pri); color:#fff; cursor:pointer; }
+  button.alt { background:#0f766e; }
+  button:disabled { opacity:.5; cursor:default; }
+  .status { margin-top:10px; font-size:.9rem; color:var(--mut); }
+  .status.ok { color:var(--ok); } .status.err { color:var(--err); } .status.warn { color:var(--warn); }
+  .school { font-weight:800; font-size:1.02rem; }
+  .meta { color:var(--mut); font-size:.85rem; margin-top:2px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  @media (max-width:520px){ .grid { grid-template-columns:1fr; } }
+  .cls { border:1px solid var(--line); border-radius:12px; padding:12px; background:#fafbff; }
+  .cls h2 { margin:0 0 8px; font-size:1rem; color:var(--pri); }
+  .line { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px dashed var(--line); font-size:.92rem; }
+  .line:last-child { border-bottom:0; }
+  .line b { font-size:1.05rem; }
+  .tag-ok { color:var(--ok); } .tag-warn { color:var(--warn); }
+  .tbl-wrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.88rem; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
+  th { background:#eef2ff; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .note { font-size:.8rem; color:var(--mut); margin-top:8px; line-height:1.5; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏫 DISE कोड से जाँच: स्कूल में कितने बच्चे, और Firebase में कितने</h1>
+
+  <div class="card">
+    <div class="row">
+      <input id="dise" inputmode="numeric" placeholder="UDISE / DISE कोड डालें" autocomplete="off">
+      <button id="btn-go">जाँचें</button>
+    </div>
+    <div class="status" id="status">कोड डालकर "जाँचें" दबाएँ।</div>
+  </div>
+
+  <div id="result" class="hide">
+    <div class="card">
+      <div class="school" id="r-school"></div>
+      <div class="meta" id="r-meta"></div>
+      <div class="grid" id="r-grid"></div>
+      <div class="note" id="r-note"></div>
+      <div style="margin-top:12px"><button class="alt" id="btn-detail">📋 विषय-वार विवरण देखें</button></div>
+    </div>
+    <div class="card hide" id="detail-card">
+      <div id="detail"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, getCountFromServer, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCxk16OtY3tvYgp8QVjDp4_l3rp5I0ychg",
+  authDomain: "th-mandsaur.firebaseapp.com",
+  projectId: "th-mandsaur",
+  storageBucket: "th-mandsaur.firebasestorage.app",
+  messagingSenderId: "118485242902",
+  appId: "1:118485242902:web:754be2fec87bd113b59137"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+let reads = 0;
+let state = null; // { code, roster, counts }
+
+function setStatus(t, tone) { const el = $("status"); el.textContent = t; el.className = "status" + (tone ? " " + tone : ""); }
+
+function classOf(v) {
+  const t = String(v ?? "").trim().toLowerCase();
+  if (!t) return "खाली";
+  if (t.includes("10") || t === "x" || t.includes("दस")) return "10";
+  if (t.includes("9") || t === "ix" || t.includes("नौ")) return "9";
+  return "अन्य";
+}
+const pick = (x, keys) => { for (const k of keys) if (x[k] !== undefined && x[k] !== null && String(x[k]).trim() !== "") return x[k]; return ""; };
+
+async function loadRoster(code) {
+  let schoolName = "", block = "", sankul = "", docs = [], permError = false;
+  try {
+    const s = await getDoc(doc(db, "schools", code)); reads += 1;
+    if (s.exists()) {
+      const d = s.data();
+      schoolName = pick(d, ["name","schoolName","school","School Name","SCHOOL NAME"]);
+      block = pick(d, ["block","Block","BLOCK","Block Name","BLOCK NAME"]);
+      sankul = pick(d, ["sankul","Sankul","SANKUL","cluster","Sankul Name","Cluster"]);
+    }
+  } catch (e) { if (String(e.code || e.message).toLowerCase().includes("permission")) permError = true; }
+
+  for (const f of ["Dise Code", "diseCode", "udise", "dise"]) {
+    try {
+      const snap = await getDocs(query(collection(db, "students"), where(f, "==", code), limit(3000)));
+      reads += Math.max(1, snap.size);
+      if (!snap.empty) { docs = snap.docs; break; }
+    } catch (e) { if (String(e.code || e.message).toLowerCase().includes("permission")) permError = true; }
+  }
+  let fromSub = false;
+  if (!docs.length) {
+    try {
+      const snap = await getDocs(query(collection(db, "schools", code, "students"), limit(3000)));
+      reads += Math.max(1, snap.size);
+      if (!snap.empty) { docs = snap.docs; fromSub = true; }
+    } catch (e) { if (String(e.code || e.message).toLowerCase().includes("permission")) permError = true; }
+  }
+  const roster = docs.map((d) => {
+    const x = d.data();
+    return {
+      id: d.id,
+      samagra: String(pick(x, ["Samagra Id","samagraId","samagra","roll","rollNo"])).trim(),
+      raw: String(pick(x, ["Class","class","cls"])).trim(),
+      cls: fromSub ? "खाली" : classOf(pick(x, ["Class","class","cls"]))
+    };
+  });
+  if (docs.length && !schoolName) { const x = docs[0].data(); schoolName = pick(x, ["school","schoolName","School Name"]); }
+  if (docs.length && !block) { const x = docs[0].data(); block = pick(x, ["block","Block","BLOCK","Block Name"]); }
+  if (docs.length && !sankul) { const x = docs[0].data(); sankul = pick(x, ["sankul","Sankul","SANKUL","Sankul Name"]); }
+  return { schoolName, block, sankul, roster, permError, fromSub, capped: docs.length >= 3000 };
+}
+
+async function countCol(col, code, cls) {
+  const snap = await getCountFromServer(query(collection(db, col), where("dise", "==", code), where("cls", "==", cls)));
+  reads += 1;
+  return snap.data().count;
+}
+
+function render(r, counts) {
+  $("result").classList.remove("hide");
+  $("detail-card").classList.add("hide");
+  $("r-school").textContent = r.schoolName || "(स्कूल का नाम नहीं मिला)";
+  $("r-meta").textContent = `DISE: ${state.code}` + (r.block ? ` • ब्लॉक: ${r.block}` : "") + (r.sankul ? ` • संकुल: ${r.sankul}` : "");
+  const by = { "9": 0, "10": 0, "खाली": 0, "अन्य": 0 };
+  r.roster.forEach((s) => { by[s.cls]++; });
+  let html = "";
+  for (const c of ["9", "10"]) {
+    const total = by[c];
+    html += `<div class="cls"><h2>कक्षा ${c}</h2>
+      <div class="line"><span>स्कूल सूची में बच्चे</span><b>${total}</b></div>
+      <div class="line"><span>Firebase में विद्यार्थी-अंक रिकॉर्ड</span><b>${counts[c].sm}</b></div>
+      <div class="line"><span>Firebase में पूर्ण प्रपत्र (विषय)</span><b>${counts[c].cf}</b></div>
+    </div>`;
+  }
+  $("r-grid").innerHTML = html;
+  let note = "";
+  if (by["खाली"]) note += `• ${by["खाली"]} बच्चों की कक्षा सूची में खाली है${r.fromSub ? " (इस स्कूल की सूची में कक्षा का कॉलम नहीं है)" : ""}; फॉर्म इन्हें दोनों कक्षाओं में दिखाता है।<br>`;
+  if (by["अन्य"]) {
+    const o = {}; r.roster.filter((s) => s.cls === "अन्य").forEach((s) => { o[s.raw] = (o[s.raw] || 0) + 1; });
+    note += `• अन्य कक्षाओं के ${by["अन्य"]} बच्चे: ` + Object.entries(o).map(([k, v]) => `${esc(k)} (${v})`).join(", ") + "<br>";
+  }
+  if (r.capped) note += "• सूची 3000 पर रोकी गई है, संख्या अधूरी हो सकती है।<br>";
+  note += "• \"विद्यार्थी-अंक रिकॉर्ड\" = एक-एक विद्यार्थी वाले सेव (हर विषय का अलग रिकॉर्ड गिना जाता है)। \"पूर्ण प्रपत्र\" = पूरे विषय का एक साथ सेव किया फॉर्म।";
+  $("r-note").innerHTML = note;
+}
+
+async function run() {
+  const code = $("dise").value.replace(/\s+/g, "");
+  if (!code) { setStatus("DISE कोड डालें।", "warn"); return; }
+  $("btn-go").disabled = true; reads = 0; $("result").classList.add("hide");
+  setStatus("🔍 खोज रहे हैं...");
+  try {
+    const r = await loadRoster(code);
+    if (!r.roster.length && r.permError) { setStatus("अनुमति नहीं मिली (Firebase Rules)।", "err"); return; }
+    state = { code, r, roster: r.roster, subjects: null };
+    const counts = { "9": {}, "10": {} };
+    for (const c of ["9", "10"]) {
+      counts[c].sm = await countCol("studentMarks", code, c);
+      counts[c].cf = await countCol("classForms", code, c);
+    }
+    state.counts = counts;
+    render(r, counts);
+    setStatus(`✔ पूरा हुआ। इस जाँच में लगभग ${reads} reads लगीं।`, "ok");
+  } catch (e) {
+    console.error(e);
+    setStatus("त्रुटि: " + (e.message || e), "err");
+  } finally { $("btn-go").disabled = false; }
+}
+
+async function detail() {
+  if (!state) return;
+  $("btn-detail").disabled = true; setStatus("⏳ विषय-वार विवरण लाया जा रहा है...");
+  const before = reads;
+  try {
+    const code = state.code;
+    const [sm, cf] = await Promise.all([
+      getDocs(query(collection(db, "studentMarks"), where("dise", "==", code), limit(3000))),
+      getDocs(query(collection(db, "classForms"), where("dise", "==", code), limit(200)))
+    ]);
+    reads += Math.max(1, sm.size) + Math.max(1, cf.size);
+    const map = new Map(); // cls||subject -> { saved:Map(key->filled) }
+    const get = (cls, sub) => {
+      const k = cls + "||" + sub;
+      if (!map.has(k)) map.set(k, { cls, sub, saved: new Map() });
+      return map.get(k);
+    };
+    const hasNum = (arr) => Array.isArray(arr) && arr.some((m) => m !== "" && m !== null && m !== undefined && !isNaN(Number(m)));
+    const keyOf = (s) => String(s.id || s.samagraId || s.roll || s.name || "");
+    sm.docs.forEach((d) => {
+      const x = d.data(); if (!x.student) return;
+      const g = get(String(x.cls || "9").trim(), String(x.subject || "").trim());
+      const k = keyOf(x.student);
+      g.saved.set(k, (g.saved.get(k) || false) || hasNum(x.student.marks));
+      if (x.student.samagraId) g.saved.set("S:" + x.student.samagraId, true);
+    });
+    cf.docs.forEach((d) => {
+      const x = d.data();
+      const g = get(String(x.cls || "9").trim(), String(x.subject || "").trim());
+      (x.students || []).forEach((s) => {
+        const k = keyOf(s);
+        g.saved.set(k, (g.saved.get(k) || false) || hasNum(s.marks));
+        if (s.samagraId) g.saved.set("S:" + s.samagraId, true);
+      });
+    });
+    let html = "";
+    for (const c of ["9", "10"]) {
+      const rows = [...map.values()].filter((g) => g.cls === c).sort((a, b) => a.sub.localeCompare(b.sub, "hi"));
+      const ros = state.roster.filter((s) => s.cls === c || s.cls === "खाली");
+      html += `<h2 style="font-size:1rem;color:#4338ca;margin:10px 0 6px">कक्षा ${c} — विषय-वार</h2>`;
+      if (!rows.length) { html += `<div class="note">Firebase में इस कक्षा का कोई रिकॉर्ड नहीं मिला।</div>`; continue; }
+      html += `<div class="tbl-wrap"><table><thead><tr><th>विषय</th><th>Firebase में विद्यार्थी</th><th>अंक भरे</th><th>सूची के बच्चे जो बाकी हैं</th></tr></thead><tbody>`;
+      rows.forEach((g) => {
+        const ids = [...g.saved.keys()].filter((k) => !k.startsWith("S:"));
+        const filled = ids.filter((k) => g.saved.get(k)).length;
+        const pending = ros.filter((s) => !(g.saved.has(s.id) || (s.samagra && g.saved.has("S:" + s.samagra)))).length;
+        html += `<tr><td>${esc(g.sub || "—")}</td><td class="n">${ids.length}</td><td class="n">${filled}</td><td class="n ${pending ? "tag-warn" : "tag-ok"}">${pending}</td></tr>`;
+      });
+      html += `</tbody></table></div>`;
+    }
+    html += `<div class="note">"बाकी" = स्कूल सूची के वे बच्चे जिनका उस विषय में Firebase रिकॉर्ड नहीं मिला (ID या समग्र ID से मिलान)। नए जोड़े गए बच्चे सूची में नहीं होते, इसलिए Firebase की संख्या सूची से ज़्यादा भी हो सकती है।</div>`;
+    $("detail").innerHTML = html;
+    $("detail-card").classList.remove("hide");
+    setStatus(`✔ विवरण तैयार। इस बटन से लगभग ${reads - before} reads लगीं (कुल ${reads})।`, "ok");
+  } catch (e) {
+    console.error(e);
+    setStatus("त्रुटि: " + (e.message || e), "err");
+  } finally { $("btn-detail").disabled = false; }
+}
+
+$("btn-go").addEventListener("click", run);
+$("dise").addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+$("btn-detail").addEventListener("click", detail);
+</script>
+</body>
+</html>
