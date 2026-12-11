@@ -1,0 +1,437 @@
+
+---
+layout: null
+title: विद्यार्थी पंजीयन | MP School Guide
+---
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3c5d">
+
+<title>विद्यार्थी पंजीयन | MP School Guide</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:15px;
+ background:#f1f5f9;
+ font-family:Arial,sans-serif;
+ color:#1e293b;
+}
+
+.container{
+ max-width:650px;
+ margin:20px auto;
+ background:white;
+ padding:22px;
+ border-radius:14px;
+ box-shadow:0 3px 15px #0001;
+}
+
+h2{
+ text-align:center;
+ color:#0b3c5d;
+ margin-top:5px;
+}
+
+.info{
+ background:#eaf4ff;
+ padding:13px;
+ border-radius:9px;
+ font-size:14px;
+ line-height:1.7;
+ margin-bottom:18px;
+}
+
+.status{
+ padding:12px;
+ border-radius:8px;
+ background:#f1f5f9;
+ margin:12px 0;
+ font-size:14px;
+ overflow-wrap:anywhere;
+}
+
+.field{
+ margin-bottom:15px;
+}
+
+.field label{
+ display:block;
+ font-weight:bold;
+ margin-bottom:6px;
+ font-size:14px;
+}
+
+.field input,
+.field select{
+ width:100%;
+ padding:12px;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ font-size:15px;
+ background:white;
+ outline:none;
+}
+
+.field input:focus,
+.field select:focus{
+ border-color:#0b3c5d;
+}
+
+.required{
+ color:red;
+}
+
+button{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:8px;
+ background:#0b3c5d;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:disabled{
+ background:#94a3b8;
+}
+
+.secondary{
+ background:#64748b;
+ margin-top:10px;
+}
+
+.section-title{
+ color:#0b3c5d;
+ border-bottom:1px solid #e2e8f0;
+ padding-bottom:8px;
+ margin:22px 0 15px;
+ font-size:16px;
+}
+
+.small{
+ font-size:12px;
+ color:#64748b;
+}
+
+.success{
+ background:#dcfce7;
+ color:#166534;
+}
+
+.error{
+ background:#fee2e2;
+ color:#991b1b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>विद्यार्थी पंजीयन फॉर्म</h2>
+
+<div class="info">
+<b>MP SCHOOL GUIDE</b>
+<p>
+इस फॉर्म के माध्यम से विद्यार्थियों की जानकारी
+एक-एक करके Firebase Student Database में
+सेव कर सकते हैं।
+</p>
+</div>
+
+<div id="loginStatus" class="status">
+Login की जाँच की जा रही है...
+</div>
+
+<form id="studentForm" style="display:none">
+
+<h3 class="section-title">1. विद्यालय की जानकारी</h3>
+
+<div class="field">
+<label>क्रमांक <span class="required">*</span></label>
+<input type="text" id="srno" required>
+</div>
+
+<div class="field">
+<label>विकासखंड (Block)</label>
+<input type="text" id="block">
+</div>
+
+<div class="field">
+<label>संकुल (Sankul)</label>
+<input type="text" id="sankul">
+</div>
+
+<div class="field">
+<label>विद्यालय का नाम (School) <span class="required">*</span></label>
+<input type="text" id="school" required>
+</div>
+
+<div class="field">
+<label>DISE Code</label>
+<input type="text" id="dise">
+</div>
+
+<h3 class="section-title">2. विद्यार्थी की जानकारी</h3>
+
+<div class="field">
+<label>समग्र ID</label>
+<input type="text" id="samagra" inputmode="numeric"
+maxlength="20" placeholder="समग्र आईडी">
+</div>
+
+<div class="field">
+<label>विद्यार्थी का नाम <span class="required">*</span></label>
+<input type="text" id="student" required
+placeholder="विद्यार्थी का पूरा नाम">
+</div>
+
+<div class="field">
+<label>पिता का नाम</label>
+<input type="text" id="father">
+</div>
+
+<div class="field">
+<label>माता का नाम</label>
+<input type="text" id="mother">
+</div>
+
+<div class="field">
+<label>लिंग (Gender)</label>
+<select id="gender">
+<option value="">चुनें</option>
+<option value="Male">बालक</option>
+<option value="Female">बालिका</option>
+<option value="Other">अन्य</option>
+</select>
+</div>
+
+<div class="field">
+<label>कक्षा (Class) <span class="required">*</span></label>
+<select id="studentClass" required>
+<option value="">कक्षा चुनें</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9">9</option>
+<option value="10">10</option>
+<option value="11">11</option>
+<option value="12">12</option>
+</select>
+</div>
+
+<div id="status" class="status">
+विद्यार्थी की जानकारी भरें।
+</div>
+
+<button type="submit" id="saveBtn">
+विद्यार्थी का डेटा सेव करें
+</button>
+
+<button type="button" class="secondary"
+id="resetBtn">
+फॉर्म खाली करें
+</button>
+
+</form>
+
+</div>
+
+<script type="module">
+
+import { db, auth } from "../firebase-config.js";
+
+import {
+ doc,
+ setDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const form = document.getElementById("studentForm");
+const loginStatus = document.getElementById("loginStatus");
+const statusBox = document.getElementById("status");
+const saveBtn = document.getElementById("saveBtn");
+
+let currentUser = null;
+
+onAuthStateChanged(auth, user => {
+
+ currentUser = user;
+
+ if(user){
+
+  loginStatus.innerHTML =
+   "✅ Login सफल: " + (user.email || "Authenticated User");
+
+  form.style.display = "block";
+
+ }else{
+
+  loginStatus.innerHTML =
+   "❌ कृपया पहले Firebase Login करें।";
+
+  form.style.display = "none";
+
+ }
+
+});
+
+function getValue(id){
+ return document.getElementById(id).value.trim();
+}
+
+function makeDocumentId(data){
+
+ const samagra = data["Samagra Id"];
+ const dise = data["Dise Code"];
+ const srno = data["Sr. No."];
+ const school = data["School"];
+ const studentClass = data["Class"];
+ const student = data["Student Name"];
+
+ const validSamagra =
+  samagra &&
+  samagra !== "0" &&
+  samagra !== "000000000" &&
+  samagra !== "0000000000" &&
+  samagra.length >= 8;
+
+ let uniqueKey;
+
+ if(validSamagra){
+
+  uniqueKey = "samagra_" + dise + "_" + samagra;
+
+ }else{
+
+  uniqueKey =
+   "school_" + dise + "_" +
+   school + "_" + studentClass +
+   "_" + srno + "_" + student;
+
+ }
+
+ return encodeURIComponent(uniqueKey);
+
+}
+
+form.addEventListener("submit", async (e)=>{
+
+ e.preventDefault();
+
+ if(!currentUser){
+  alert("पहले Firebase Login करें।");
+  return;
+ }
+
+ const data = {
+
+  "Sr. No.": getValue("srno"),
+  "Block": getValue("block"),
+  "Sankul": getValue("sankul"),
+  "School": getValue("school"),
+  "Dise Code": getValue("dise"),
+  "Samagra Id": getValue("samagra"),
+  "Student Name": getValue("student"),
+  "Father Name": getValue("father"),
+  "Mother Name": getValue("mother"),
+  "Gender": getValue("gender"),
+  "Class": getValue("studentClass")
+
+ };
+
+ if(!data["Student Name"] ||
+    !data["Sr. No."] ||
+    !data["School"] ||
+    !data["Class"]){
+
+  statusBox.innerHTML = "❌ आवश्यक जानकारी भरें।";
+  statusBox.className = "status error";
+  return;
+
+ }
+
+ const studentId = makeDocumentId(data);
+
+ saveBtn.disabled = true;
+ saveBtn.innerText = "डेटा सेव हो रहा है...";
+
+ statusBox.innerHTML = "Firebase में डेटा सेव किया जा रहा है...";
+ statusBox.className = "status";
+
+ try{
+
+  const studentRef = doc(db, "students", studentId);
+
+  await setDoc(studentRef, {
+
+   ...data,
+
+   importedAt: serverTimestamp(),
+
+   uploadedBy:
+    currentUser.email || currentUser.uid
+
+  });
+
+  statusBox.innerHTML =
+   "✅ विद्यार्थी का डेटा सफलतापूर्वक सेव हो गया!<br><br>" +
+   "<b>नाम:</b> " + data["Student Name"] +
+   "<br><b>कक्षा:</b> " + data["Class"] +
+   "<br><b>क्रमांक:</b> " + data["Sr. No."];
+
+  statusBox.className = "status success";
+
+  form.reset();
+
+  document.getElementById("srno").focus();
+
+ }catch(error){
+
+  console.error(error);
+
+  statusBox.innerHTML =
+   "❌ डेटा सेव नहीं हुआ: " + error.message;
+
+  statusBox.className = "status error";
+
+ }finally{
+
+  saveBtn.disabled = false;
+  saveBtn.innerText = "विद्यार्थी का डेटा सेव करें";
+
+ }
+
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+
+ form.reset();
+
+ statusBox.innerHTML = "फॉर्म खाली कर दिया गया है।";
+ statusBox.className = "status";
+
+});
+
+</script>
+
+</body>
+</html>
