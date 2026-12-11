@@ -92,6 +92,14 @@ title: deo
       .banner.err { background:#fee2e2; color:#7f1d1d; }
       .banner.warn { background:#fef3c7; color:#78350f; }
       .print-head { display:none; }
+      .abs-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:12px; padding:10px 12px; border:1.5px dashed #f59e0b; border-radius:10px; background:#fffbeb; }
+      .abs-lbl { display:flex; align-items:center; gap:8px; font-weight:800; color:#78350f; cursor:pointer; min-height:36px; }
+      .abs-lbl input { width:22px; height:22px; accent-color:#b45309; }
+      .abs-mini { display:inline-flex; align-items:center; gap:3px; font-size:.75rem; font-weight:800; color:#78350f; cursor:pointer; }
+      .abs-mini input { width:18px; height:18px; accent-color:#b45309; }
+      .ch-card.dis { opacity:.45; }
+      .chip.abs { background:#fef3c7; border-color:#fcd34d; color:#78350f; }
+      .sheet tr.abs-row td { background:#fffbeb; }
 
       /* ===== PRINT (पूरा फ़ॉर्मेट) ===== */
       #print-area { display:none; }
@@ -144,7 +152,7 @@ title: deo
 
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, arrayUnion, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxk16OtY3tvYgp8QVjDp4_l3rp5I0ychg",
@@ -257,6 +265,7 @@ title: deo
         app.sub = s;
         app.stObj = normalizeLoadedSub(s, getJ(K.S(s), null));
         app.idx = 0;
+        ensureRoster();
         const lbl = document.getElementById("sub-lbl");
         if(lbl) lbl.textContent = s;
       }
@@ -264,14 +273,13 @@ title: deo
 
       const saveAll = () => { setJ(K.C, app.common); setJ(K.S(app.sub), app.stObj); };
 
-      const pctOf=(v,b)=>Math.round((v*100/b)*1e6)/1e6;
-      const thrOf=(o)=>{ let hi=num(o.hi)??75, lo=num(o.lo)??33; if(lo>hi){ const x=hi; hi=lo; lo=x; } return {hi,lo}; };
       function calc(o){
-        const C=o.ch.length, {hi,lo}=thrOf(o);
+        const C=o.ch.length, hi=num(o.hi)??75, lo=num(o.lo)??33;
         const aTot=o.ch.reduce((a,c)=>a+(num(c.allot)||0),0), qTot=o.ch.reduce((a,c)=>a+(num(c.asked)||0),0);
         const cnt={ex:Array(C+1).fill(0),sat:Array(C+1).fill(0),uns:Array(C+1).fill(0)}, bad={}, probs=[], tots=[], gr=[];
-        const bump=(v,b,c)=>{ if(v===null||b<=0)return; const p=pctOf(v,b); cnt[p>=hi?"ex":p>=lo?"sat":"uns"][c]++; };
+        const bump=(v,b,c)=>{ if(v===null||b<=0)return; const p=(v/b)*100; cnt[p>=hi?"ex":p>=lo?"sat":"uns"][c]++; };
         o.st.forEach((s,r)=>{
+          if(s.absent){ tots.push(null); gr.push("अनुपस्थित"); return; }
           let t=0, any=false;
           for(let c=0;c<C;c++){
             const v=num(s.marks[c]), b=num(o.ch[c]?.asked)||0;
@@ -279,7 +287,7 @@ title: deo
             if(v!==null){ t+=v; any=true; bump(v,b,c); }
           }
           tots.push(any?Math.round(t*100)/100:null);
-          if(any&&qTot>0){ bump(t,qTot,C); const p=pctOf(t,qTot); gr.push(p>=hi?"उत्कृष्ट":p>=lo?"संतोषजनक":"असंतोषजनक"); }
+          if(any&&qTot>0){ bump(t,qTot,C); const p=(t/qTot)*100; gr.push(p>=hi?"उत्कृष्ट":p>=lo?"संतोषजनक":"असंतोषजनक"); }
           else gr.push("अपूर्ण");
         });
         return {aTot,qTot,cnt,bad,probs,tots,gr};
@@ -294,12 +302,12 @@ title: deo
           chapters:app.stObj.ch.map(c=>({name:c.name.trim(),grp:c.grp||"",allot:num(c.allot)??0,asked:num(c.asked)??0})),
           allotTotal:st.aTot, askedTotal:st.qTot,
           students:studs.map(s=>{
-            const m=Array.from({length:C},(_,c)=>{ const v=num(s.marks[c]); return v!==null?v:""; });
+            const m=Array.from({length:C},(_,c)=>{ const v=s.absent?null:num(s.marks[c]); return v!==null?v:""; });
             const ns=m.filter(x=>typeof x==="number");
-            return { id:s.id, name:s.name.trim(), roll:s.roll.trim(), samagraId:(s.samagraId||s.roll||"").trim(), fatherName:s.fatherName||"", motherName:s.motherName||"", gender:s.gender||"", marks:m, total:ns.length?Math.round(ns.reduce((a,b)=>a+b,0)*100)/100:0 };
+            return { id:s.id, name:s.name.trim(), roll:s.roll.trim(), samagraId:(s.samagraId||s.roll||"").trim(), fatherName:s.fatherName||"", motherName:s.motherName||"", gender:s.gender||"", absent:!!s.absent, marks:m, total:ns.length?Math.round(ns.reduce((a,b)=>a+b,0)*100)/100:0 };
           }),
           summary:{ ex:st.cnt.ex, sat:st.cnt.sat, uns:st.cnt.uns, totalEx:st.cnt.ex[C]||0, totalSat:st.cnt.sat[C]||0, totalUns:st.cnt.uns[C]||0 },
-          thresholds:thrOf(app.stObj)
+          thresholds:{ hi:num(app.stObj.hi)??75, lo:num(app.stObj.lo)??33 }
         };
       }
 
@@ -336,16 +344,8 @@ title: deo
         let schoolName = "", block = "", sankul = "";
         let students = [];
         let permError = false;
-        const cacheKey = "th_udise_cache_"+CLS+"_"+code;
-        let fromCache = false;
-        try {
-          const c = JSON.parse(localStorage.getItem(cacheKey) || "null");
-          if (c && c.students && c.students.length && (Date.now()-c.ts) < 3*24*3600*1000) {
-            schoolName = c.schoolName||""; block = c.block||""; sankul = c.sankul||""; students = c.students; fromCache = true;
-          }
-        } catch(e) {}
 
-        if(!fromCache) try {
+        try {
           const schoolRef = doc(db, "schools", code);
           const schoolSnap = await getDoc(schoolRef);
           if(schoolSnap.exists()) {
@@ -358,6 +358,25 @@ title: deo
           if(e.code === "permission-denied" || String(e.message||"").toLowerCase().includes("permission")) permError = true;
         }
 
+        let preForm;   // undefined = अभी पढ़ा नहीं
+        let skipRosterFetch = false;
+        if (app.common.rosterDise === code && app.stObj.st.length > 0) {
+          students = app.stObj.st.map(s => ({ id:s.id, name:s.name, roll:s.roll, samagraId:s.samagraId, fatherName:s.fatherName, motherName:s.motherName, gender:s.gender, keepFromDb:s.fromDb }));
+          skipRosterFetch = true;
+        } else {
+          try {
+            const fs = await getDoc(doc(db, "classForms", formIdFor(code, app.sub)));
+            preForm = fs.exists() ? fs.data() : null;
+            if (preForm && Array.isArray(preForm.students) && preForm.students.length) {
+              students = preForm.students.map(x => ({ id:String((x && x.id) || ""), name:(x && x.name) || "", roll:(x && x.roll) || "", samagraId:(x && (x.samagraId || x.roll)) || "", fatherName:(x && x.fatherName) || "", motherName:(x && x.motherName) || "", gender:(x && x.gender) || "" })).filter(x => x.id || x.name);
+              if (!block) block = preForm.block || "";
+              if (!sankul) sankul = preForm.sankul || "";
+              if (!schoolName) schoolName = preForm.school || "";
+              skipRosterFetch = students.length > 0;
+            }
+          } catch(e) {}
+        }
+
         const tryQueries = [
           { col: "students", field: "Dise Code" },
           { col: "students", field: "diseCode" },
@@ -365,7 +384,7 @@ title: deo
           { col: "students", field: "dise" }
         ];
 
-        if(!fromCache) for(const qdef of tryQueries) {
+        for(const qdef of (skipRosterFetch ? [] : tryQueries)) {
           try {
             const q = query(collection(db, qdef.col), where(qdef.field, "==", code), limit(300));
             const snap = await getDocs(q);
@@ -395,7 +414,7 @@ title: deo
           }
         }
 
-        if(!fromCache && !students.length) {
+        if(!students.length) {
           try {
             const subSnap = await getDocs(collection(db, "schools", code, "students"));
             if(!subSnap.empty) {
@@ -418,7 +437,6 @@ title: deo
           }
         }
 
-        if(!fromCache && students.length) { try{ localStorage.setItem(cacheKey, JSON.stringify({ts:Date.now(),schoolName,block,sankul,students})); }catch(e){} }
         app.common.dise = code;
         if(schoolName) app.common.school = schoolName;
         if(block) { app.common.block = block; app.common.blockLocked = true; } else { app.common.blockLocked = false; }
@@ -427,6 +445,8 @@ title: deo
 
         const C = app.stObj.ch.length;
         if(students.length) {
+          const prevById = new Map(app.stObj.st.map(p => [String(p.id), p]));
+          app.common.rosterDise = code;
           app.stObj.st = students.map(s => ({
             id: s.id || uid("stu"),
             name: s.name || "",
@@ -435,8 +455,9 @@ title: deo
             fatherName: s.fatherName || "",
             motherName: s.motherName || "",
             gender: s.gender || "",
-            fromDb: true,
-            marks: Array(C).fill("")
+            fromDb: (s.keepFromDb !== undefined ? !!s.keepFromDb : !String(s.id||"").startsWith("stu_")),
+            absent: !!(prevById.get(String(s.id)) && prevById.get(String(s.id)).absent),
+            marks: Array.from({length:C}, (_,c) => String((prevById.get(String(s.id)) && prevById.get(String(s.id)).marks && prevById.get(String(s.id)).marks[c]) || ""))
           }));
           app.idx = 0;
           app.status = "✔ कक्षा 10 के " + students.length + " विद्यार्थी लोड हुए" + (schoolName ? " · " + schoolName : "");
@@ -454,8 +475,156 @@ title: deo
           }
         }
 
+        const syncRes = await syncSaved(app.sub, false, preForm);
+        saveAll();
         app.loading = false;
         render();
+        showSyncResult(syncRes, app.sub, true);
+      }
+
+      function formIdFor(dise, sub){ return encodeURIComponent([dise || "no-dise", CLS, sub].join("__")).slice(0, 900); }
+      function syncKey(sub, dise){ return "ankan-synced-cls"+CLS+"-"+sub+"-"+dise; }
+
+      function ensureRoster(){
+        if(app.stObj.st.length) return;
+        const rd = String(app.common.rosterDise||"");
+        if(!rd || rd !== String(app.common.dise||"").trim()) return;
+        const C = app.stObj.ch.length;
+        for(const other of SUBS){
+          if(other === app.sub) continue;
+          const d = getJ(K.S(other), null);
+          if(d && Array.isArray(d.st) && d.st.length){
+            app.stObj.st = d.st.filter(x => x && x.name && String(x.name).trim()).map(x => ({
+              id: x.id || uid("stu"), name: x.name, roll: x.roll || "", samagraId: x.samagraId || x.roll || "",
+              fatherName: x.fatherName || "", motherName: x.motherName || "", gender: x.gender || "",
+              fromDb: !!x.fromDb, absent: false, marks: Array(C).fill("")
+            }));
+            setJ(K.S(app.sub), app.stObj);
+            return;
+          }
+        }
+      }
+
+      // सेव्ड डाटा वापस लाना: पहले पूर्ण प्रपत्र (1 Read); एक-एक विद्यार्थी (studentMarks) तभी जब पूर्ण प्रपत्र न मिले या deep=true
+      async function syncSaved(sub, deep, preForm){
+        const code = String(app.common.dise||"").trim();
+        if(!/^\d{11}$/.test(code)) return {n:0, reads:0, skipped:true};
+        let reads = 0, err = null, formDoc = null;
+        if(preForm !== undefined){ formDoc = preForm; }
+        else {
+          try{
+            const fs = await getDoc(doc(db, "classForms", formIdFor(code, sub)));
+            reads += 1;
+            if(fs.exists()) formDoc = fs.data();
+          }catch(e){ err = e; }
+        }
+        let recs = [];
+        if(!formDoc || deep){
+          try{
+            let qs;
+            try{
+              qs = await getDocs(query(collection(db,"studentMarks"), where("dise","==",code), where("cls","==",CLS), where("subject","==",sub), limit(400)));
+              recs = qs.docs.map(d => d.data());
+            }catch(e){
+              if(e && e.code === "failed-precondition"){
+                qs = await getDocs(query(collection(db,"studentMarks"), where("dise","==",code), limit(500)));
+                recs = qs.docs.map(d => d.data()).filter(r => r && String(r.cls) === CLS && r.subject === sub);
+              } else throw e;
+            }
+            reads += Math.max(1, qs.size);
+          }catch(e){ err = e; }
+        }
+        if(app.sub !== sub) return {n:0, reads, aborted:true};
+        if(!formDoc && !recs.length) return {n:0, reads, err, hasForm:false};
+
+        const o = app.stObj, C = o.ch.length;
+        const entries = [];
+        if(formDoc && Array.isArray(formDoc.students)){
+          const ts = String(formDoc.updatedAt || formDoc.createdAt || "");
+          formDoc.students.forEach(x => { if(x) entries.push({ts, x, src:"form"}); });
+        }
+        recs.forEach(r => {
+          if(r && r.student) entries.push({ts:String(r.updatedAt || r.createdAt || ""), x:Object.assign({}, r.student, {absent: !!(r.student.absent || r.absent)}), src:"rec"});
+        });
+        entries.sort((a,b) => a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0);   // नया पहले
+
+        const byId = new Map(), byRoll = new Map();
+        o.st.forEach(s => { byId.set(String(s.id), s); if(s.roll) byRoll.set(String(s.roll), s); });
+        const seen = new Set();
+        entries.forEach(({x, src}) => {
+          if(!x || (!x.id && !x.name)) return;
+          let s = byId.get(String(x.id)) || (x.roll ? byRoll.get(String(x.roll)) : null);
+          if(!s){
+            s = newStu(C, !String(x.id||"").startsWith("stu_"));
+            if(x.id) s.id = String(x.id);
+            s.name = x.name || ""; s.roll = x.roll || ""; s.samagraId = x.samagraId || x.roll || "";
+            s.fatherName = x.fatherName || ""; s.motherName = x.motherName || ""; s.gender = x.gender || "";
+            o.st.push(s); byId.set(String(s.id), s);
+          }
+          const first = !seen.has(s.id); seen.add(s.id);
+          const hasLocal = s.marks.some(m => String(m||"").trim() !== "");
+          if(first && x.absent && !hasLocal) s.absent = true;
+          if(!s.absent){
+            const sm = Array.isArray(x.marks) ? x.marks : [];
+            for(let c=0;c<C;c++){
+              const v = sm[c];
+              if(!String(s.marks[c]||"").trim() && v !== undefined && v !== null && String(v).trim() !== "") s.marks[c] = onlyDecimal(String(v));
+            }
+          }
+          if(src === "form" && o.st.length) { /* पूर्ण प्रपत्र से सूची मिली */ }
+          app.savedIds.add(s.id);
+        });
+        if(formDoc && Array.isArray(formDoc.students) && formDoc.students.length) app.common.rosterDise = code;
+
+        const info = [formDoc].concat(recs).filter(Boolean).sort((a,b) => String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")))[0];
+        if(info){
+          if(!(o.teacher||"").trim() && info.teacher) o.teacher = String(info.teacher);
+          if(!(o.desig||"").trim() && info.desig) o.desig = String(info.desig);
+          if(!(o.mobile||"").trim() && info.mobile) o.mobile = String(info.mobile).replace(/\D/g,"");
+          if(!app.common.school.trim() && info.school) app.common.school = String(info.school);
+          if(!app.common.block.trim() && info.block) app.common.block = String(info.block);
+          if(!app.common.sankul.trim() && info.sankul) app.common.sankul = String(info.sankul);
+          const ch = Array.isArray(info.chapters) ? info.chapters : [];
+          for(let c=0;c<C;c++){
+            const a = ch[c] && ch[c].asked;
+            if(!String(o.ch[c].asked||"").trim() && a) o.ch[c].asked = String(a);
+          }
+        }
+        saveAll();
+        if(seen.size && !err){ try{ localStorage.setItem(syncKey(sub, code), String(Date.now())); }catch(e){} }
+        return {n:seen.size, reads, err, hasForm:!!formDoc, deep:!!deep};
+      }
+
+      function softRender(){
+        const ae = document.activeElement;
+        if(ae && ae.matches && ae.matches("input,select")) ae.addEventListener("blur", () => render(), {once:true});
+        else render();
+      }
+
+      function showSyncResult(res, sub, noRender){
+        if(!res || res.aborted || res.skipped || app.sub !== sub) return;
+        if(res.err && !res.n){
+          const c = res.err.code || "";
+          say(c === "permission-denied"
+            ? "⚠ पहले सेव किया हुआ डाटा Firebase से पढ़ नहीं पाए (Rules में classForms / studentMarks की read अनुमति चाहिए)।"
+            : "⚠ सेव्ड डाटा नहीं पढ़ पाए: " + (res.err.message || c), "warn");
+          return;
+        }
+        if(res.n > 0){
+          app.status = "✔ पहले से भरा डाटा लोड हुआ — " + res.n + " विद्यार्थी (" + res.reads + " Reads)";
+          say(app.status + ((res.hasForm && !res.deep) ? "\nएक-एक विद्यार्थी के और नए सेव भी देखने हों तो '🔄 सर्वर से ताज़ा डाटा' दबाएँ।" : ""), "ok");
+          if(!noRender) softRender();
+        } else {
+          say("ℹ इस विषय का पहले से सेव किया हुआ डाटा नहीं मिला (" + res.reads + " Reads)।", "warn");
+        }
+      }
+
+      function kickSync(force){
+        const sub = app.sub, code = String(app.common.dise||"").trim();
+        if(!/^\d{11}$/.test(code)){ if(force) say("पहले 11 अंकों का UDISE कोड भरें।", "warn"); return; }
+        if(!force){ try{ if(localStorage.getItem(syncKey(sub, code))) return; }catch(e){} }
+        say("⏳ सेव्ड डाटा देखा जा रहा है...", "warn");
+        syncSaved(sub, !!force).then(res => showSyncResult(res, sub)).catch(() => {});
       }
 
       function cleanForFirestore(obj) {
@@ -473,28 +642,46 @@ title: deo
         return obj;
       }
 
+      let pendingWrites = 0;
+      window.addEventListener("beforeunload", e => { if(pendingWrites > 0){ e.preventDefault(); e.returnValue = ""; } });
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      function withTimeout(p, ms){
+        return new Promise((res, rej) => {
+          const t = setTimeout(() => rej(Object.assign(new Error("नेटवर्क धीमा है — सर्वर से जवाब नहीं आया"), {code:"timeout"})), ms);
+          p.then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); });
+        });
+      }
+      // कमज़ोर नेटवर्क / भीड़ में 3 बार तक अपने-आप दोबारा कोशिश
+      async function writeWithRetry(fn){
+        pendingWrites++;
+        try{
+          let lastErr;
+          for(let i=0;i<3;i++){
+            try{ return await withTimeout(fn(), 20000); }
+            catch(e){
+              lastErr = e;
+              if(e && (e.code === "permission-denied" || e.code === "invalid-argument")) break;
+              await sleep(900*(i+1) + Math.random()*900);
+            }
+          }
+          throw lastErr;
+        } finally { pendingWrites--; }
+      }
+      function indexShard(info){
+        const s = String(info.dise || info.school || ""); let h = 0;
+        for(const ch of s) h = (h*31 + ch.charCodeAt(0)) >>> 0;
+        return h % 10;
+      }
+
       async function updateReportIndexSafely(info) {
         try {
           if (!info.dise && !info.school) return;
-          const seenKey = "th_idx_seen_v1";
-          const entryKey = [info.dise||"", info.school||"", info.block||"", info.sankul||""].join("|");
-          let seen = []; try { seen = JSON.parse(localStorage.getItem(seenKey) || "[]"); } catch(e) {}
-          if (seen.includes(entryKey)) return;
-          const idxRef = doc(db, "meta", "reportIndex");
-          const snapIdx = await getDoc(idxRef);
-          const items = (snapIdx.exists() && Array.isArray(snapIdx.data().items)) ? [...snapIdx.data().items] : [];
-          const entry = {
-            dise: info.dise || "",
-            school: info.school || "",
-            block: info.block || "",
-            sankul: info.sankul || ""
-          };
-          const exists = items.some(x => x.dise === entry.dise && x.school === entry.school && x.block === entry.block && x.sankul === entry.sankul);
-          if (!exists) {
-            items.push(entry);
-            await setDoc(idxRef, { items, updatedAt: new Date().toISOString() }, { merge: true });
-          }
-          try { seen.push(entryKey); localStorage.setItem(seenKey, JSON.stringify(seen.slice(-200))); } catch(e) {}
+          const entry = { dise: info.dise || "", school: info.school || "", block: info.block || "", sankul: info.sankul || "" };
+          const k = "ankan-idx3-" + [entry.dise, entry.school, entry.block, entry.sankul].join("|");
+          try { if (localStorage.getItem(k)) return; } catch (e) {}
+          // 10 अलग-अलग डॉक्यूमेंट में बाँटकर लिखते हैं ताकि सैकड़ों स्कूल एक साथ सेव करें तो एक ही डॉक्यूमेंट पर भीड़ न लगे
+          await writeWithRetry(() => setDoc(doc(db, "meta", "reportIndex_" + indexShard(entry)), { items: arrayUnion(entry), updatedAt: new Date().toISOString() }, { merge: true }));
+          try { localStorage.setItem(k, "1"); } catch (e) {}
         } catch (e) {}
       }
 
@@ -502,7 +689,7 @@ title: deo
         const id = rec.id || uid("stusub");
         const payload = cleanForFirestore({ ...rec, id, updatedAt: new Date().toISOString() });
         const ref = doc(db, "studentMarks", id);
-        await setDoc(ref, payload, { merge: true });
+        await writeWithRetry(() => setDoc(ref, cleanForFirestore({ ...rec, id, updatedAt: new Date().toISOString() }), { merge: true }));
         updateReportIndexSafely(rec);
         return id;
       }
@@ -511,7 +698,7 @@ title: deo
         const id = formData.id || uid("frm");
         const payload = cleanForFirestore({ ...formData, id, updatedAt: new Date().toISOString() });
         const ref = doc(db, "classForms", id);
-        await setDoc(ref, payload, { merge: true });
+        await writeWithRetry(() => setDoc(ref, cleanForFirestore({ ...formData, id, updatedAt: new Date().toISOString() }), { merge: true }));
         updateReportIndexSafely(formData);
         return id;
       }
@@ -530,12 +717,12 @@ title: deo
         return '<div class="tbl-wrap"><table class="sheet" id="sheet-tbl"><thead>'+gRow+
           '<tr><th class="sr">क्र.</th><th class="nm">Student Name / अध्याय →</th><th style="min-width:110px;">Samagra ID</th>'+
           app.stObj.ch.map(c=>'<th class="ch">'+esc(c.name)+'</th>').join("")+
-          '<th class="tot">कुल योग</th><th class="noprint">हटाएँ</th></tr>'+
+          '<th class="tot">कुल योग</th><th class="noprint">अनुपस्थित / हटाएँ</th></tr>'+
           '<tr><th class="sr"></th><th class="nm">आबंटित अंक →</th><th></th>'+app.stObj.ch.map(c=>'<th class="mono" style="background:#f8fafc;">'+esc(c.allot)+'</th>').join("")+'<th class="tot num mono">'+fmt(st.aTot)+'</th><th class="noprint"></th></tr>'+
           '<tr><th class="sr"></th><th class="nm">पूछे गए अंक →</th><th></th>'+app.stObj.ch.map((c,i)=>'<th><input class="cell mono num-only" data-k="asked" data-c="'+i+'" inputmode="decimal" placeholder="0" value="'+esc(c.asked)+'"/></th>').join("")+'<th class="tot num mono" id="q-tot-cell">'+(st.qTot?fmt(st.qTot):"")+'</th><th class="noprint"></th></tr></thead><tbody>'+
-          app.stObj.st.map((s,r)=>'<tr><td class="sr mono"><button type="button" data-jump="'+r+'" style="background:none;border:none;color:var(--teal);font-weight:800;width:100%;" title="इस विद्यार्थी पर जाएँ">'+(r+1)+'</button></td><td class="nm"><span class="ro-val" title="'+esc(s.name)+'">'+esc(s.name||"—")+'</span></td><td class="mono"><span class="ro-val">'+esc(s.roll||"—")+'</span></td>'+
-            app.stObj.ch.map((_,c)=>'<td><input class="cell mono num-only'+(st.bad[r+"-"+c]?' bad':'')+'" data-k="mark" data-r="'+r+'" data-c="'+c+'" inputmode="decimal" placeholder="-" value="'+esc(s.marks[c]||"")+'"/></td>').join("")+
-            '<td class="tot mono" id="rt-'+r+'">'+(st.tots[r]!==null?fmt(st.tots[r]):"")+'</td><td class="noprint">'+(s.fromDb?'<span class="hint">—</span>':'<button type="button" class="x" data-rmst="'+r+'" title="मैन्युअल विद्यार्थी हटाएँ">✖</button>')+'</td></tr>').join("")+
+          app.stObj.st.map((s,r)=>'<tr'+(s.absent?' class="abs-row"':'')+'><td class="sr mono"><button type="button" data-jump="'+r+'" style="background:none;border:none;color:var(--teal);font-weight:800;width:100%;" title="इस विद्यार्थी पर जाएँ">'+(r+1)+'</button></td><td class="nm"><span class="ro-val" title="'+esc(s.name)+'">'+esc(s.name||"—")+'</span></td><td class="mono"><span class="ro-val">'+esc(s.roll||"—")+'</span></td>'+
+            app.stObj.ch.map((_,c)=>'<td><input class="cell mono num-only'+(st.bad[r+"-"+c]?' bad':'')+'" data-k="mark" data-r="'+r+'" data-c="'+c+'" inputmode="decimal" placeholder="-" value="'+esc(s.marks[c]||"")+'"'+(s.absent?' disabled':'')+'/></td>').join("")+
+            '<td class="tot mono" id="rt-'+r+'">'+(s.absent?"अनु.":(st.tots[r]!==null?fmt(st.tots[r]):""))+'</td><td class="noprint" style="white-space:nowrap;"><label class="abs-mini" title="अनुपस्थित"><input type="checkbox" data-abs="'+r+'"'+(s.absent?' checked':'')+'/> अनु.</label> '+(s.fromDb?'<span class="hint">—</span>':'<button type="button" class="x" data-rmst="'+r+'" title="मैन्युअल विद्यार्थी हटाएँ">✖</button>')+'</td></tr>').join("")+
           '</tbody><tfoot>'+[["ex","उत्कृष्ट"],["sat","संतोषजनक"],["uns","असंतोषजनक"]].map(([k,l])=>'<tr><th class="sr"></th><th class="nm">'+l+'</th><th></th>'+Array.from({length:C+1},(_,c)=>'<td class="num mono" id="ft-'+k+'-'+c+'">'+st.cnt[k][c]+'</td>').join("")+'<th class="noprint"></th></tr>').join("")+'</tfoot></table></div>';
       }
 
@@ -552,7 +739,7 @@ title: deo
         const cur=app.stObj.st[app.idx]||null;
         const tot=cur?st.tots[app.idx]:null, gr=cur?(st.gr[app.idx]||"अपूर्ण"):"अपूर्ण", pct=(tot!==null&&st.qTot>0)?Math.round((tot/st.qTot)*1000)/10:null;
         const q=app.q.trim().toLowerCase(), fSt=app.stObj.st.map((s,i)=>({s,i})).filter(({s})=>!q||s.name.toLowerCase().includes(q)||s.roll.toLowerCase().includes(q));
-        const {hi,lo}=thrOf(app.stObj);
+        const hi=num(app.stObj.hi)??75, lo=num(app.stObj.lo)??33;
 
         main.innerHTML =
           '<section class="card noprint"><h2>1. विषय चुनें (कक्षा 10)</h2><div class="sub-grid">'+SUBS.map(s=>'<button type="button" class="sub-btn'+(app.sub===s?' active':'')+'" data-sub="'+esc(s)+'">'+esc(s)+'</button>').join("")+'</div></section>'+
@@ -568,21 +755,21 @@ title: deo
             '<div><label class="lbl">पद</label><input class="fld" id="f-dsg" value="'+esc(app.stObj.desig)+'"/></div>'+
             '<div><label class="lbl req">मो. नम्बर</label><input class="fld mono" id="f-mob" inputmode="numeric" maxlength="10" value="'+esc(app.stObj.mobile)+'"/></div></div></div>'
           ):'')+'</section>'+
-          '<section class="card"><div class="head noprint"><div><h2>3. अंकों का विवरण — कक्षा 10 '+esc(app.sub)+'</h2><p class="hint">शीट में <b>Student Name / अध्याय</b> लॉक हैं और अंकों में <b>केवल नंबर</b> लिखे जा सकते हैं।</p></div><div class="seg"><button type="button" data-em="single" class="'+(app.emode==='single'?'active':'')+'">एक-एक विद्यार्थी</button><button type="button" data-em="table" class="'+(app.emode==='table'?'active':'')+'">पूर्ण तालिका</button></div></div>'+
+          '<section class="card"><div class="head noprint"><div><h2>3. अंकों का विवरण — कक्षा 10 '+esc(app.sub)+'</h2><p class="hint">शीट में <b>Student Name / अध्याय</b> लॉक हैं और अंकों में <b>केवल नंबर</b> लिखे जा सकते हैं।<br>⚠ दूसरे मोबाइल पर डाटा दिखाने के लिए <b>"सेव व सबमिट"</b> या <b>"पूर्ण प्रपत्र जमा करें"</b> दबाना ज़रूरी है — सिर्फ़ टाइप करने से डाटा इसी मोबाइल में रहता है।</p></div><div class="seg"><button type="button" data-em="single" class="'+(app.emode==='single'?'active':'')+'">एक-एक विद्यार्थी</button><button type="button" data-em="table" class="'+(app.emode==='table'?'active':'')+'">पूर्ण तालिका</button></div></div>'+
           '<div class="thr noprint">सीमा: उत्कृष्ट ≥ <input class="num-only" id="t-hi" inputmode="decimal" value="'+esc(app.stObj.hi)+'"/> % · संतोषजनक ≥ <input class="num-only" id="t-lo" inputmode="decimal" value="'+esc(app.stObj.lo)+'"/> %</div>'+
-          '<div class="row noprint"><button type="button" class="btn btn-p btn-sm" id="tg-add">➕ नया विद्यार्थी जोड़ें</button><button type="button" class="btn btn-l btn-sm" id="tg-ask">⚙ पूछे गए अंक सेट करें</button><button type="button" class="btn btn-d btn-sm" id="print-btn">🖨 प्रपत्र प्रिंट करें</button><button type="button" class="btn btn-x btn-sm" id="xl-btn">📥 Excel डाउनलोड</button><button type="button" class="btn btn-r btn-sm" id="clr-s">🗑 ड्राफ्ट साफ़ करें</button></div>'+
+          '<div class="row noprint"><button type="button" class="btn btn-p btn-sm" id="tg-add">➕ नया विद्यार्थी जोड़ें</button><button type="button" class="btn btn-l btn-sm" id="tg-ask">⚙ पूछे गए अंक सेट करें</button><button type="button" class="btn btn-d btn-sm" id="print-btn">🖨 प्रपत्र प्रिंट करें</button><button type="button" class="btn btn-x btn-sm" id="xl-btn">📥 Excel डाउनलोड</button><button type="button" class="btn btn-l btn-sm" id="resync-btn">🔄 सर्वर से ताज़ा डाटा</button><button type="button" class="btn btn-r btn-sm" id="clr-s">🗑 ड्राफ्ट साफ़ करें</button></div>'+
           (app.openAdd?'<div class="grid g3 noprint" style="background:#ecfdf5;padding:12px;border-radius:8px;margin-top:10px;"><input class="fld" id="n-nm" placeholder="विद्यार्थी का नाम *"/><input class="fld mono" id="n-rl" inputmode="numeric" placeholder="Samagra ID / रोल"/><div style="display:flex;gap:6px;"><button type="button" class="btn btn-p" id="n-sv" style="flex:1;">जोड़ें</button><button type="button" class="btn btn-l" id="n-cn">रद्द</button></div></div>':'')+
           (app.openAsk?'<div class="grid g3 noprint" style="background:#fffbeb;padding:12px;border-radius:8px;margin-top:10px;">'+app.stObj.ch.map((c,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:6px 8px;border-radius:6px;border:1px solid var(--line);"><span style="font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+(i+1)+'. '+esc(c.name)+'</span><input class="fld mono num-only" data-ak="'+i+'" value="'+esc(c.asked)+'" inputmode="decimal" placeholder="'+esc(c.allot)+'" style="width:68px;min-height:34px;padding:4px;text-align:center;"/></div>').join("")+'</div>':'')+
           (app.emode==="single"?(
             '<div class="noprint" style="margin-top:12px;"><div class="card" style="background:#f8fafc;"><div class="head"><b>विद्यार्थी चुनें (कुल '+app.stObj.st.length+')</b></div>'+
             (app.stObj.st.length?(
-              '<div class="grid g2"><input class="fld" id="q-st" value="'+esc(app.q)+'" placeholder="नाम या Samagra ID खोजें..."/><div style="display:flex;gap:6px;"><button type="button" class="btn btn-l" id="p-st"'+(app.idx<=0?' disabled':'')+'>◀</button><select class="fld" id="s-sel" style="flex:1;font-weight:700;">'+fSt.map(({s,i})=>'<option value="'+i+'"'+(i===app.idx?' selected':'')+'>'+(i+1)+'. '+esc(s.name||"(बिना नाम)")+(st.tots[i]!==null?' · '+fmt(st.tots[i]):'')+(app.savedIds.has(s.id)?' ✓':'')+'</option>').join("")+'</select><button type="button" class="btn btn-l" id="nx-st"'+(app.idx>=app.stObj.st.length-1?' disabled':'')+'>▶</button></div></div>'+
-              '<div class="chips">'+fSt.slice(0,30).map(({s,i})=>'<button type="button" class="chip'+(i===app.idx?' active':'')+(app.savedIds.has(s.id)?' saved':'')+'" data-pk="'+i+'">'+(i+1)+'. '+esc(s.name||"नया")+(st.tots[i]!==null?' ('+fmt(st.tots[i])+')':'')+'</button>').join("")+'</div>'
+              '<div class="grid g2"><input class="fld" id="q-st" value="'+esc(app.q)+'" placeholder="नाम या Samagra ID खोजें..."/><div style="display:flex;gap:6px;"><button type="button" class="btn btn-l" id="p-st"'+(app.idx<=0?' disabled':'')+'>◀</button><select class="fld" id="s-sel" style="flex:1;font-weight:700;">'+fSt.map(({s,i})=>'<option value="'+i+'"'+(i===app.idx?' selected':'')+'>'+(i+1)+'. '+esc(s.name||"(बिना नाम)")+(s.absent?' · अनुपस्थित':'')+(st.tots[i]!==null?' · '+fmt(st.tots[i]):'')+(app.savedIds.has(s.id)?' ✓':'')+'</option>').join("")+'</select><button type="button" class="btn btn-l" id="nx-st"'+(app.idx>=app.stObj.st.length-1?' disabled':'')+'>▶</button></div></div>'+
+              '<div class="chips">'+fSt.slice(0,30).map(({s,i})=>'<button type="button" class="chip'+(i===app.idx?' active':'')+(app.savedIds.has(s.id)?' saved':'')+(s.absent?' abs':'')+'" data-pk="'+i+'">'+(i+1)+'. '+esc(s.name||"नया")+(s.absent?' (अनु.)':'')+(st.tots[i]!==null?' ('+fmt(st.tots[i])+')':'')+'</button>').join("")+'</div>'
             ):'<p class="hint" style="margin-top:8px;">UDISE कोड से विद्यार्थी लोड करें या ऊपर "➕ नया विद्यार्थी जोड़ें" पर क्लिक करें।</p>')+'</div>'+
             (cur?(
               '<div class="card" style="margin-top:12px;"><div class="head" style="padding-bottom:10px;border-bottom:1px solid var(--line);"><div><span class="hint">क्रमांक '+(app.idx+1)+' · '+esc(app.sub)+'</span><h3>'+esc(cur.name||"विद्यार्थी #"+(app.idx+1))+'</h3></div><div style="text-align:right;"><b class="mono" id="s-tot" style="font-size:1.25rem;">'+(tot!==null?fmt(tot):"—")+'</b> '+(st.qTot?'<span class="hint">/ '+fmt(st.qTot)+'</span>':'')+'<div id="s-gr" style="font-size:.85rem;font-weight:800;">'+esc(gr)+(pct!==null?' ('+pct+'%)':'')+'</div></div></div>'+
               '<div class="grid g3"><div><label class="lbl">विद्यार्थी का नाम (लॉक)</label><input class="fld" value="'+esc(cur.name)+'" readonly/></div><div><label class="lbl">Samagra ID / रोल (लॉक)</label><input class="fld mono" value="'+esc(cur.roll)+'" readonly/></div><div><label class="lbl">पिता का नाम (लॉक)</label><input class="fld" value="'+esc(cur.fatherName)+'" readonly/></div></div>'+
-              '<div class="ch-grid">'+app.stObj.ch.map((c,i)=>{ const raw=cur.marks[i]||"", b=!!st.bad[app.idx+"-"+i], nv=num(raw), qv=num(c.asked)||0, ep=(nv!==null&&qv>0)?pctOf(nv,qv):null, cp=ep!==null?Math.round(ep):null; return '<div class="ch-card'+(b?' bad':'')+'"><div style="min-width:0;flex:1;">'+(c.grp?'<div style="font-size:.72rem;font-weight:700;color:var(--teal);">'+esc(c.grp)+'</div>':'')+'<div style="font-weight:700;">'+(i+1)+'. '+esc(c.name)+'</div><div class="hint mono" style="font-size:.76rem;">आबंटित: '+esc(c.allot)+' · पूछे गए: '+esc(c.asked||"—")+(cp!==null?' · '+(ep>=hi?'उत्कृष्ट':ep>=lo?'संतोषजनक':'असंतोषजनक')+' ('+cp+'%)':'')+'</div></div><div><input class="mk-in mono num-only'+(b?' bad':'')+'" data-sm="'+i+'" inputmode="decimal" placeholder="0" value="'+esc(raw)+'"/></div></div>'; }).join("")+'</div>'+
+              ''+'<div class="abs-bar"><label class="abs-lbl"><input type="checkbox" id="abs-one"'+(cur.absent?' checked':'')+'/> 🚫 यह विद्यार्थी अनुपस्थित है</label>'+(cur.absent?'<span class="hint">अंक भरने की ज़रूरत नहीं — सेव करने पर "अनुपस्थित" दर्ज होगा।</span>':'')+'</div><div class="ch-grid">'+app.stObj.ch.map((c,i)=>{ const raw=cur.marks[i]||"", b=!!st.bad[app.idx+"-"+i], nv=num(raw), qv=num(c.asked)||0, cp=(nv!==null&&qv>0)?Math.round((nv/qv)*100):null; return '<div class="ch-card'+(b?' bad':'')+(cur.absent?' dis':'')+'"><div style="min-width:0;flex:1;">'+(c.grp?'<div style="font-size:.72rem;font-weight:700;color:var(--teal);">'+esc(c.grp)+'</div>':'')+'<div style="font-weight:700;">'+(i+1)+'. '+esc(c.name)+'</div><div class="hint mono" style="font-size:.76rem;">आबंटित: '+esc(c.allot)+' · पूछे गए: '+esc(c.asked||"—")+(cp!==null?' · '+(cp>=hi?'उत्कृष्ट':cp>=lo?'संतोषजनक':'असंतोषजनक')+' ('+cp+'%)':'')+'</div></div><div><input class="mk-in mono num-only'+(b?' bad':'')+'" data-sm="'+i+'" inputmode="decimal" placeholder="0" value="'+esc(raw)+'"'+(cur.absent?' disabled':'')+'/></div></div>'; }).join("")+'</div>'+
               '<div class="row" style="padding-top:12px;border-top:1px solid var(--line);"><button type="button" class="btn btn-s" id="sv-one" style="flex:1;min-width:220px;">✔ इस विद्यार्थी की जानकारी सेव व सबमिट करें</button></div></div>'
             ):'')+'</div><div class="hidden print-sheet">'+tblHTML(st)+'</div>'
           ):tblHTML(st))+'</section>';
@@ -629,7 +816,7 @@ title: deo
           '<tr><th colspan="3" style="text-align:right;padding-right:4px;">पूछे गए अंक →</th>'+o.ch.map(c=>'<th>'+esc(c.asked||"")+'</th>').join('')+'<th class="red">'+(st.qTot?fmt(st.qTot):"")+'</th></tr>'+
           '</thead><tbody>'+
           o.st.map((s,r)=>'<tr><td>'+(r+1)+'</td><td class="l">'+esc(s.name||"")+'</td><td>'+esc(s.roll||"")+'</td>'+
-            o.ch.map((_,c)=>{ const v=String(s.marks[c]??"").trim(); return '<td'+(st.bad[r+"-"+c]?' class="red"':'')+'>'+esc(v)+'</td>'; }).join('')+
+            (s.absent?'<td colspan="'+C+'">अनुपस्थित</td>':o.ch.map((_,c)=>{ const v=String(s.marks[c]??"").trim(); return '<td'+(st.bad[r+"-"+c]?' class="red"':'')+'>'+esc(v)+'</td>'; }).join(''))+
             '<td class="tot">'+(st.tots[r]!==null?fmt(st.tots[r]):"")+'</td></tr>').join('')+
           '</tbody><tfoot>'+[["ex","उत्कृष्ट"],["sat","संतोषजनक"],["uns","असंतोषजनक"]].map(([k,l])=>
             '<tr><th colspan="3" style="text-align:right;padding-right:4px;">'+l+'</th>'+
@@ -722,7 +909,8 @@ title: deo
           o.st.forEach((s,i)=>{
             ws.getCell(r,1).value=i+1; ws.getCell(r,2).value=s.name||""; ws.getCell(r,3).value=String(s.roll||"");
             ws.getCell(r,3).numFmt="@";
-            o.ch.forEach((_,c)=>{ const v=num(s.marks[c]); if(v!==null){ const cell=ws.getCell(r,c+4); cell.value=v; if(st.bad[i+"-"+c]) cell.font=red; } });
+            if(s.absent){ ws.mergeCells(r,4,r,lastCol-1); ws.getCell(r,4).value="अनुपस्थित"; }
+            else o.ch.forEach((_,c)=>{ const v=num(s.marks[c]); if(v!==null){ const cell=ws.getCell(r,c+4); cell.value=v; if(st.bad[i+"-"+c]) cell.font=red; } });
             ws.getCell(r,lastCol).value={formula:"SUM("+ws.getCell(r,4).address+":"+ws.getCell(r,lastCol-1).address+")",result:st.tots[i]??0};
             for(let c=1;c<=lastCol;c++){
               const cell=ws.getCell(r,c); cell.border=border;
@@ -761,9 +949,10 @@ title: deo
       function bind(){
         attachNumericGuards();
         const on=(id,ev,fn)=>{ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
-        document.querySelectorAll("[data-sub]").forEach(b=>b.addEventListener("click",()=>{saveAll();loadSub(b.dataset.sub);say("");render();}));
+        document.querySelectorAll("[data-sub]").forEach(b=>b.addEventListener("click",()=>{saveAll();loadSub(b.dataset.sub);say("");render();kickSync();}));
         on("tg-det","click",()=>{app.openDet=!app.openDet;render();});
-        on("f-dis","input",e=>{app.common.dise=e.target.value.replace(/\D/g,"");e.target.value=app.common.dise;saveAll();});
+        on("f-dis","input",e=>{app.common.dise=e.target.value.replace(/\D/g,"");e.target.value=app.common.dise;saveAll();
+          if(app.common.dise.length===11 && !(app.common.rosterDise===app.common.dise && app.stObj.st.length) && !app.loading) searchByUdise(app.common.dise);});
         on("btn-udise-search","click",()=>searchByUdise(app.common.dise));
         on("f-sch","input",e=>{app.common.school=e.target.value;saveAll();});
         on("f-tch","input",e=>{app.stObj.teacher=e.target.value;saveAll();});
@@ -813,6 +1002,8 @@ title: deo
           const gr=document.getElementById("s-gr"); if(gr) gr.textContent=s.gr[app.idx]||"अपूर्ण";
         }));
 
+        on("abs-one","change",e=>{ const s=app.stObj.st[app.idx]; if(!s) return; s.absent=e.target.checked; app.savedIds.delete(s.id); saveAll(); render(); });
+        on("resync-btn","click",()=>kickSync(true));
         on("sv-one","click",saveOne);
         on("clr-s","click",()=>{if(confirm("इस विषय का स्थानीय ड्राफ्ट साफ़ करें?")){app.stObj=fresh(app.sub);app.idx=0;saveAll();say("");render();}});
 
@@ -844,6 +1035,14 @@ title: deo
               }
             });
           });
+          tbl.addEventListener("change",e=>{
+            const a=e.target.closest("[data-abs]"); if(!a) return;
+            const s=app.stObj.st[Number(a.dataset.abs)]; if(!s) return;
+            s.absent=a.checked; app.savedIds.delete(s.id); saveAll();
+            const w=document.querySelector(".tbl-wrap"), sl=w?w.scrollLeft:0, stp=w?w.scrollTop:0;
+            render();
+            const w2=document.querySelector(".tbl-wrap"); if(w2){ w2.scrollLeft=sl; w2.scrollTop=stp; }
+          });
           tbl.addEventListener("click",e=>{
             const j=e.target.closest("[data-jump]"), rs=e.target.closest("[data-rmst]");
             if(j){ app.idx=Number(j.dataset.jump); app.emode="single"; render(); }
@@ -860,6 +1059,7 @@ title: deo
         const stu=app.stObj.st[app.idx]; if(!stu||!stu.name.trim()){say("कृपया विद्यार्थी चुनें या जोड़ें।","err");return;}
         const st=calc(app.stObj);
         if(st.probs.length){say("कृपया त्रुटि सुधारें (अंक पूछे गए अंकों से अधिक नहीं हो सकते):\n"+st.probs[0],"err");return;}
+        if(!stu.absent && !stu.marks.some(m=>num(m)!==null)){ say("⚠ \""+stu.name.trim()+"\" का कोई अंक नहीं भरा है। अंक भरें या 🚫 अनुपस्थित मार्क करें — तभी सेव होगा।","err"); return; }
         if(!stu.id) { stu.id = uid("stu"); saveAll(); }
         const d=snap(), t=st.tots[app.idx]??0, now=new Date().toISOString();
         const stableStudentKey = encodeURIComponent([d.dise || "no-dise", CLS, app.sub, stu.id || stu.roll || stu.name].join("__")).slice(0, 900);
@@ -868,11 +1068,11 @@ title: deo
           block: d.block || "", sankul: d.sankul || "", school: d.school || "", dise: d.dise || "",
           teacher: d.teacher || "", desig: d.desig || "", mobile: d.mobile || "", cls: CLS, subject: app.sub,
           chapters: d.chapters || [], allotTotal: d.allotTotal ?? 0, askedTotal: d.askedTotal ?? 0,
-          gradeLabel: st.gr[app.idx] || "अपूर्ण", thresholds: thrOf(app.stObj), createdAt: now, updatedAt: now,
+          gradeLabel: st.gr[app.idx] || "अपूर्ण", absent: !!stu.absent, createdAt: now, updatedAt: now,
           student: {
             id: String(stu.id || ""), name: (stu.name || "").trim(), roll: (stu.roll || "").trim(),
             samagraId: (stu.samagraId || stu.roll || "").trim(), fatherName: (stu.fatherName || "").trim(),
-            marks: Array.isArray(stu.marks) ? stu.marks.map(m => onlyDecimal(m)) : [], total: t
+            marks: stu.absent ? Array(app.stObj.ch.length).fill("") : (Array.isArray(stu.marks) ? stu.marks.map(m => onlyDecimal(m)) : []), total: t, absent: !!stu.absent
           }
         };
         try {
@@ -883,7 +1083,7 @@ title: deo
           render();
         } catch(err) {
           console.error(err);
-          say("सेव करने में त्रुटि: " + (err.message || ""), "err");
+          say("❌ सेव नहीं हुआ (नेटवर्क/सर्वर समस्या): " + (err.message || "") + "\nइंटरनेट जाँचकर फिर सेव दबाएँ — डाटा आपके फ़ोन में सुरक्षित है।", "err");
         }
       }
 
@@ -895,6 +1095,12 @@ title: deo
         const st=calc(app.stObj);
         if(st.probs.length){say("कृपया गलत अंक सुधारें:\n"+st.probs.slice(0,3).join("\n"),"err");return;}
         const d=snap(); if(!d.students.length){say("कम से कम एक विद्यार्थी का होना आवश्यक है।","err");return;}
+        const empt=app.stObj.st.map((s,i)=>({s,i})).filter(x=>(x.s.name.trim()||x.s.roll.trim()||x.s.marks.some(m=>String(m).trim()!==""))&&!x.s.absent&&!x.s.marks.some(m=>num(m)!==null));
+        if(empt.length){
+          app.idx=empt[0].i; render();
+          say("⚠ "+empt.length+" विद्यार्थियों का कोई अंक नहीं भरा है, इसलिए जमा नहीं होगा:\n"+empt.slice(0,6).map(x=>(x.s.name||x.s.roll).trim()).join(", ")+(empt.length>6?" …":"")+"\nया तो अंक भरें या 🚫 अनुपस्थित मार्क करें।","err");
+          return;
+        }
         const now=new Date().toISOString();
         const stableFormId = encodeURIComponent([d.dise || "no-dise", CLS, app.sub].join("__")).slice(0, 900);
         const f = { ...d, id: stableFormId, studentCount: d.students.length, createdAt: now, updatedAt: now };
@@ -904,11 +1110,12 @@ title: deo
           say("✔ कक्षा 10 ("+app.sub+") पूर्ण प्रपत्र Firebase में जमा हो गया।","ok");
         } catch(err) {
           console.error(err);
-          say("जमा करने में त्रुटि: " + (err.message || ""), "err");
+          say("❌ जमा नहीं हुआ (नेटवर्क/सर्वर समस्या): " + (err.message || "") + "\nइंटरनेट जाँचकर \"पूर्ण प्रपत्र जमा करें\" फिर दबाएँ — डाटा आपके फ़ोन में सुरक्षित है।", "err");
         }
       });
 
       render();
+      kickSync();
     })();
     </script>
   </body>
