@@ -391,7 +391,7 @@
             subject: String(d.subject || "").trim(),
             chapters: Array.isArray(d.chapters) ? d.chapters : [],
             students: [],
-            summary: { totalEx: 0, totalSat: 0, totalUns: 0, totalInc: 0 },
+            summary: { totalEx: 0, totalSat: 0, totalUns: 0, totalInc: 0, totalAbs: 0 },
             thresholds: null, _ent: [], _thrAt: "",
             updatedAt: String(d.updatedAt || d.createdAt || ""),
             source: "एक-एक विद्यार्थी"
@@ -406,10 +406,11 @@
             samagraId: d.student.samagraId || d.student.roll || "",
             fatherName: d.student.fatherName || "",
             marks: Array.isArray(d.student.marks) ? d.student.marks : [],
-            total: d.student.total ?? 0
+            total: d.student.total ?? 0,
+            absent: !!(d.student.absent || d.absent)
           });
           const thrOk = d.thresholds && Number.isFinite(Number(d.thresholds.hi)) && Number.isFinite(Number(d.thresholds.lo));
-          grp._ent.push({ gl: String(d.gradeLabel || ""), t: Number(d.student.total) || 0, q: Number(d.askedTotal) || 0, thr: thrOk ? d.thresholds : null });
+          grp._ent.push({ ab: !!(d.student.absent || d.absent), gl: (d.student.absent || d.absent) ? "अनुपस्थित" : String(d.gradeLabel || ""), t: Number(d.student.total) || 0, q: Number(d.askedTotal) || 0, thr: thrOk ? d.thresholds : null });
           const du = String(d.updatedAt || d.createdAt || "");
           if (thrOk && du >= grp._thrAt) { grp._thrAt = du; grp.thresholds = d.thresholds; }
         }
@@ -422,7 +423,7 @@
         const g = grp.thresholds;
         grp._ent.forEach((e) => {
           let gl = e.gl;
-          if (g && e.thr && e.q > 0) {
+          if (!e.ab && g && e.thr && e.q > 0) {
             let hi = Number(g.hi), lo = Number(g.lo);
             if (lo > hi) { const x = hi; hi = lo; lo = x; }
             const p = Math.round((e.t * 100 / e.q) * 1e6) / 1e6;
@@ -431,6 +432,7 @@
           if (gl === "उत्कृष्ट") grp.summary.totalEx++;
           else if (gl === "संतोषजनक") grp.summary.totalSat++;
           else if (gl === "असंतोषजनक") grp.summary.totalUns++;
+          else if (gl === "अनुपस्थित") grp.summary.totalAbs++;
           else grp.summary.totalInc++;
         });
         delete grp._ent; delete grp._thrAt;
@@ -460,15 +462,21 @@
       try {
         let metaFound = false;
         try {
-          const metaSnap = await getDoc(doc(db, "meta", "reportIndex"));
-          addReads(1);
-          if (metaSnap.exists()) {
-            const data = metaSnap.data();
-            if (Array.isArray(data.items) && data.items.length) {
-              directoryItems = data.items;
-              metaFound = true;
-            }
-          }
+          const metaNames = ["reportIndex"].concat(Array.from({ length: 10 }, (_, i) => "reportIndex_" + i));
+          const metaSnaps = await Promise.all(metaNames.map((n) => getDoc(doc(db, "meta", n)).catch(() => null)));
+          addReads(metaNames.length);
+          const mm = new Map();
+          metaSnaps.forEach((sn) => {
+            if (!sn || !sn.exists()) return;
+            const it = sn.data().items;
+            if (!Array.isArray(it)) return;
+            it.forEach((x) => {
+              if (!x) return;
+              const k = `${x.dise || x.school}__${x.block || ""}__${x.sankul || ""}`;
+              if (!mm.has(k)) mm.set(k, { dise: x.dise || "", school: x.school || "", block: x.block || "", sankul: x.sankul || "" });
+            });
+          });
+          if (mm.size) { directoryItems = [...mm.values()]; metaFound = true; }
         } catch (e) {}
 
         if (!metaFound) {
@@ -802,11 +810,12 @@
 
     function renderTable() {
       const uniqueSchools = new Set(filteredForms.map((f) => f.dise || f.school).filter(Boolean));
-      let totalStuds = 0, totalEx = 0, totalSat = 0, totalUns = 0, totalInc = 0;
+      let totalStuds = 0, totalEx = 0, totalSat = 0, totalUns = 0, totalInc = 0, totalAbs = 0;
 
       filteredForms.forEach((f) => {
         totalStuds += f.students.length;
         totalInc += Number(f.summary?.totalInc ?? 0);
+        totalAbs += f.students.filter((x) => x && x.absent).length;
         totalEx += Number(f.summary?.totalEx ?? 0);
         totalSat += Number(f.summary?.totalSat ?? 0);
         totalUns += Number(f.summary?.totalUns ?? 0);
@@ -815,7 +824,7 @@
       $("st-forms").textContent = String(filteredForms.length);
       $("st-schools").textContent = String(uniqueSchools.size);
       $("st-students").textContent = String(totalStuds);
-      $("st-cats").textContent = `${totalEx} / ${totalSat} / ${totalUns}` + (totalInc ? ` (अपूर्ण: ${totalInc})` : "");
+      $("st-cats").textContent = `${totalEx} / ${totalSat} / ${totalUns}` + (totalInc ? ` (अपूर्ण: ${totalInc})` : "") + (totalAbs ? ` (अनुपस्थित: ${totalAbs})` : "");
 
       if (!filteredForms.length) {
         $("rep-tbody").innerHTML = `<tr><td colspan="12" style="text-align:center;padding:18px;color:#6b7690">चयनित फ़िल्टर के अनुसार कोई प्रपत्र नहीं मिला।</td></tr>`;
@@ -891,6 +900,8 @@
 
         const askedTotal = f.chapters.reduce((a, c) => a + (Number(c.asked) || 0), 0);
         f.students.forEach((st) => {
+          if (st.absent) return;
+          sc.presentCount = (sc.presentCount || 0) + 1;
           const t = Number(st.total) || 0;
           sc.totalMarksSum += t;
           if (askedTotal > 0) {
@@ -929,7 +940,8 @@
         const graded = s.ex + s.sat + s.uns;
         const weakRatio = graded > 0 ? Math.round((s.uns / graded) * 1000) / 10 : 0;
         const goodRatio = graded > 0 ? Math.round(((s.ex + s.sat) / graded) * 1000) / 10 : 0;
-        const avgMarks = s.students > 0 ? Math.round((s.totalMarksSum / s.students) * 10) / 10 : 0;
+        const pc = s.presentCount ?? s.students;
+        const avgMarks = pc > 0 ? Math.round((s.totalMarksSum / pc) * 10) / 10 : 0;
         return { ...s, graded, weakRatio, goodRatio, avgMarks };
       });
 
@@ -1172,7 +1184,7 @@
             for (let c = 0; c < maxCh; c++) {
               row.push(Array.isArray(st.marks) ? (st.marks[c] ?? "") : "");
             }
-            row.push(st.total ?? "");
+            row.push(st.absent ? "अनुपस्थित" : (st.total ?? ""));
             rows.push(row);
           });
         }
@@ -1183,13 +1195,13 @@
     function buildSummaryCSV(formsList) {
       const rows = [[
         "क्र.", "Block", "Sankul", "School", "UDISE Code", "कक्षा", "विषय",
-        "अध्यापक", "मोबाइल", "कुल बच्चे", "उत्कृष्ट", "संतोषजनक", "असंतोषजनक"
+        "अध्यापक", "मोबाइल", "कुल बच्चे", "उत्कृष्ट", "संतोषजनक", "असंतोषजनक", "अनुपस्थित"
       ]];
       formsList.forEach((f, i) => {
         rows.push([
           i + 1, f.block, f.sankul, f.school, f.dise, f.cls, f.subject,
           f.teacher, f.mobile, f.students.length,
-          Number(f.summary?.totalEx ?? 0), Number(f.summary?.totalSat ?? 0), Number(f.summary?.totalUns ?? 0)
+          Number(f.summary?.totalEx ?? 0), Number(f.summary?.totalSat ?? 0), Number(f.summary?.totalUns ?? 0), f.students.filter((x) => x && x.absent).length
         ]);
       });
       return rows;
