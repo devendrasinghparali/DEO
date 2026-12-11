@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1459d8" />
+<title>कक्षा 9 · सामाजिक विज्ञान — अंकन प्रपत्र (विद्यार्थी-वार सेव)</title>
+<style>
+  :root{--or:#ff8f5c;--or2:#f47b4f;--bd:#f4a47c;--navy:#1b2a6b;--rail:#1459d8;--lab:#1b7ba3;--red:#b83030;--grey:#e6e6ea;--bg:#eef0f5;--ink:#222a3a;--ok:#16803c;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--up:#6d28d9;--upbg:#ede9fe}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Devanagari",Roboto,sans-serif;font-size:14px;padding-left:46px}
+  .hidden{display:none!important}
+  /* left rail */
+  #rail{position:fixed;left:0;top:0;bottom:0;width:46px;background:var(--rail);z-index:30;display:flex;flex-direction:column;align-items:center;padding-top:calc(8px + env(safe-area-inset-top,0));gap:6px}
+  #rail button{background:none;border:0;color:#fff;font-size:20px;width:40px;height:40px;cursor:pointer;border-radius:8px}
+  #rail button:active{background:rgba(255,255,255,.2)}
+  #rail .dt{font-size:9px;line-height:1.1;color:#ffd7c2;writing-mode:vertical-rl;transform:rotate(180deg);margin-top:8px}
+  #drawer{position:fixed;inset:0;z-index:40;background:rgba(10,20,50,.45)}
+  .dr-box{position:absolute;left:0;top:0;bottom:0;width:min(86vw,330px);background:#fff;overflow:auto;padding:14px 12px calc(20px + env(safe-area-inset-bottom,0));box-shadow:2px 0 14px rgba(0,0,0,.25)}
+  .dr-box h4{margin:12px 0 6px;color:var(--navy);font-size:13px;border-bottom:2px solid var(--bd);padding-bottom:4px}
+  .dr-box a{display:block;padding:9px 10px;margin:3px 0;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;border:1px solid #e5e8f1}
+  .dr-box a.cur{background:var(--or);color:#fff;border-color:var(--or)}
+  .dr-x{float:right;border:0;background:#eef;border-radius:8px;font-size:18px;width:36px;height:36px}
+  /* top crumb */
+  .crumb{background:#fff;padding:calc(11px + env(safe-area-inset-top,0)) 12px 11px;display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:#1b2234}
+  .crumb i{font-style:normal;color:#8a93a8}
+  #banner{margin:10px 12px 0;padding:10px 12px;border-radius:8px;font-weight:700;font-size:13.5px;white-space:pre-line}
+  #banner.ok{background:var(--okbg);color:var(--ok)}#banner.warn{background:var(--warnbg);color:var(--warn)}#banner.err{background:var(--badbg);color:var(--bad)}
+  .pcard{background:#fff;margin:12px;border:1px solid var(--bd);border-radius:4px;padding:0 0 14px}
+  .phead{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+  .pill{background:var(--or2);color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:9px 14px;white-space:nowrap}
+  .phead h1{flex:1;min-width:180px;margin:0;text-align:center;font-size:16.5px;color:var(--red)}
+  .fs{margin:20px 12px 6px;border:1.5px solid var(--bd);border-radius:6px;padding:16px 12px 14px;position:relative;min-width:0;display:block}
+  .fs>legend{position:absolute;top:-17px;left:14px;background:#fff;border:1.5px solid var(--bd);border-radius:10px;padding:4px 12px;color:#0f2f7a;font-weight:700;font-size:14px;float:none;width:auto}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px}
+  label.lb{display:block;color:var(--lab);font-size:14.5px;margin:2px 0 5px}
+  label.lb b{color:#d11}
+  .in{width:100%;padding:10px 10px;border:1.5px solid var(--bd);border-radius:4px;font-size:14.5px;background:#fff;color:var(--ink);min-height:42px;font-family:inherit}
+  .in[readonly],.in:disabled{background:var(--grey);border-color:#d6d6dc;color:#333}
+  select.in{appearance:auto}
+  hr.sep{border:0;border-top:1px solid #dcdce2;margin:14px 0 12px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .b-search,.b-clear{min-width:130px;padding:11px 18px;background:#fff;border-radius:4px;font-weight:800;font-size:15px;cursor:pointer;border:1.5px solid}
+  .b-search{color:#2bb673;border-color:#35c27d}.b-clear{color:#e0405f;border-color:#e05a78}
+  .b-search:disabled{opacity:.5}
+  .reads{font-size:11.5px;color:#6b7690;margin-left:auto}
+  .note{font-size:12px;color:#6b7690;margin:8px 0 0}
+  /* asked setup */
+  .ask-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+  .ask-i{display:flex;align-items:center;gap:8px;border:1px solid #f1d5c4;border-radius:6px;padding:6px 8px;background:#fffaf6}
+  .ask-i span{flex:1;min-width:0;font-size:12.5px}
+  .ask-i small{display:block;color:#6b7690}
+  .ask-i input{width:62px;text-align:center;padding:8px 4px;border:1.5px solid var(--bd);border-radius:4px;font-size:15px}
+  .thr{margin-top:10px;font-size:13px}
+  .thr input{width:58px;text-align:center;padding:6px;border:1.5px solid var(--bd);border-radius:4px}
+  /* list */
+  .lt-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+  .rpp{display:flex;align-items:center;gap:8px;font-size:14px}
+  .rpp select{border:1.5px solid #0f3b66;border-radius:5px;padding:7px 6px;font-size:14px;background:#fff}
+  .pgr{display:flex;align-items:center;gap:6px;font-size:12px;color:#2a63b0}
+  .pg-b{border:0;background:none;font-size:20px;color:#6b7690;cursor:pointer;padding:0 6px}
+  .pg-b:disabled{opacity:.3}
+  .pg-i{width:38px;text-align:center;border:1.5px solid #cbd2e4;border-radius:6px;padding:6px 2px;font-size:13px}
+  .lt-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-bottom:10px}
+  .tb{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:7px;padding:9px 12px;font-weight:700;font-size:13.5px;cursor:pointer}
+  .tb.fill{background:var(--navy);color:#fff}
+  .sbox{flex:1;min-width:170px;max-width:330px}
+  .sbox input{width:100%;padding:9px 10px 9px 30px;border:2px solid #1f5a52;border-radius:7px;font-size:14px;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2.5'><circle cx='11' cy='11' r='7'/><path d='M21 21l-4.3-4.3'/></svg>") no-repeat 9px center}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  .chip{border:1.5px solid #e2c5b3;background:#fff;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer;color:#5b3a28}
+  .chip.on{background:var(--or);border-color:var(--or);color:#fff}
+  .tabs{display:flex;gap:0;margin:0 0 10px}
+  .tabs button{flex:1;padding:10px;border:1.5px solid var(--or2);background:#fff;color:var(--or2);font-weight:800;font-size:13.5px;cursor:pointer}
+  .tabs button:first-child{border-radius:7px 0 0 7px}.tabs button:last-child{border-radius:0 7px 7px 0}
+  .tabs button.on{background:var(--or2);color:#fff}
+  .tw{overflow:auto;max-width:100%;border:1px solid #cfd3de}
+  table.lt{border-collapse:collapse;width:100%;min-width:600px;background:#fff}
+  table.lt th{background:var(--or);color:#1c1c28;font-size:13.5px;text-align:left;padding:14px 10px;border-right:1px solid #fff;white-space:nowrap}
+  table.lt th.c,table.lt td.c{text-align:center}
+  table.lt td{border:1px solid #cfd3de;padding:10px;font-size:13.5px;vertical-align:middle;height:58px;white-space:nowrap}
+  table.lt td small{display:block;color:#6b7690;font-size:11.5px}
+  table.lt td.act,table.lt th.act{position:sticky;right:0;background:#fff;box-shadow:-3px 0 5px rgba(0,0,0,.1);white-space:nowrap;min-width:112px}
+  table.lt th.act{background:var(--or)}
+  table.lt tr.lk td.act{background:#f7fbf8}
+  table.lt td.nm2{white-space:nowrap}
+  table.lt td small{display:block}
+  .tw table.lt td .bg{margin-top:4px}
+  .ib{width:50px;height:40px;border:1.5px solid #f2b08c;background:#fff;border-radius:6px;color:#ee7a45;font-size:17px;cursor:pointer;line-height:1}
+  .ib:disabled{opacity:.35}
+  .bg{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
+  .bg.saved,.bg.sabs{background:var(--okbg);color:var(--ok)}.bg.pend{background:var(--badbg);color:var(--bad)}
+  .bg.draft,.bg.dabs{background:var(--warnbg);color:var(--warn)}.bg.upd{background:var(--upbg);color:var(--up)}
+  tr.lk td{background:#f7fbf8}
+  /* grid */
+  table.gr{border-collapse:collapse;background:#fff;font-size:13px}
+  table.gr th,table.gr td{border:1px solid #cfd3de;padding:4px 5px;text-align:center}
+  table.gr thead th{background:var(--or);color:#1c1c28;font-size:12px;padding:6px 4px;vertical-align:bottom}
+  table.gr th.v div{writing-mode:vertical-rl;transform:rotate(180deg);margin:auto;max-height:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  table.gr th.grp{background:#ffd2ba;font-size:11px}
+  table.gr .sr{min-width:40px;position:sticky;left:0;background:#fff;z-index:2}
+  table.gr thead .sr{background:var(--or)}
+  table.gr .nm{min-width:150px;text-align:left;position:sticky;left:40px;background:#fff;z-index:2;font-weight:700}
+  table.gr thead .nm{background:var(--or)}
+  table.gr .nm small{display:block;font-weight:400;color:#6b7690}
+  table.gr input.gi{width:56px;text-align:center;border:1.5px solid #d9dfee;border-radius:4px;padding:8px 2px;font-size:14px}
+  table.gr input.gi.bad{border-color:#dc2626;background:#fee2e2}
+  table.gr input.gi:disabled{background:#eef6f0;color:#333}
+  table.gr td.tt{font-weight:800;min-width:54px}
+  table.gr td.act{min-width:150px;white-space:nowrap;text-align:left}
+  table.gr td.absc{background:#fffbeb;font-weight:700;color:#92400e}
+  .bsave,.bupd{border:0;border-radius:6px;padding:9px 11px;font-weight:800;font-size:13px;cursor:pointer}
+  .bsave{background:#16a34a;color:#fff}.bupd{background:var(--up);color:#fff}
+  .abs-mini{font-size:12px;font-weight:700;color:#78350f;margin-right:6px;white-space:nowrap}
+  .abs-mini input{width:17px;height:17px;vertical-align:middle;accent-color:#b45309}
+  /* modal */
+  #modal{position:fixed;inset:0;z-index:50;background:rgba(10,20,50,.5);display:flex;align-items:flex-end;justify-content:center}
+  .mbox{background:#fff;width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0))}
+  .mbox.wide{max-width:1100px}
+  .mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:2px solid var(--bd);padding-bottom:8px;margin-bottom:10px}
+  .mh h3{margin:0;font-size:16px;color:var(--navy)}
+  .mh small{color:#6b7690}
+  .mx{border:0;background:#eef;border-radius:8px;width:38px;height:38px;font-size:19px;cursor:pointer}
+  .abs-bar{display:flex;align-items:center;gap:10px;margin:6px 0 10px;padding:9px 11px;border:1.5px dashed #f59e0b;border-radius:8px;background:#fffbeb;font-weight:800;color:#78350f}
+  .abs-bar input{width:22px;height:22px;accent-color:#b45309}
+  .ghd{font-size:12px;font-weight:800;color:var(--lab);margin:10px 0 3px}
+  .chr{display:flex;align-items:center;gap:8px;border:1px solid #ecd9cc;border-radius:7px;padding:7px 9px;margin-bottom:6px}
+  .chr.bad{border-color:#dc2626;background:#fff1f1}
+  .chr .cn{flex:1;min-width:0;font-weight:600;font-size:13.5px}
+  .chr .cn small{display:block;font-weight:400;color:#6b7690;font-size:11.5px}
+  .chr input{width:76px;text-align:center;padding:10px 4px;border:1.5px solid var(--bd);border-radius:5px;font-size:16px}
+  .chr input:disabled{background:#eef6f0;color:#222}
+  .chr .rv{min-width:60px;text-align:center;font-weight:800}
+  .mf{position:sticky;bottom:calc(0px - 16px - env(safe-area-inset-bottom,0px));background:#fff;padding:10px 0 calc(16px + env(safe-area-inset-bottom,0px));margin-bottom:calc(0px - 16px - env(safe-area-inset-bottom,0px));border-top:2px solid var(--bd);margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .mf .tot{flex:1;min-width:140px;font-weight:700}
+  .mf .tot b{font-size:20px}
+  .mf button{border:0;border-radius:8px;padding:12px 16px;font-weight:800;font-size:14.5px;cursor:pointer}
+  .m-save{background:#16a34a;color:#fff}.m-upd{background:var(--up);color:#fff}.m-cls{background:#e8ecf8;color:var(--navy)}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  /* sheet (full view / print) */
+  table.pa{border-collapse:collapse;width:100%;font-size:11.5px;background:#fff}
+  table.pa th,table.pa td{border:1px solid #444;padding:3px 4px;text-align:center}
+  table.pa td.l{text-align:left;white-space:nowrap}
+  table.pa th.vt div{writing-mode:vertical-rl;transform:rotate(180deg);margin:auto;max-height:170px;overflow:hidden}
+  table.pa th.g{background:#e8eef7;font-size:10.5px}
+  table.pa .red{color:#b42318;font-weight:800}
+  table.pa td.tot{font-weight:800;background:#f1f5f9}
+  .pa-title{font-weight:800;font-size:15px;text-align:center;margin:4px 0}.pa-info{font-size:12px;text-align:center;margin-bottom:8px}
+  .ftr{padding:14px 18px 26px;font-size:12.5px;font-weight:700;color:#1b2234}
+  #print-area{display:none}
+  @media (min-width:900px){.pcard{max-width:1180px;margin-left:auto;margin-right:auto}.mbox{border-radius:14px;margin:auto}#modal{align-items:center}}
+  @media print{
+    body{padding:0;background:#fff}
+    #rail,#drawer,#wrap,#modal{display:none!important}
+    #print-area{display:block!important}
+    @page{size:A4 landscape;margin:8mm}
+  }
+</style>
+</head>
+<body>
+<nav id="rail"><button id="rail-menu" title="सभी पेज">☰</button><button data-go="menu" title="प्रपत्र">📝</button><button data-go="menu" title="रिपोर्ट">📃</button><div class="dt">कक्षा 9 · सामाजिक विज्ञान</div></nav>
+<div id="drawer" class="hidden"><div class="dr-box" id="dr-box"></div></div>
+
+<div id="wrap">
+  <div class="crumb"><span>Home</span><i>›</i><span>अंकन</span><i>›</i><span>कक्षा 9</span><i>›</i><b>सामाजिक विज्ञान · Ankan Form</b></div>
+  <div id="banner" class="hidden"></div>
+
+  <div class="pcard">
+    <div class="phead"><span class="pill">Ankan Form</span><h1>कक्षा 9 · सामाजिक विज्ञान — अंकन प्रपत्र (विद्यार्थी-वार सेव)</h1></div>
+
+    <fieldset class="fs"><legend>School Details</legend>
+      <div class="fgrid">
+        <div><label class="lb" for="f-dise">School UDISE Code <b>*</b></label><input class="in" id="f-dise" inputmode="numeric" maxlength="11" placeholder="11 अंकों का UDISE कोड" autocomplete="off" /></div>
+        <div><label class="lb">Select Academic Year <b>*</b></label><select class="in" disabled><option>2026-27</option></select></div>
+        <div><label class="lb">Select Class <b>*</b></label><select class="in" disabled><option>Class - 9</option></select></div>
+        <div><label class="lb">Subject / विषय</label><input class="in" value="सामाजिक विज्ञान" disabled /></div>
+        <div><label class="lb">शाला का नाम</label><input class="in" id="f-sch" /></div>
+        <div><label class="lb">Block (ब्लॉक)</label><input class="in" id="f-blk" /></div>
+        <div><label class="lb">Sankul (संकुल)</label><input class="in" id="f-snk" /></div>
+        <div><label class="lb">अध्यापनकर्ता (सामाजिक विज्ञान) <b>*</b></label><input class="in" id="f-tch" /></div>
+        <div><label class="lb">पद</label><input class="in" id="f-dsg" /></div>
+        <div><label class="lb">मो. नम्बर <b>*</b></label><input class="in" id="f-mob" inputmode="numeric" maxlength="10" /></div>
+      </div>
+      <hr class="sep" />
+      <div class="btns"><button class="b-search" id="b-search">Search</button><button class="b-clear" id="b-clear">Clear</button><span class="reads" id="reads"></span></div>
+      <p class="note">UDISE कोड डालते ही शाला, ब्लॉक, संकुल, बच्चों की सूची और पहले सेव किया हुआ डाटा सर्वर से अपने-आप आ जाता है।</p>
+    </fieldset>
+
+    <fieldset class="fs" id="fs-ask"><legend>Chapter Marks Setup</legend>
+      <div id="ask-body"></div>
+    </fieldset>
+
+    <fieldset class="fs"><legend>Student List</legend>
+      <div class="lt-top"><div class="rpp"><b>Records per page:</b><select id="per"><option>10</option><option>25</option><option selected>50</option><option>100</option><option>200</option><option>500</option></select></div><div class="pgr" id="pager-top"></div></div>
+      <div class="lt-tools">
+        <button class="tb" id="b-add">➕ विद्यार्थी जोड़ें</button>
+        <button class="tb" id="b-full">📋 पूरा प्रपत्र व्यू</button>
+        <button class="tb" id="b-xl">⇪ Export To Excel</button>
+        <div class="sbox"><input id="q" placeholder="Search..." autocomplete="off" /></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="tabs" id="tabs"><button data-tab="list" class="on">📄 सूची</button><button data-tab="grid">▦ तालिका (अंक भरें)</button></div>
+      <div class="tw" id="tbl"></div>
+      <div class="pgr" id="pager-bot" style="justify-content:flex-end;margin-top:10px"></div>
+    </fieldset>
+  </div>
+  <div class="ftr">2026 © M.P. School Education Department – अंकन प्रपत्र, जिला मंदसौर</div>
+</div>
+<div id="modal" class="hidden"></div>
+<div id="print-area"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, arrayUnion, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+      apiKey: "AIzaSyCxk16OtY3tvYgp8QVjDp4_l3rp5I0ychg",
+      authDomain: "th-mandsaur.firebaseapp.com",
+      projectId: "th-mandsaur",
+      storageBucket: "th-mandsaur.firebasestorage.app",
+      messagingSenderId: "118485242902",
+      appId: "1:118485242902:web:754be2fec87bd113b59137"
+    };
+const db = getFirestore(initializeApp(firebaseConfig));
+
+const MODE = "form", CLS = "9", SUB = "सामाजिक विज्ञान", SUBEN = "SocialScience";
+const DATA = [{"n": "भारत आकार और स्थिति", "a": 4, "g": "समकालीन भारत 1 (भूगोल)"}, {"n": "भारत का भौतिक स्वरूप", "a": 4, "g": "समकालीन भारत 1 (भूगोल)"}, {"n": "अपवाह", "a": 2, "g": "समकालीन भारत 1 (भूगोल)"}, {"n": "जलवायु", "a": 4, "g": "समकालीन भारत 1 (भूगोल)"}, {"n": "प्राकृतिक वनस्पति तथा वन्य प्राणि", "a": 3, "g": "समकालीन भारत 1 (भूगोल)"}, {"n": "जनसंख्या", "a": 4, "g": "समकालीन भारत 1 (भूगोल)"}, {"n": "फ्रांसीसी क्रांति", "a": 2, "g": "भारत और समकालीन विश्व-1"}, {"n": "यूरोप में समाजवाद एवं रूसी क्रांति", "a": 4, "g": "भारत और समकालीन विश्व-1"}, {"n": "नात्सीवाद और हिटलर का उदय", "a": 3, "g": "भारत और समकालीन विश्व-1"}, {"n": "वन्य समाज एवं उपनिवेशवाद", "a": 3, "g": "भारत और समकालीन विश्व-1"}, {"n": "आधुनिक विश्व में चरवाहे", "a": 3, "g": "भारत और समकालीन विश्व-1"}, {"n": "लोकतंत्र क्या और लोकतंत्र क्यों", "a": 5, "g": "लोकतांत्रिक राजनीति"}, {"n": "संविधान निर्माण", "a": 3, "g": "लोकतांत्रिक राजनीति"}, {"n": "चुनावी राजनीति", "a": 3, "g": "लोकतांत्रिक राजनीति"}, {"n": "संस्थाओं का कामकाज", "a": 5, "g": "लोकतांत्रिक राजनीति"}, {"n": "लोकतांत्रिक अधिकार", "a": 4, "g": "लोकतांत्रिक राजनीति"}, {"n": "पालमपुर गांव की कहानी", "a": 3, "g": "अर्थशास्त्र"}, {"n": "संसाधन के रूप में लोग", "a": 4, "g": "अर्थशास्त्र"}, {"n": "निर्धनता एवं चुनौती", "a": 5, "g": "अर्थशास्त्र"}, {"n": "भारत में खाद्य सुरक्षा", "a": 3, "g": "अर्थशास्त्र"}, {"n": "मानचित्र", "a": 4, "g": "अर्थशास्त्र"}];
+const PAGES = [{"k": "form", "c": "9", "s": "गणित", "f": "class9-maths-form.html"}, {"k": "form", "c": "9", "s": "अंग्रेजी", "f": "class9-english-form.html"}, {"k": "form", "c": "9", "s": "विज्ञान", "f": "class9-science-form.html"}, {"k": "form", "c": "9", "s": "सामाजिक विज्ञान", "f": "class9-social-form.html"}, {"k": "form", "c": "10", "s": "गणित", "f": "class10-maths-form.html"}, {"k": "form", "c": "10", "s": "अंग्रेजी", "f": "class10-english-form.html"}, {"k": "form", "c": "10", "s": "विज्ञान", "f": "class10-science-form.html"}, {"k": "form", "c": "10", "s": "सामाजिक विज्ञान", "f": "class10-social-form.html"}, {"k": "report", "c": "9", "s": "गणित", "f": "class9-maths-report.html"}, {"k": "report", "c": "9", "s": "अंग्रेजी", "f": "class9-english-report.html"}, {"k": "report", "c": "9", "s": "विज्ञान", "f": "class9-science-report.html"}, {"k": "report", "c": "9", "s": "सामाजिक विज्ञान", "f": "class9-social-report.html"}, {"k": "report", "c": "10", "s": "गणित", "f": "class10-maths-report.html"}, {"k": "report", "c": "10", "s": "अंग्रेजी", "f": "class10-english-report.html"}, {"k": "report", "c": "10", "s": "विज्ञान", "f": "class10-science-report.html"}, {"k": "report", "c": "10", "s": "सामाजिक विज्ञान", "f": "class10-social-report.html"}];
+const MAX_ST = 1000, ROSTER_LIMIT = 3000, MARKS_LIMIT = 2000, ROSTER_TTL = 6 * 3600 * 1000;
+const isForm = MODE === "form";
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const onlyDecimal = (v) => { let s = String(v ?? "").replace(/[^0-9.]/g, ""); const d = s.indexOf("."); if (d !== -1) s = s.slice(0, d + 1) + s.slice(d + 1).replace(/\./g, ""); return s; };
+const num = (v) => { const s = String(v ?? "").trim(); return s !== "" && /^\d+(\.\d+)?$/.test(s) ? Number(s) : null; };
+const fmt = (n) => String(Math.round(n * 100) / 100);
+const uid = (p) => p + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+const getJ = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } };
+const setJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const gen = (v) => { const s = String(v || "").trim(); if (/^(m|male|boy|बालक|लड़का|पुरुष)/i.test(s)) return "Boy"; if (/^(f|female|girl|बालिका|लड़की|महिला)/i.test(s)) return "Girl"; return s; };
+const clsTag = (v) => { const s = String(v || "").trim(); if (!s) return ""; if (/(^|\D)0?10(\D|$)/.test(s)) return "10"; if (/(^|\D)0?9(\D|$)/.test(s)) return "9"; return "x"; };
+
+const K = { C: "ankan-common-cls" + CLS, S: "ankan-cls" + CLS + "-" + SUB };
+const CH = DATA.length;
+
+const fresh = () => ({ ch: DATA.map((x) => ({ name: x.n, allot: String(x.a), asked: "", grp: x.g || "" })), st: [], hi: "75", lo: "33", teacher: "", desig: "", mobile: "" });
+function normalize(d) {
+  const o = (d && Array.isArray(d.st)) ? d : fresh();
+  o.ch = DATA.map((x, i) => ({ name: x.n, allot: String(x.a), asked: onlyDecimal(o.ch?.[i]?.asked || ""), grp: x.g || "" }));
+  o.st = o.st.filter((s) => (s.name && String(s.name).trim()) || (s.roll && String(s.roll).trim())).map((s) => ({
+    ...s, name: String(s.name || ""), roll: String(s.roll || ""), samagraId: String(s.samagraId || s.roll || ""),
+    fatherName: s.fatherName || "", motherName: s.motherName || "", gender: s.gender || "",
+    saved: !!s.saved, editing: !!s.editing, absent: !!s.absent,
+    marks: Array.from({ length: CH }, (_, c) => onlyDecimal(s.marks?.[c] || ""))
+  }));
+  o.hi = onlyDecimal(o.hi || "75") || "75"; o.lo = onlyDecimal(o.lo || "33") || "33";
+  o.teacher = String(o.teacher || ""); o.desig = String(o.desig || ""); o.mobile = String(o.mobile || "").replace(/\D/g, "");
+  return o;
+}
+
+let A = {
+  common: Object.assign({ block: "", sankul: "", school: "", dise: "", blockLocked: false, sankulLocked: false }, isForm ? getJ(K.C, {}) : { dise: (() => { try { return localStorage.getItem("ankan3-report-dise") || ""; } catch (e) { return ""; } })() }),
+  o: isForm ? normalize(getJ(K.S, null)) : fresh(),
+  q: "", filt: "all", per: 50, page: 1, tab: "list", reads: 0, busy: false
+};
+const save = () => { if (isForm) { setJ(K.C, A.common); setJ(K.S, A.o); } else { try { localStorage.setItem("ankan3-report-dise", A.common.dise || ""); } catch (e) {} } };
+let _st; const saveSoon = () => { clearTimeout(_st); _st = setTimeout(save, 350); };
+const addReads = (n) => { A.reads += n; $("reads").textContent = "Firestore Reads (इस पेज पर): " + A.reads; };
+function say(t, tone) { const b = $("banner"); if (!t) { b.className = "hidden"; b.textContent = ""; return; } b.className = tone || "ok"; b.textContent = t; }
+
+/* ---------- गणना ---------- */
+function one(s) {
+  const o = A.o, hi = num(o.hi) ?? 75, lo = num(o.lo) ?? 33;
+  const qTot = o.ch.reduce((a, c) => a + (num(c.asked) || 0), 0);
+  const bad = []; let t = 0, any = false;
+  for (let c = 0; c < CH; c++) {
+    const v = num(s.marks[c]), b = num(o.ch[c].asked) || 0;
+    if (v !== null) { if (v < 0 || (b > 0 && v > b)) bad[c] = true; t += v; any = true; }
+  }
+  const tot = any ? Math.round(t * 100) / 100 : null;
+  let gr = "अपूर्ण";
+  if (s.absent) gr = "अनुपस्थित";
+  else if (any && qTot > 0) { const p = (t / qTot) * 100; gr = p >= hi ? "उत्कृष्ट" : p >= lo ? "संतोषजनक" : "असंतोषजनक"; }
+  return { tot, gr, bad, qTot };
+}
+function calc(o) {
+  const hi = num(o.hi) ?? 75, lo = num(o.lo) ?? 33;
+  const aTot = o.ch.reduce((a, c) => a + (num(c.allot) || 0), 0), qTot = o.ch.reduce((a, c) => a + (num(c.asked) || 0), 0);
+  const cnt = { ex: Array(CH + 1).fill(0), sat: Array(CH + 1).fill(0), uns: Array(CH + 1).fill(0) }, bad = {}, tots = [], gr = [];
+  const bump = (v, b, c) => { if (v === null || b <= 0) return; const p = (v / b) * 100; cnt[p >= hi ? "ex" : p >= lo ? "sat" : "uns"][c]++; };
+  o.st.forEach((s, r) => {
+    if (s.absent) { tots.push(null); gr.push("अनुपस्थित"); return; }
+    let t = 0, any = false;
+    for (let c = 0; c < CH; c++) {
+      const v = num(s.marks[c]), b = num(o.ch[c]?.asked) || 0;
+      if (v !== null && (v < 0 || (b > 0 && v > b))) bad[r + "-" + c] = true;
+      if (v !== null) { t += v; any = true; bump(v, b, c); }
+    }
+    tots.push(any ? Math.round(t * 100) / 100 : null);
+    if (any && qTot > 0) { bump(t, qTot, CH); const p = (t / qTot) * 100; gr.push(p >= hi ? "उत्कृष्ट" : p >= lo ? "संतोषजनक" : "असंतोषजनक"); } else gr.push("अपूर्ण");
+  });
+  return { aTot, qTot, cnt, bad, tots, gr };
+}
+const hasMarks = (s) => s.marks.some((m) => num(m) !== null);
+const isLocked = (s) => !!s.saved && !s.editing;
+function stat(s) {
+  if (s.saved && !s.editing) return s.absent ? "sabs" : "saved";
+  if (s.saved && s.editing) return "upd";
+  if (s.absent) return "dabs";
+  return hasMarks(s) ? "draft" : "pend";
+}
+const LBL = { saved: "✔ सेव", sabs: "✔ सेव (अनुपस्थित)", upd: "✎ अपडेट जारी", draft: "✎ ड्राफ्ट – सेव नहीं", dabs: "🚫 अनुपस्थित – सेव नहीं", pend: "⏳ बाकी" };
+const grpSaved = (t) => t === "saved" || t === "sabs" || t === "upd";
+
+/* ---------- स्कूल / शिक्षक फ़ील्ड ---------- */
+function renderSchool() {
+  const c = A.common, o = A.o;
+  $("f-dise").value = c.dise || "";
+  $("f-sch").value = c.school || ""; $("f-blk").value = c.block || ""; $("f-snk").value = c.sankul || "";
+  $("f-tch").value = o.teacher || ""; $("f-dsg").value = o.desig || ""; $("f-mob").value = o.mobile || "";
+  $("f-sch").readOnly = !isForm; $("f-blk").readOnly = !isForm || (c.blockLocked && !!c.block); $("f-snk").readOnly = !isForm || (c.sankulLocked && !!c.sankul);
+  ["f-tch", "f-dsg", "f-mob"].forEach((id) => { $(id).readOnly = !isForm; });
+}
+function renderAsk() {
+  const o = A.o, st = calc(o);
+  if (!isForm) { $("fs-ask").classList.add("hidden"); return; }
+  $("ask-body").innerHTML =
+    '<div class="ask-grid">' + o.ch.map((c, i) => '<div class="ask-i"><span>' + (i + 1) + ". " + esc(c.name) + "<small>" + (c.grp ? esc(c.grp) + " · " : "") + "आबंटित: " + esc(c.allot) + '</small></span><input class="num" data-ask="' + i + '" inputmode="decimal" placeholder="0" value="' + esc(c.asked) + '" /></div>').join("") + "</div>" +
+    '<div class="thr">कुल आबंटित: <b>' + fmt(st.aTot) + '</b> · कुल पूछे गए: <b id="q-tot">' + fmt(st.qTot) + '</b> &nbsp;|&nbsp; उत्कृष्ट ≥ <input class="num" id="t-hi" inputmode="decimal" value="' + esc(o.hi) + '" /> % · संतोषजनक ≥ <input class="num" id="t-lo" inputmode="decimal" value="' + esc(o.lo) + '" /> %</div>' +
+    '<p class="note">पहले हर अध्याय के पूछे गए अंक भरें। सेव हो चुके बच्चों के बाद ये अंक बदलें तो उन बच्चों को "अपडेट" करके दोबारा सेव करें।</p>';
+}
+
+/* ---------- सूची / तालिका ---------- */
+function filtered() {
+  const q = A.q.trim().toLowerCase();
+  return A.o.st.map((s, i) => ({ s, i })).filter(({ s }) => {
+    if (q && !(s.name.toLowerCase().includes(q) || String(s.roll).toLowerCase().includes(q) || String(s.fatherName).toLowerCase().includes(q))) return false;
+    const t = stat(s);
+    if (A.filt === "saved" && !grpSaved(t)) return false;
+    if (A.filt === "pend" && grpSaved(t)) return false;
+    if (A.filt === "abs" && !s.absent) return false;
+    return true;
+  });
+}
+function renderChips() {
+  const all = A.o.st.length; let sv = 0, ab = 0;
+  A.o.st.forEach((s) => { if (grpSaved(stat(s))) sv++; if (s.absent) ab++; });
+  const mk = (k, l, n) => '<button class="chip' + (A.filt === k ? " on" : "") + '" data-f="' + k + '">' + l + " (" + n + ")</button>";
+  $("chips").innerHTML = mk("all", "सभी", all) + mk("saved", "सेव", sv) + mk("pend", "बाकी", all - sv) + mk("abs", "अनुपस्थित", ab);
+}
+function pagerHTML(pages, n) {
+  return '<span>Page ' + A.page + " of " + pages + " (" + n + ' items)</span><button class="pg-b" data-pg="prev"' + (A.page <= 1 ? " disabled" : "") + '>‹</button><input class="pg-i" data-pgi value="' + A.page + '" inputmode="numeric" /><span>of ' + pages + '</span><button class="pg-b" data-pg="next"' + (A.page >= pages ? " disabled" : "") + ">›</button>";
+}
+function renderTable() {
+  const rows = filtered(), n = rows.length, pages = Math.max(1, Math.ceil(n / A.per));
+  A.page = Math.min(Math.max(1, A.page), pages);
+  const start = (A.page - 1) * A.per, slice = rows.slice(start, start + A.per), C = calc(A.o);
+  $("pager-top").innerHTML = pagerHTML(pages, n); $("pager-bot").innerHTML = pagerHTML(pages, n);
+  if (!A.o.st.length) { $("tbl").innerHTML = '<div style="padding:18px;text-align:center;color:#6b7690">UDISE कोड डालकर Search करें — बच्चों की सूची यहाँ आएगी' + (isForm ? ' (या "➕ विद्यार्थी जोड़ें" से जोड़ें)' : "") + ".</div>"; return; }
+  if (!n) { $("tbl").innerHTML = '<div style="padding:18px;text-align:center;color:#6b7690">कोई विद्यार्थी नहीं मिला।</div>'; return; }
+  if (isForm && A.tab === "grid") { $("tbl").innerHTML = gridHTML(slice, C, start); return; }
+  let h = '<table class="lt"><thead><tr><th class="c" style="width:48px">क्र.</th><th>Student Name</th><th>Gender</th><th>Class</th><th>Scholar Number</th><th class="c">कुल अंक</th><th class="c act">' + (isForm ? "Edit / View" : "View") + '</th></tr></thead><tbody>';
+  slice.forEach(({ s, i }, k) => {
+    const t = stat(s), tot = C.tots[i], lk = isLocked(s);
+    h += '<tr class="' + (lk ? "lk" : "") + '"><td class="c">' + (start + k + 1) + "</td><td><b>" + esc(s.name || "—") + "</b>" + (s.fatherName ? "<small>पिता: " + esc(s.fatherName) + "</small>" : "") + '<span class="bg ' + t + '">' + LBL[t] + "</span></td><td>" + esc(gen(s.gender)) + "</td><td>Class - " + CLS + "</td><td>" + esc(s.roll || "—") + '</td><td class="c">' + (s.absent ? "अनु." : tot !== null ? fmt(tot) : "—") + '</td><td class="c act">' +
+      (isForm ? '<button class="ib" data-edit="' + i + '" title="' + (lk ? "लॉक – बदलने के लिए अपडेट दबाएँ" : "अंक भरें / एडिट") + '">' + (lk ? "🔒" : "✎") + "</button>" + ' ' : '') + '<button class="ib" data-view="' + i + '" title="देखें">◉</button>' + (isForm && !s.fromDb && !s.saved ? ' <button class="ib" data-rm="' + i + '" title="हटाएँ" style="width:38px">🗑</button>' : "") + '</td></tr>';
+  });
+  $("tbl").innerHTML = h + "</tbody></table>";
+}
+function gridHTML(slice, C, start) {
+  const o = A.o, hasG = o.ch.some((c) => c.grp && c.grp.trim());
+  let g = "";
+  if (hasG) { const sp = []; o.ch.forEach((c) => { const x = (c.grp || "").trim(); if (sp.length && sp[sp.length - 1].g === x) sp[sp.length - 1].n++; else sp.push({ g: x, n: 1 }); }); g = '<tr><th class="sr"></th><th class="nm"></th>' + sp.map((x) => '<th class="grp" colspan="' + x.n + '">' + esc(x.g) + "</th>").join("") + "<th></th><th></th></tr>"; }
+  let h = '<table class="gr"><thead>' + g + '<tr><th class="sr">क्र.</th><th class="nm">विद्यार्थी</th>' + o.ch.map((c) => '<th class="v"><div>' + esc(c.name) + "</div></th>").join("") + "<th>कुल</th><th>सेव / अपडेट</th></tr>" +
+    '<tr><th class="sr"></th><th class="nm" style="text-align:right">आबंटित →</th>' + o.ch.map((c) => "<th>" + esc(c.allot) + "</th>").join("") + "<th>" + fmt(C.aTot) + "</th><th></th></tr>" +
+    '<tr><th class="sr"></th><th class="nm" style="text-align:right">पूछे गए →</th>' + o.ch.map((c) => "<th>" + esc(c.asked || "—") + "</th>").join("") + "<th>" + fmt(C.qTot) + "</th><th></th></tr></thead><tbody>";
+  slice.forEach(({ s, i }, k) => {
+    const lk = isLocked(s), tot = C.tots[i];
+    h += '<tr class="' + (lk ? "lk" : "") + '"><td class="sr">' + (start + k + 1) + '</td><td class="nm">' + esc(s.name || "—") + "<small>" + esc(s.roll) + "</small></td>" +
+      (s.absent ? '<td colspan="' + CH + '" class="absc">🚫 अनुपस्थित</td>' : o.ch.map((_, c) => '<td><input class="gi num' + (C.bad[i + "-" + c] ? " bad" : "") + '" data-gi="' + i + '" data-gc="' + c + '" inputmode="decimal" placeholder="-" value="' + esc(s.marks[c] || "") + '"' + (lk ? " disabled" : "") + " /></td>").join("")) +
+      '<td class="tt" id="gt-' + i + '">' + (s.absent ? "अनु." : tot !== null ? fmt(tot) : "") + '</td><td class="act">' +
+      (lk ? '<button class="bupd" data-gupd="' + i + '">✎ अपडेट</button>' : '<label class="abs-mini"><input type="checkbox" data-gabs="' + i + '"' + (s.absent ? " checked" : "") + "> अनु.</label><button class=\"bsave\" data-gsave=\"" + i + "\">💾 सेव</button>") + "</td></tr>";
+  });
+  return h + "</tbody></table>";
+}
+function renderAll() {
+  renderSchool(); renderAsk(); renderChips(); renderTable();
+  $("tabs").classList.toggle("hidden", !isForm); $("b-add").classList.toggle("hidden", !isForm);
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === A.tab));
+}
+
+/* ---------- मॉडल: एडिट / व्यू ---------- */
+function closeModal() { $("modal").className = "hidden"; $("modal").innerHTML = ""; }
+function openModal(html, wide) { $("modal").className = ""; $("modal").innerHTML = '<div class="mbox' + (wide ? " wide" : "") + '">' + html + "</div>"; }
+let CUR = -1;
+function openStudent(i, mode) {
+  const s = A.o.st[i]; if (!s) return; CUR = i;
+  const edit = isForm && mode === "edit" && !isLocked(s), r = one(s);
+  let body = "";
+  if (edit) body += '<label class="abs-bar"><input type="checkbox" id="m-abs"' + (s.absent ? " checked" : "") + " /> 🚫 यह विद्यार्थी अनुपस्थित है</label>";
+  else if (s.absent) body += '<div class="abs-bar">🚫 अनुपस्थित</div>';
+  let lastG = null;
+  if (!s.absent || edit) body += A.o.ch.map((c, c2) => {
+    const grp = (c.grp || "").trim(); let gh = ""; if (grp !== lastG) { if (grp) gh = '<div class="ghd">' + esc(grp) + "</div>"; lastG = grp; }
+    const v = num(s.marks[c2]), b = num(c.asked) || 0, pc = (v !== null && b > 0) ? Math.round((v / b) * 100) + "%" : "";
+    return gh + '<div class="chr' + (r.bad[c2] ? " bad" : "") + '" id="mr-' + c2 + '"><div class="cn">' + (c2 + 1) + ". " + esc(c.name) + "<small>आबंटित " + esc(c.allot) + " · पूछे गए " + esc(c.asked || "—") + '</small></div><input class="num" data-mi="' + c2 + '" inputmode="decimal" placeholder="0" value="' + esc(s.marks[c2] || "") + '"' + (edit && !s.absent ? "" : " disabled") + ' /><div class="rv" id="mp-' + c2 + '">' + pc + "</div></div>";
+  }).join("");
+  const foot = '<div class="mf"><div class="tot">कुल: <b id="m-tot">' + (s.absent ? "अनुपस्थित" : r.tot !== null ? fmt(r.tot) : "—") + '</b> <span id="m-gr">' + (r.qTot > 0 ? esc(r.gr) : "") + "</span></div>" +
+    (edit ? '<button class="m-save" id="m-save">💾 सेव करें</button>' : (isForm && isLocked(s) ? '<button class="m-upd" id="m-upd">✎ अपडेट (बदलाव करें)</button>' : "")) + '<button class="m-cls" data-close>बंद करें</button></div>';
+  const stt = stat(s);
+  openModal('<div class="mh"><div><h3>' + esc(s.name || "विद्यार्थी") + '</h3><small>Scholar/Samagra: ' + esc(s.roll || "—") + (s.fatherName ? " · पिता: " + esc(s.fatherName) : "") + " · " + esc(gen(s.gender)) + '</small><br><span class="bg ' + stt + '">' + LBL[stt] + '</span></div><button class="mx" data-close>✕</button></div>' + body + foot, false);
+}
+function refreshModalCalc() {
+  const s = A.o.st[CUR]; if (!s || !$("m-tot")) return; const r = one(s);
+  $("m-tot").textContent = s.absent ? "अनुपस्थित" : r.tot !== null ? fmt(r.tot) : "—"; $("m-gr").textContent = r.qTot > 0 ? r.gr : "";
+  A.o.ch.forEach((c, k) => { const row = $("mr-" + k); if (row) row.classList.toggle("bad", !!r.bad[k]); const v = num(s.marks[k]), b = num(c.asked) || 0; const p = $("mp-" + k); if (p) p.textContent = (v !== null && b > 0) ? Math.round((v / b) * 100) + "%" : ""; });
+}
+
+/* ---------- सेव (एक-एक विद्यार्थी) ---------- */
+let pendingWrites = 0;
+window.addEventListener("beforeunload", (e) => { if (pendingWrites > 0) { e.preventDefault(); e.returnValue = ""; } });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function withTimeout(p, ms) { return new Promise((res, rej) => { const t = setTimeout(() => rej(Object.assign(new Error("नेटवर्क धीमा है — सर्वर से जवाब नहीं आया"), { code: "timeout" })), ms); p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); }); }); }
+async function writeWithRetry(fn) {
+  pendingWrites++;
+  try { let last; for (let i = 0; i < 3; i++) { try { return await withTimeout(fn(), 20000); } catch (e) { last = e; if (e && (e.code === "permission-denied" || e.code === "invalid-argument")) break; await sleep(900 * (i + 1) + Math.random() * 900); } } throw last; }
+  finally { pendingWrites--; }
+}
+function indexShard(info) { const s = String(info.dise || info.school || ""); let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 10; }
+async function updateReportIndexSafely(info) {
+  try {
+    if (!info.dise && !info.school) return;
+    const entry = { dise: info.dise || "", school: info.school || "", block: info.block || "", sankul: info.sankul || "" };
+    const k = "ankan-idx3-" + [entry.dise, entry.school, entry.block, entry.sankul].join("|");
+    try { if (localStorage.getItem(k)) return; } catch (e) {}
+    await writeWithRetry(() => setDoc(doc(db, "meta", "reportIndex_" + indexShard(entry)), { items: arrayUnion(entry), updatedAt: new Date().toISOString() }, { merge: true }));
+    try { localStorage.setItem(k, "1"); } catch (e) {}
+  } catch (e) {}
+}
+function cleanForFirestore(obj) { return JSON.parse(JSON.stringify(obj, (k, v) => (v === undefined ? null : v))); }
+function missInfo() {
+  const m = [], c = A.common, o = A.o;
+  if (!(c.school || "").trim()) m.push("शाला का नाम");
+  if (!/^\d{11}$/.test((c.dise || "").trim())) m.push("11 अंकों का UDISE कोड (Search करें)");
+  if (!(o.teacher || "").trim()) m.push("अध्यापनकर्ता का नाम");
+  if (!/^[6-9]\d{9}$/.test((o.mobile || "").trim())) m.push("सही 10 अंकों का मो. नम्बर");
+  return m;
+}
+async function saveStudent(i) {
+  if (!isForm || A.busy) return false;
+  const s = A.o.st[i]; if (!s) return false;
+  const miss = missInfo(); if (miss.length) { say("कृपया भरें: " + miss.join(", "), "err"); return false; }
+  if (!s.name.trim()) { say("विद्यार्थी का नाम आवश्यक है।", "err"); return false; }
+  const r = one(s);
+  if (!s.absent) {
+    if (r.qTot <= 0) { say("⚠ पहले ऊपर 'Chapter Marks Setup' में पूछे गए अंक भरें।", "err"); return false; }
+    if (r.bad.some(Boolean)) { say("⚠ \"" + s.name.trim() + "\" के कुछ अंक पूछे गए अंकों से अधिक हैं — सुधारें।", "err"); return false; }
+    if (r.tot === null) { say("⚠ \"" + s.name.trim() + "\" का कोई अंक नहीं भरा — अंक भरें या अनुपस्थित मार्क करें, तभी सेव होगा।", "err"); return false; }
+  }
+  if (!s.id) s.id = uid("stu");
+  const c = A.common, o = A.o, now = new Date().toISOString();
+  const key = encodeURIComponent([c.dise || "no-dise", CLS, SUB, s.id || s.roll || s.name].join("__")).slice(0, 900);
+  const rec = {
+    id: key, block: (c.block || "").trim(), sankul: (c.sankul || "").trim(), school: (c.school || "").trim(), dise: (c.dise || "").trim(),
+    teacher: (o.teacher || "").trim(), desig: (o.desig || "").trim(), mobile: (o.mobile || "").trim(), cls: CLS, subject: SUB,
+    chapters: o.ch.map((x) => ({ name: x.name.trim(), grp: x.grp || "", allot: num(x.allot) ?? 0, asked: num(x.asked) ?? 0 })),
+    allotTotal: o.ch.reduce((a, x) => a + (num(x.allot) || 0), 0), askedTotal: r.qTot,
+    gradeLabel: s.absent ? "अनुपस्थित" : (r.gr || "अपूर्ण"), absent: !!s.absent, createdAt: s.createdAt || now, updatedAt: now,
+    student: {
+      id: String(s.id), name: s.name.trim(), roll: String(s.roll || "").trim(), samagraId: String(s.samagraId || s.roll || "").trim(),
+      fatherName: s.fatherName || "", motherName: s.motherName || "", gender: s.gender || "",
+      marks: s.absent ? Array(CH).fill("") : s.marks.map((m) => onlyDecimal(m)), total: s.absent ? 0 : (r.tot ?? 0), absent: !!s.absent
+    }
+  };
+  A.busy = true; say("⏳ सेव हो रहा है...", "warn");
+  try {
+    await writeWithRetry(() => setDoc(doc(db, "studentMarks", key), cleanForFirestore(Object.assign({}, rec, { updatedAt: new Date().toISOString() })), { merge: true }));
+    s.saved = true; s.editing = false; s.createdAt = rec.createdAt; save();
+    updateReportIndexSafely(rec);
+    say("✔ \"" + s.name.trim() + "\" सेव हो गया। बदलाव के लिए 'अपडेट' दबाएँ।", "ok");
+    A.busy = false; return true;
+  } catch (e) {
+    console.error(e); A.busy = false;
+    say("❌ सेव नहीं हुआ (नेटवर्क/सर्वर समस्या): " + (e.message || "") + "\nइंटरनेट जाँचकर फिर 'सेव' दबाएँ — डाटा आपके फ़ोन में सुरक्षित है।", "err");
+    return false;
+  }
+}
+
+/* ---------- सर्वर से लोड (Search पर) ---------- */
+const formIdFor = (code) => encodeURIComponent([code || "no-dise", CLS, SUB].join("__")).slice(0, 900);
+const permErr = (e) => e && (e.code === "permission-denied" || String(e.message || "").toLowerCase().includes("permission"));
+function mapStu(d) {
+  const x = d.data();
+  return {
+    id: d.id, name: x["Student Name"] || x.studentName || x.name || x.student_name || "",
+    roll: x["Samagra Id"] || x.samagraId || x.samagra || x.roll || x.rollNo || "", samagraId: x["Samagra Id"] || x.samagraId || x.samagra || x.roll || "",
+    fatherName: x["Father Name"] || x.fatherName || x.father || x.father_name || "", motherName: x["Mother Name"] || x.motherName || x.mother || "",
+    gender: x.Gender || x.gender || "", cls: clsTag(x["Class"] || x.class || x.cls)
+  };
+}
+async function fetchRoster(code) {
+  let reads = 0, school = "", block = "", sankul = "", students = [], perm = false;
+  const pick = (x) => ({ b: x.block || x.Block || x.BLOCK || x["Block Name"] || x["BLOCK NAME"] || "", s: x.sankul || x.Sankul || x.SANKUL || x.cluster || x["Sankul Name"] || x["Cluster"] || "", n: x.name || x.schoolName || x.school || x["School Name"] || x["SCHOOL NAME"] || "" });
+  try { const sn = await getDoc(doc(db, "schools", code)); reads++; if (sn.exists()) { const p = pick(sn.data()); school = p.n; block = p.b; sankul = p.s; } } catch (e) { if (permErr(e)) perm = true; }
+  for (const f of ["Dise Code", "diseCode", "udise", "dise"]) {
+    try {
+      const snap = await getDocs(query(collection(db, "students"), where(f, "==", code), limit(ROSTER_LIMIT)));
+      reads += Math.max(1, snap.size);
+      if (!snap.empty) {
+        const first = snap.docs[0].data(), p = pick(first);
+        if (!block) block = p.b; if (!sankul) sankul = p.s; if (!school) school = first.school || first.schoolName || first["School Name"] || "";
+        students = snap.docs.map(mapStu).filter((s) => s.cls !== "x");
+        break;
+      }
+    } catch (e) { if (permErr(e)) perm = true; }
+  }
+  if (!students.length) {
+    try { const sub = await getDocs(collection(db, "schools", code, "students")); reads += Math.max(1, sub.size); students = sub.docs.map(mapStu); } catch (e) { if (permErr(e)) perm = true; }
+  }
+  if (!block || !sankul || !school) {
+    for (const nm of ["reportIndex_" + indexShard({ dise: code }), "reportIndex"]) {
+      try {
+        const sn = await getDoc(doc(db, "meta", nm)); reads++;
+        if (sn.exists() && Array.isArray(sn.data().items)) { const it = sn.data().items.find((x) => x && String(x.dise) === code); if (it) { block = block || it.block || ""; sankul = sankul || it.sankul || ""; school = school || it.school || ""; } }
+        if (block && sankul && school) break;
+      } catch (e) {}
+    }
+  }
+  const seen = new Set(); students = students.filter((s) => { if (seen.has(s.id)) return false; seen.add(s.id); return true; });
+  return { school, block, sankul, students, reads, perm };
+}
+async function getRoster(code) {
+  const key = "ankan3-roster-" + code, c = getJ(key, null);
+  if (c && c.t && Date.now() - c.t < ROSTER_TTL && Array.isArray(c.students) && c.students.length) return Object.assign({ cache: true, reads: 0 }, c);
+  const R = await fetchRoster(code);
+  addReads(R.reads);
+  if (R.students.length) setJ(key, { t: Date.now(), school: R.school, block: R.block, sankul: R.sankul, students: R.students });
+  return R;
+}
+const mkStu = (id, r, fromDb) => ({ id: String(id || uid("stu")), name: r.name || "", roll: String(r.roll || r.samagraId || ""), samagraId: String(r.samagraId || r.roll || ""), fatherName: r.fatherName || "", motherName: r.motherName || "", gender: r.gender || "", fromDb: !!fromDb, absent: false, saved: false, editing: false, marks: Array(CH).fill("") });
+function applyRoster(R) {
+  const o = A.o, list = R.students.filter((s) => s.cls === CLS || s.cls === "");
+  const prev = new Map(o.st.map((s) => [String(s.id), s]));
+  const next = list.map((r) => {
+    const p = prev.get(String(r.id));
+    if (p) { p.name = r.name || p.name; p.roll = r.roll || p.roll; p.samagraId = r.samagraId || p.samagraId; p.fatherName = r.fatherName || p.fatherName; p.motherName = r.motherName || p.motherName; p.gender = r.gender || p.gender; p.fromDb = true; prev.delete(String(r.id)); return p; }
+    return mkStu(r.id, r, true);
+  });
+  next.sort((a, b) => a.name.localeCompare(b.name, "hi"));
+  o.st = next.concat([...prev.values()]);
+  return list.length;
+}
+async function loadCloud() {
+  const code = A.common.dise; let reads = 0, err = null, formDoc = null, recs = [];
+  try { const fs = await getDoc(doc(db, "classForms", formIdFor(code))); reads++; if (fs.exists()) formDoc = fs.data(); } catch (e) { err = e; }
+  try {
+    let qs;
+    try { qs = await getDocs(query(collection(db, "studentMarks"), where("dise", "==", code), where("cls", "==", CLS), where("subject", "==", SUB), limit(MARKS_LIMIT))); recs = qs.docs.map((d) => d.data()); }
+    catch (e) { if (e && e.code === "failed-precondition") { qs = await getDocs(query(collection(db, "studentMarks"), where("dise", "==", code), limit(5000))); recs = qs.docs.map((d) => d.data()).filter((r) => r && String(r.cls) === CLS && r.subject === SUB); } else throw e; }
+    reads += Math.max(1, qs.size);
+  } catch (e) { err = e; }
+  addReads(reads);
+  const o = A.o, entries = [];
+  if (formDoc && Array.isArray(formDoc.students)) { const ts = String(formDoc.updatedAt || formDoc.createdAt || ""); formDoc.students.forEach((x) => { if (x) entries.push({ ts, x, form: true }); }); }
+  recs.forEach((r) => { if (r && r.student) entries.push({ ts: String(r.updatedAt || r.createdAt || ""), x: Object.assign({}, r.student, { absent: !!(r.student.absent || r.absent) }), created: r.createdAt }); });
+  entries.sort((a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0));
+  const byId = new Map(o.st.map((s) => [String(s.id), s])), byRoll = new Map(); o.st.forEach((s) => { if (s.roll) byRoll.set(String(s.roll), s); });
+  const done = new Set(); let nSaved = 0;
+  entries.forEach(({ x, created }) => {
+    if (!x || (!x.id && !x.name && !x.roll)) return;
+    const marks = Array.isArray(x.marks) ? x.marks : [], filled = marks.some((m) => num(String(m)) !== null), absent = !!x.absent;
+    let s = byId.get(String(x.id)) || (x.roll ? byRoll.get(String(x.roll)) : null);
+    if (!s) { s = mkStu(x.id, x, !String(x.id || "").startsWith("stu_")); o.st.push(s); byId.set(String(s.id), s); }
+    if (done.has(s.id) || !(filled || absent)) return;
+    done.add(s.id); nSaved++;
+    s.saved = true; s.editing = false; s.absent = absent; s.createdAt = created || s.createdAt;
+    s.marks = Array.from({ length: CH }, (_, c) => (absent ? "" : onlyDecimal(String(marks[c] ?? ""))));
+  });
+  const info = [formDoc].concat(recs).filter(Boolean).sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")))[0];
+  if (info) {
+    const ch = Array.isArray(info.chapters) ? info.chapters : [];
+    for (let c = 0; c < CH; c++) { const a = ch[c] && ch[c].asked; if (a > 0 && (nSaved > 0 || !String(o.ch[c].asked || "").trim())) o.ch[c].asked = String(a); }
+    if (!isForm || !(o.teacher || "").trim()) o.teacher = String(info.teacher || o.teacher || "");
+    if (!isForm || !(o.desig || "").trim()) o.desig = String(info.desig || o.desig || "");
+    if (!isForm || !(o.mobile || "").trim()) o.mobile = String(info.mobile || o.mobile || "").replace(/\D/g, "");
+    if (!A.common.school && info.school) A.common.school = String(info.school);
+    if (!A.common.block && info.block) A.common.block = String(info.block);
+    if (!A.common.sankul && info.sankul) A.common.sankul = String(info.sankul);
+  }
+  return { nSaved, reads, err };
+}
+async function searchUdise() {
+  const code = $("f-dise").value.replace(/\D/g, "");
+  if (code.length !== 11) { say("कृपया 11 अंकों का सही UDISE कोड डालें।", "err"); return; }
+  if (A.busy) return; A.busy = true; $("b-search").disabled = true;
+  say("⏳ सर्वर से डाटा लोड हो रहा है...", "warn");
+  try {
+    const prev = A.common.dise;
+    if (!isForm) A.o = fresh(); else if (prev && prev !== code) A.o.st = [];
+    A.common.dise = code;
+    const R = await getRoster(code);
+    if (R.school) A.common.school = R.school;
+    if (R.block) { A.common.block = R.block; A.common.blockLocked = true; } else { A.common.blockLocked = false; if (prev !== code) A.common.block = ""; }
+    if (R.sankul) { A.common.sankul = R.sankul; A.common.sankulLocked = true; } else { A.common.sankulLocked = false; if (prev !== code) A.common.sankul = ""; }
+    const nRoster = applyRoster(R);
+    const cl = await loadCloud();
+    save(); A.page = 1; A.filt = "all";
+    const msg = "✔ " + A.o.st.length + " विद्यार्थी · " + cl.nSaved + " का डाटा सेव मिला · " + (R.reads + cl.reads) + " Reads" + (R.cache ? " (सूची फ़ोन की कैश से)" : "");
+    if (cl.err && !cl.nSaved) say((permErr(cl.err) ? "⚠ सेव्ड डाटा पढ़ने की अनुमति नहीं (Firebase Rules)।" : "⚠ सेव्ड डाटा नहीं पढ़ पाए: " + (cl.err.message || "")) + "\n" + msg, "warn");
+    else if (!nRoster && !cl.nSaved) say(R.perm ? "⚠ Permission issue — Firebase Rules जाँचें।" : "ℹ इस UDISE पर विद्यार्थी/डाटा नहीं मिला।" + (isForm ? " 'विद्यार्थी जोड़ें' से जोड़ सकते हैं।" : ""), "warn");
+    else say(msg, "ok");
+  } catch (e) { console.error(e); say("❌ त्रुटि: " + (e.message || "डाटा लोड नहीं हो सका"), "err"); }
+  finally { A.busy = false; $("b-search").disabled = false; renderAll(); }
+}
+
+/* ---------- पूरा प्रपत्र व्यू / प्रिंट / Excel ---------- */
+const SUBTTL = () => "कक्षा " + CLS + " — " + SUB + " शैक्षणिक अंकन प्रपत्र (जिला मंदसौर)";
+function sheetHTML() {
+  const o = A.o, st = calc(o), cm = A.common, hasG = o.ch.some((c) => c.grp && c.grp.trim());
+  let h = '<div class="pa-title">' + esc(SUBTTL()) + '</div><div class="pa-info">शाला: ' + esc(cm.school || "—") + " · डाइस कोड: " + esc(cm.dise || "—") + " · ब्लॉक: " + esc(cm.block || "—") + " · संकुल: " + esc(cm.sankul || "—") + " · शिक्षक: " + esc(o.teacher || "—") + (o.desig ? " (" + esc(o.desig) + ")" : "") + " · मो.: " + esc(o.mobile || "—") + "</div>";
+  let gRow = ""; if (hasG) { const sp = []; o.ch.forEach((c) => { const x = (c.grp || "").trim(); if (sp.length && sp[sp.length - 1].g === x) sp[sp.length - 1].n++; else sp.push({ g: x, n: 1 }); }); gRow = '<tr><th colspan="3"></th>' + sp.map((x) => '<th class="g" colspan="' + x.n + '">' + esc(x.g) + "</th>").join("") + "<th></th></tr>"; }
+  h += '<table class="pa"><thead>' + gRow + "<tr><th>क्र.</th><th>विद्यार्थी का नाम</th><th>Samagra ID</th>" + o.ch.map((c) => '<th class="vt"><div>' + esc(c.name) + "</div></th>").join("") + "<th>कुल योग</th></tr>" +
+    '<tr><th colspan="3" style="text-align:right">आबंटित अंक →</th>' + o.ch.map((c) => "<th>" + esc(c.allot) + "</th>").join("") + '<th class="red">' + fmt(st.aTot) + "</th></tr>" +
+    '<tr><th colspan="3" style="text-align:right">पूछे गए अंक →</th>' + o.ch.map((c) => "<th>" + esc(c.asked || "") + "</th>").join("") + '<th class="red">' + (st.qTot ? fmt(st.qTot) : "") + "</th></tr></thead><tbody>" +
+    o.st.map((s, r) => "<tr><td>" + (r + 1) + '</td><td class="l">' + esc(s.name || "") + "</td><td>" + esc(s.roll || "") + "</td>" +
+      (s.absent ? '<td colspan="' + CH + '" style="font-weight:700">अनुपस्थित</td>' : o.ch.map((_, c) => "<td" + (st.bad[r + "-" + c] ? ' class="red"' : "") + ">" + esc(String(s.marks[c] ?? "").trim()) + "</td>").join("")) +
+      '<td class="tot">' + (s.absent ? "—" : st.tots[r] !== null ? fmt(st.tots[r]) : "") + "</td></tr>").join("") +
+    "</tbody><tfoot>" + [["ex", "उत्कृष्ट"], ["sat", "संतोषजनक"], ["uns", "असंतोषजनक"]].map(([k, l]) => '<tr><th colspan="3" style="text-align:right">' + l + "</th>" + Array.from({ length: CH + 1 }, (_, c) => '<td class="red">' + st.cnt[k][c] + "</td>").join("") + "</tr>").join("") + "</tfoot></table>";
+  return h;
+}
+function openFull() {
+  if (!A.o.st.length) { say("पहले UDISE से बच्चों की सूची लोड करें।", "warn"); return; }
+  openModal('<div class="mh"><div><h3>📋 पूरा प्रपत्र व्यू</h3><small>' + (isForm ? "सेव + ड्राफ्ट सभी अंक दिख रहे हैं (सिर्फ़ देखने के लिए)" : "सर्वर पर सेव किए गए अंक") + '</small></div><button class="mx" data-close>✕</button></div><div class="tw" style="border:0">' + sheetHTML() + '</div><div class="mf"><button class="m-save" id="m-print">🖨 प्रिंट</button><button class="m-upd" id="m-xl">⇪ Excel</button><button class="m-cls" data-close>बंद करें</button></div>', true);
+}
+function printForm() { $("print-area").innerHTML = sheetHTML(); window.print(); }
+let _exljs = null;
+function loadExcelJS() {
+  if (window.ExcelJS) return Promise.resolve(); if (_exljs) return _exljs;
+  _exljs = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"; s.onload = res; s.onerror = () => { _exljs = null; rej(new Error("ExcelJS लोड नहीं हुआ (इंटरनेट जाँचें)")); }; document.head.appendChild(s); });
+  return _exljs;
+}
+async function exportExcel() {
+  if (!A.o.st.length) { say("Excel बनाने से पहले UDISE से बच्चों की सूची लोड करें।", "warn"); return; }
+  try {
+    say("⏳ पूरी कक्षा की Excel तैयार हो रही है...", "warn"); await loadExcelJS();
+    const o = A.o, st = calc(o), cm = A.common, hasG = o.ch.some((c) => c.grp && c.grp.trim());
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("कक्षा " + CLS + " " + SUB.slice(0, 20), { views: [{ state: "frozen", xSplit: 3, ySplit: 0 }] });
+    const lastCol = CH + 4, border = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+    const center = { vertical: "middle", horizontal: "center", wrapText: true };
+    const fillH = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE9EEF5" } }, fillG = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD5DDE8" } }, fillT = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F5F9" } };
+    const red = { color: { argb: "FFB42318" }, bold: true };
+    let r = 1;
+    ws.mergeCells(r, 1, r, lastCol); ws.getCell(r, 1).value = SUBTTL(); ws.getCell(r, 1).font = { bold: true, size: 14 }; ws.getCell(r, 1).alignment = center; ws.getRow(r).height = 24; r++;
+    ws.mergeCells(r, 1, r, lastCol); ws.getCell(r, 1).value = "शाला: " + (cm.school || "—") + "   |   डाइस कोड: " + (cm.dise || "—") + "   |   ब्लॉक: " + (cm.block || "—") + "   |   संकुल: " + (cm.sankul || "—") + "   |   शिक्षक: " + (o.teacher || "—") + (o.desig ? " (" + o.desig + ")" : "") + "   |   मो.: " + (o.mobile || "—"); ws.getCell(r, 1).alignment = center; ws.getRow(r).height = 22; r += 2;
+    if (hasG) { const sp = []; o.ch.forEach((c) => { const x = (c.grp || "").trim(); if (sp.length && sp[sp.length - 1].g === x) sp[sp.length - 1].n++; else sp.push({ g: x, n: 1 }); }); let col = 4; sp.forEach((x) => { if (x.n > 1) ws.mergeCells(r, col, r, col + x.n - 1); const c = ws.getCell(r, col); c.value = x.g; c.font = { bold: true, size: 9 }; c.alignment = center; c.fill = fillG; for (let k = 0; k < x.n; k++) { ws.getCell(r, col + k).border = border; ws.getCell(r, col + k).fill = fillG; } col += x.n; }); ws.getRow(r).height = 30; r++; }
+    const hr = r, heads = ["क्र.", "विद्यार्थी का नाम", "Samagra ID"].concat(o.ch.map((c) => c.name), ["कुल योग"]);
+    heads.forEach((t, i) => { const c = ws.getCell(r, i + 1); c.value = t; c.font = { bold: true, size: 9 }; c.border = border; c.fill = fillH; c.alignment = (i >= 3 && i < lastCol - 1) ? { vertical: "middle", horizontal: "center", textRotation: 90, wrapText: true } : center; });
+    ws.getRow(r).height = 135; r++;
+    const sumRow = (label, vals, total) => { ws.mergeCells(r, 1, r, 3); ws.getCell(r, 1).value = label; ws.getCell(r, 1).alignment = { horizontal: "right", vertical: "middle" }; ws.getCell(r, 1).font = { bold: true }; vals.forEach((v, i) => { if (v !== null) ws.getCell(r, i + 4).value = v; }); ws.getCell(r, lastCol).value = { formula: "SUM(" + ws.getCell(r, 4).address + ":" + ws.getCell(r, lastCol - 1).address + ")", result: total }; ws.getCell(r, lastCol).font = red; for (let c = 1; c <= lastCol; c++) { const cell = ws.getCell(r, c); cell.border = border; cell.fill = fillH; if (c > 3) { cell.alignment = center; if (c < lastCol) cell.font = { bold: true }; } } r++; };
+    sumRow("आबंटित अंक →", o.ch.map((c) => num(c.allot) ?? 0), st.aTot); sumRow("पूछे गए अंक →", o.ch.map((c) => num(c.asked)), st.qTot);
+    o.st.forEach((s, i) => {
+      ws.getCell(r, 1).value = i + 1; ws.getCell(r, 2).value = s.name || ""; ws.getCell(r, 3).value = String(s.roll || ""); ws.getCell(r, 3).numFmt = "@";
+      if (s.absent) { ws.mergeCells(r, 4, r, lastCol - 1); ws.getCell(r, 4).value = "अनुपस्थित"; }
+      else o.ch.forEach((_, c) => { const v = num(s.marks[c]); if (v !== null) { const cell = ws.getCell(r, c + 4); cell.value = v; if (st.bad[i + "-" + c]) cell.font = red; } });
+      ws.getCell(r, lastCol).value = { formula: "SUM(" + ws.getCell(r, 4).address + ":" + ws.getCell(r, lastCol - 1).address + ")", result: st.tots[i] ?? 0 };
+      for (let c = 1; c <= lastCol; c++) { const cell = ws.getCell(r, c); cell.border = border; cell.alignment = c === 2 ? { vertical: "middle", horizontal: "left" } : { vertical: "middle", horizontal: "center" }; }
+      ws.getCell(r, lastCol).font = { bold: true }; ws.getCell(r, lastCol).fill = fillT; r++;
+    });
+    [["ex", "उत्कृष्ट"], ["sat", "संतोषजनक"], ["uns", "असंतोषजनक"]].forEach(([k, l]) => { ws.mergeCells(r, 1, r, 3); ws.getCell(r, 1).value = l; ws.getCell(r, 1).alignment = { horizontal: "right", vertical: "middle" }; ws.getCell(r, 1).font = { bold: true }; for (let c = 0; c <= CH; c++) ws.getCell(r, c + 4).value = st.cnt[k][c]; for (let c = 1; c <= lastCol; c++) { const cell = ws.getCell(r, c); cell.border = border; cell.fill = fillH; if (c > 3) { cell.alignment = center; cell.font = red; } } r++; });
+    ws.getColumn(1).width = 6; ws.getColumn(2).width = 28; ws.getColumn(3).width = 16; for (let c = 4; c < lastCol; c++) ws.getColumn(c).width = 7.5; ws.getColumn(lastCol).width = 10;
+    ws.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: .3, right: .3, top: .4, bottom: .4, header: .2, footer: .2 } }; ws.pageSetup.printTitlesRow = hr + ":" + (hr + 2);
+    const buf = await wb.xlsx.writeBuffer(), blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const name = "Class" + CLS + "_" + SUBEN + "_" + (cm.dise || "form") + ".xlsx";
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    say("✔ पूरी कक्षा की Excel डाउनलोड हो गई: " + name, "ok");
+  } catch (e) { console.error(e); say("Excel बनाने में त्रुटि: " + (e.message || ""), "err"); }
+}
+
+/* ---------- विद्यार्थी जोड़ना ---------- */
+function openAdd() {
+  openModal('<div class="mh"><h3>➕ नया विद्यार्थी जोड़ें</h3><button class="mx" data-close>✕</button></div><div class="mgrid"><div><label class="lb">विद्यार्थी का नाम *</label><input class="in" id="n-nm" /></div><div><label class="lb">Scholar / Samagra ID</label><input class="in" id="n-rl" inputmode="numeric" /></div><div><label class="lb">Gender</label><select class="in" id="n-gn"><option value="">—</option><option>Boy</option><option>Girl</option></select></div><div><label class="lb">पिता का नाम</label><input class="in" id="n-fn" /></div></div><div class="mf"><span class="tot" style="font-size:12px;color:#6b7690">कुल सीमा ' + MAX_ST + ' विद्यार्थी</span><button class="m-save" id="n-ok">जोड़ें</button><button class="m-cls" data-close>बंद करें</button></div>');
+}
+
+/* ---------- ईवेंट ---------- */
+function buildDrawer() {
+  const grp = (k, t) => "<h4>" + t + "</h4>" + PAGES.filter((p) => p.k === k).map((p) => '<a href="' + p.f + '" class="' + (p.k === MODE && p.c === CLS && p.s === SUB ? "cur" : "") + '">कक्षा ' + p.c + " · " + esc(p.s) + "</a>").join("");
+  $("dr-box").innerHTML = '<button class="dr-x" id="dr-x">✕</button><b style="color:var(--navy)">अंकन प्रपत्र – सभी पेज</b>' + grp("form", "📝 प्रपत्र भरें (विद्यार्थी-वार सेव)") + grp("report", "📃 रिपोर्ट देखें");
+}
+document.addEventListener("click", async (e) => {
+  const t = e.target;
+  if (t.closest("#rail-menu") || t.closest("[data-go]")) { buildDrawer(); $("drawer").classList.remove("hidden"); return; }
+  if (t.id === "dr-x" || t.id === "drawer") { $("drawer").classList.add("hidden"); return; }
+  if (t.closest("[data-close]") || t.id === "modal") { closeModal(); return; }
+  const f = t.closest("[data-f]"); if (f) { A.filt = f.dataset.f; A.page = 1; renderChips(); renderTable(); return; }
+  const pg = t.closest("[data-pg]"); if (pg) { A.page += pg.dataset.pg === "next" ? 1 : -1; renderTable(); return; }
+  const tab = t.closest("[data-tab]"); if (tab) { A.tab = tab.dataset.tab; renderAll(); return; }
+  const ed = t.closest("[data-edit]"); if (ed) { openStudent(Number(ed.dataset.edit), "edit"); return; }
+  const vw = t.closest("[data-view]"); if (vw) { openStudent(Number(vw.dataset.view), "view"); return; }
+  const rm = t.closest("[data-rm]"); if (rm) { const i = Number(rm.dataset.rm); if (confirm("यह मैन्युअल विद्यार्थी हटाएँ?")) { A.o.st.splice(i, 1); save(); renderAll(); } return; }
+  const gs = t.closest("[data-gsave]"); if (gs) { const w = $("tbl"), sl = w.scrollLeft, stp = w.scrollTop; if (await saveStudent(Number(gs.dataset.gsave))) { renderAll(); $("tbl").scrollLeft = sl; $("tbl").scrollTop = stp; } return; }
+  const gu = t.closest("[data-gupd]"); if (gu) { const s = A.o.st[Number(gu.dataset.gupd)]; if (s) { s.editing = true; save(); const w = $("tbl"), sl = w.scrollLeft, stp = w.scrollTop; renderChips(); renderTable(); $("tbl").scrollLeft = sl; $("tbl").scrollTop = stp; say("✎ \"" + s.name + "\" अब बदला जा सकता है — बदलाव के बाद 'सेव' दबाएँ।", "warn"); } return; }
+  if (t.id === "b-search") { searchUdise(); return; }
+  if (t.id === "b-clear") { if (confirm("UDISE, स्कूल जानकारी और सूची साफ़ करें?\n(इस फ़ोन में टाइप किए ड्राफ्ट हटेंगे; सर्वर पर सेव किया डाटा सुरक्षित रहेगा)")) { A.common = { block: "", sankul: "", school: "", dise: "", blockLocked: false, sankulLocked: false }; A.o = fresh(); A.q = ""; $("q").value = ""; save(); say(""); renderAll(); } return; }
+  if (t.id === "b-add") { if (A.o.st.length >= MAX_ST) { say("अधिकतम " + MAX_ST + " विद्यार्थी जोड़े जा सकते हैं।", "err"); return; } openAdd(); return; }
+  if (t.id === "n-ok") { const nm = $("n-nm").value.trim(); if (!nm) { say("विद्यार्थी का नाम लिखें।", "err"); return; } const s = mkStu(uid("stu"), { name: nm, roll: $("n-rl").value.trim(), gender: $("n-gn").value, fatherName: $("n-fn").value.trim() }, false); A.o.st.push(s); save(); closeModal(); renderAll(); say("✔ \"" + nm + "\" जोड़ा गया।", "ok"); return; }
+  if (t.id === "b-full") { openFull(); return; }
+  if (t.id === "m-print") { printForm(); return; }
+  if (t.id === "b-xl" || t.id === "m-xl") { exportExcel(); return; }
+  if (t.id === "m-upd") { const s = A.o.st[CUR]; if (s) { s.editing = true; save(); renderChips(); renderTable(); openStudent(CUR, "edit"); } return; }
+  if (t.id === "m-save") { const ok = await saveStudent(CUR); if (ok) { closeModal(); renderAll(); } return; }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.classList && t.classList.contains("num")) { const v = onlyDecimal(t.value); if (v !== t.value) t.value = v; }
+  if (t.id === "f-dise") { t.value = t.value.replace(/\D/g, ""); if (t.value.length === 11 && t.value !== A.common.dise) searchUdise(); return; }
+  if (t.id === "f-sch") { A.common.school = t.value; saveSoon(); return; }
+  if (t.id === "f-blk") { A.common.block = t.value; saveSoon(); return; }
+  if (t.id === "f-snk") { A.common.sankul = t.value; saveSoon(); return; }
+  if (t.id === "f-tch") { A.o.teacher = t.value; saveSoon(); return; }
+  if (t.id === "f-dsg") { A.o.desig = t.value; saveSoon(); return; }
+  if (t.id === "f-mob") { t.value = t.value.replace(/\D/g, ""); A.o.mobile = t.value; saveSoon(); return; }
+  if (t.dataset && t.dataset.ask !== undefined) { A.o.ch[Number(t.dataset.ask)].asked = onlyDecimal(t.value); saveSoon(); const q = $("q-tot"); if (q) q.textContent = fmt(A.o.ch.reduce((a, c) => a + (num(c.asked) || 0), 0)); return; }
+  if (t.id === "t-hi") { A.o.hi = onlyDecimal(t.value); saveSoon(); return; }
+  if (t.id === "t-lo") { A.o.lo = onlyDecimal(t.value); saveSoon(); return; }
+  if (t.id === "q") { A.q = t.value; A.page = 1; clearTimeout(window.__qt); window.__qt = setTimeout(renderTable, 200); return; }
+  if (t.dataset && t.dataset.mi !== undefined) { const s = A.o.st[CUR]; if (s && !isLocked(s)) { s.marks[Number(t.dataset.mi)] = onlyDecimal(t.value); saveSoon(); refreshModalCalc(); } return; }
+  if (t.dataset && t.dataset.gi !== undefined) {
+    const i = Number(t.dataset.gi), c = Number(t.dataset.gc), s = A.o.st[i]; if (!s || isLocked(s)) return;
+    s.marks[c] = onlyDecimal(t.value); saveSoon();
+    const r = one(s); t.classList.toggle("bad", !!r.bad[c]); const cell = $("gt-" + i); if (cell) cell.textContent = r.tot !== null ? fmt(r.tot) : ""; return;
+  }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.id === "per") { A.per = Number(t.value) || 50; A.page = 1; renderTable(); return; }
+  if (t.dataset && t.dataset.pgi !== undefined) { const p = parseInt(t.value, 10); if (p > 0) A.page = p; renderTable(); return; }
+  if (t.id === "m-abs") { const s = A.o.st[CUR]; if (s && !isLocked(s)) { s.absent = t.checked; save(); openStudent(CUR, "edit"); } return; }
+  if (t.dataset && t.dataset.gabs !== undefined) { const s = A.o.st[Number(t.dataset.gabs)]; if (s && !isLocked(s)) { s.absent = t.checked; save(); const w = $("tbl"), sl = w.scrollLeft, stp = w.scrollTop; renderChips(); renderTable(); $("tbl").scrollLeft = sl; $("tbl").scrollTop = stp; } return; }
+});
+$("f-dise").addEventListener("keydown", (e) => { if (e.key === "Enter") searchUdise(); });
+
+/* ---------- शुरुआत ---------- */
+renderAll();
+window.__ankan = { A, calc, one, saveStudent, searchUdise };
+</script>
+</body>
+</html>
