@@ -151,7 +151,7 @@ title: deo
 
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, arrayUnion, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxk16OtY3tvYgp8QVjDp4_l3rp5I0ychg",
@@ -257,6 +257,7 @@ title: deo
         app.sub = s;
         app.stObj = normalizeLoadedSub(s, getJ(K.S(s), null));
         app.idx = 0;
+        ensureRoster();
         const lbl = document.getElementById("sub-lbl");
         if(lbl) lbl.textContent = s;
       }
@@ -343,6 +344,25 @@ title: deo
           if(e.code === "permission-denied" || String(e.message||"").toLowerCase().includes("permission")) permError = true;
         }
 
+        let preForm;   // undefined = अभी पढ़ा नहीं
+        let skipRosterFetch = false;
+        if (app.common.rosterDise === code && app.stObj.st.length > 0) {
+          students = app.stObj.st.map(s => ({ id:s.id, name:s.name, roll:s.roll, samagraId:s.samagraId, fatherName:s.fatherName, motherName:s.motherName, gender:s.gender, keepFromDb:s.fromDb }));
+          skipRosterFetch = true;
+        } else {
+          try {
+            const fs = await getDoc(doc(db, "classForms", formIdFor(code, app.sub)));
+            preForm = fs.exists() ? fs.data() : null;
+            if (preForm && Array.isArray(preForm.students) && preForm.students.length) {
+              students = preForm.students.map(x => ({ id:String((x && x.id) || ""), name:(x && x.name) || "", roll:(x && x.roll) || "", samagraId:(x && (x.samagraId || x.roll)) || "", fatherName:(x && x.fatherName) || "", motherName:(x && x.motherName) || "", gender:(x && x.gender) || "" })).filter(x => x.id || x.name);
+              if (!block) block = preForm.block || "";
+              if (!sankul) sankul = preForm.sankul || "";
+              if (!schoolName) schoolName = preForm.school || "";
+              skipRosterFetch = students.length > 0;
+            }
+          } catch(e) {}
+        }
+
         const tryQueries = [
           { col: "students", field: "Dise Code" },
           { col: "students", field: "diseCode" },
@@ -350,7 +370,7 @@ title: deo
           { col: "students", field: "dise" }
         ];
 
-        for(const qdef of tryQueries) {
+        for(const qdef of (skipRosterFetch ? [] : tryQueries)) {
           try {
             const q = query(collection(db, qdef.col), where(qdef.field, "==", code), limit(200));
             const snap = await getDocs(q);
@@ -411,6 +431,7 @@ title: deo
         const C = app.stObj.ch.length;
         if(students.length) {
           const prevById = new Map(app.stObj.st.map(p => [String(p.id), p]));
+          app.common.rosterDise = code;
           app.stObj.st = students.map(s => ({
             id: s.id || uid("stu"),
             name: s.name || "",
@@ -419,7 +440,7 @@ title: deo
             fatherName: s.fatherName || "",
             motherName: s.motherName || "",
             gender: s.gender || "",
-            fromDb: true,
+            fromDb: (s.keepFromDb !== undefined ? !!s.keepFromDb : !String(s.id||"").startsWith("stu_")),
             absent: !!(prevById.get(String(s.id)) && prevById.get(String(s.id)).absent),
             marks: Array.from({length:C}, (_,c) => String((prevById.get(String(s.id)) && prevById.get(String(s.id)).marks && prevById.get(String(s.id)).marks[c]) || ""))
           }));
@@ -439,77 +460,156 @@ title: deo
           }
         }
 
-        const nSaved = await syncSaved(app.sub);
-        if(nSaved > 0){ app.status = "✔ " + app.stObj.st.length + " विद्यार्थी · " + nSaved + " का पहले से भरा डाटा लोड हुआ"; say(app.status, "ok"); }
-        else if(nSaved === -1){ say("⚠ पहले सेव किया हुआ डाटा Firebase से पढ़ नहीं पाए (Rules में studentMarks की read अनुमति चाहिए)।", "warn"); }
-
+        const syncRes = await syncSaved(app.sub, false, preForm);
+        saveAll();
         app.loading = false;
         render();
+        showSyncResult(syncRes, app.sub, true);
       }
 
-      async function syncSaved(sub){
-        const code=String(app.common.dise||"").trim();
-        if(!/^\d{11}$/.test(code)) return 0;
-        let qs;
-        try{
-          qs = await getDocs(query(collection(db,"studentMarks"), where("dise","==",code), where("cls","==",CLS), where("subject","==",sub), limit(400)));
-        }catch(e){
-          return (e && (e.code==="permission-denied" || String(e.message||"").toLowerCase().includes("permission"))) ? -1 : 0;
-        }
-        if(app.sub!==sub || qs.empty) return 0;
-        const recs = qs.docs.map(d=>d.data()).filter(r=>r && r.student);
-        const o=app.stObj, C=o.ch.length;
-        const byId=new Map(), byRoll=new Map();
-        o.st.forEach(s=>{ byId.set(String(s.id),s); if(s.roll) byRoll.set(String(s.roll),s); });
-        let n=0;
-        recs.forEach(r=>{
-          const x=r.student;
-          let s=byId.get(String(x.id)) || (x.roll ? byRoll.get(String(x.roll)) : null);
-          if(!s){
-            s=newStu(C, !String(x.id||"").startsWith("stu_"));
-            s.id=String(x.id||s.id); s.name=x.name||""; s.roll=x.roll||""; s.samagraId=x.samagraId||x.roll||""; s.fatherName=x.fatherName||"";
-            o.st.push(s); byId.set(String(s.id),s);
+      function formIdFor(dise, sub){ return encodeURIComponent([dise || "no-dise", CLS, sub].join("__")).slice(0, 900); }
+      function syncKey(sub, dise){ return "ankan-synced-cls"+CLS+"-"+sub+"-"+dise; }
+
+      function ensureRoster(){
+        if(app.stObj.st.length) return;
+        const rd = String(app.common.rosterDise||"");
+        if(!rd || rd !== String(app.common.dise||"").trim()) return;
+        const C = app.stObj.ch.length;
+        for(const other of SUBS){
+          if(other === app.sub) continue;
+          const d = getJ(K.S(other), null);
+          if(d && Array.isArray(d.st) && d.st.length){
+            app.stObj.st = d.st.filter(x => x && x.name && String(x.name).trim()).map(x => ({
+              id: x.id || uid("stu"), name: x.name, roll: x.roll || "", samagraId: x.samagraId || x.roll || "",
+              fatherName: x.fatherName || "", motherName: x.motherName || "", gender: x.gender || "",
+              fromDb: !!x.fromDb, absent: false, marks: Array(C).fill("")
+            }));
+            setJ(K.S(app.sub), app.stObj);
+            return;
           }
-          const hasLocal=s.marks.some(m=>String(m||"").trim()!=="");
-          if((r.absent||x.absent) && !hasLocal){ s.absent=true; }
-          else if(!s.absent){
-            const sm=Array.isArray(x.marks)?x.marks:[];
+        }
+      }
+
+      // सेव्ड डाटा वापस लाना: पहले पूर्ण प्रपत्र (1 Read); एक-एक विद्यार्थी (studentMarks) तभी जब पूर्ण प्रपत्र न मिले या deep=true
+      async function syncSaved(sub, deep, preForm){
+        const code = String(app.common.dise||"").trim();
+        if(!/^\d{11}$/.test(code)) return {n:0, reads:0, skipped:true};
+        let reads = 0, err = null, formDoc = null;
+        if(preForm !== undefined){ formDoc = preForm; }
+        else {
+          try{
+            const fs = await getDoc(doc(db, "classForms", formIdFor(code, sub)));
+            reads += 1;
+            if(fs.exists()) formDoc = fs.data();
+          }catch(e){ err = e; }
+        }
+        let recs = [];
+        if(!formDoc || deep){
+          try{
+            let qs;
+            try{
+              qs = await getDocs(query(collection(db,"studentMarks"), where("dise","==",code), where("cls","==",CLS), where("subject","==",sub), limit(400)));
+              recs = qs.docs.map(d => d.data());
+            }catch(e){
+              if(e && e.code === "failed-precondition"){
+                qs = await getDocs(query(collection(db,"studentMarks"), where("dise","==",code), limit(500)));
+                recs = qs.docs.map(d => d.data()).filter(r => r && String(r.cls) === CLS && r.subject === sub);
+              } else throw e;
+            }
+            reads += Math.max(1, qs.size);
+          }catch(e){ err = e; }
+        }
+        if(app.sub !== sub) return {n:0, reads, aborted:true};
+        if(!formDoc && !recs.length) return {n:0, reads, err, hasForm:false};
+
+        const o = app.stObj, C = o.ch.length;
+        const entries = [];
+        if(formDoc && Array.isArray(formDoc.students)){
+          const ts = String(formDoc.updatedAt || formDoc.createdAt || "");
+          formDoc.students.forEach(x => { if(x) entries.push({ts, x, src:"form"}); });
+        }
+        recs.forEach(r => {
+          if(r && r.student) entries.push({ts:String(r.updatedAt || r.createdAt || ""), x:Object.assign({}, r.student, {absent: !!(r.student.absent || r.absent)}), src:"rec"});
+        });
+        entries.sort((a,b) => a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0);   // नया पहले
+
+        const byId = new Map(), byRoll = new Map();
+        o.st.forEach(s => { byId.set(String(s.id), s); if(s.roll) byRoll.set(String(s.roll), s); });
+        const seen = new Set();
+        entries.forEach(({x, src}) => {
+          if(!x || (!x.id && !x.name)) return;
+          let s = byId.get(String(x.id)) || (x.roll ? byRoll.get(String(x.roll)) : null);
+          if(!s){
+            s = newStu(C, !String(x.id||"").startsWith("stu_"));
+            if(x.id) s.id = String(x.id);
+            s.name = x.name || ""; s.roll = x.roll || ""; s.samagraId = x.samagraId || x.roll || "";
+            s.fatherName = x.fatherName || ""; s.motherName = x.motherName || ""; s.gender = x.gender || "";
+            o.st.push(s); byId.set(String(s.id), s);
+          }
+          const first = !seen.has(s.id); seen.add(s.id);
+          const hasLocal = s.marks.some(m => String(m||"").trim() !== "");
+          if(first && x.absent && !hasLocal) s.absent = true;
+          if(!s.absent){
+            const sm = Array.isArray(x.marks) ? x.marks : [];
             for(let c=0;c<C;c++){
-              if(!String(s.marks[c]||"").trim() && sm[c]!==undefined && sm[c]!==null && String(sm[c]).trim()!=="") s.marks[c]=onlyDecimal(String(sm[c]));
+              const v = sm[c];
+              if(!String(s.marks[c]||"").trim() && v !== undefined && v !== null && String(v).trim() !== "") s.marks[c] = onlyDecimal(String(v));
             }
           }
+          if(src === "form" && o.st.length) { /* पूर्ण प्रपत्र से सूची मिली */ }
           app.savedIds.add(s.id);
-          n++;
         });
-        const last=recs[0];
-        if(last){
-          if(!(o.teacher||"").trim() && last.teacher) o.teacher=String(last.teacher);
-          if(!(o.desig||"").trim() && last.desig) o.desig=String(last.desig);
-          if(!(o.mobile||"").trim() && last.mobile) o.mobile=String(last.mobile).replace(/\D/g,"");
-          if(!app.common.school.trim() && last.school) app.common.school=String(last.school);
-          if(!app.common.block.trim() && last.block) app.common.block=String(last.block);
-          if(!app.common.sankul.trim() && last.sankul) app.common.sankul=String(last.sankul);
-          const ch=Array.isArray(last.chapters)?last.chapters:[];
+        if(formDoc && Array.isArray(formDoc.students) && formDoc.students.length) app.common.rosterDise = code;
+
+        const info = [formDoc].concat(recs).filter(Boolean).sort((a,b) => String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")))[0];
+        if(info){
+          if(!(o.teacher||"").trim() && info.teacher) o.teacher = String(info.teacher);
+          if(!(o.desig||"").trim() && info.desig) o.desig = String(info.desig);
+          if(!(o.mobile||"").trim() && info.mobile) o.mobile = String(info.mobile).replace(/\D/g,"");
+          if(!app.common.school.trim() && info.school) app.common.school = String(info.school);
+          if(!app.common.block.trim() && info.block) app.common.block = String(info.block);
+          if(!app.common.sankul.trim() && info.sankul) app.common.sankul = String(info.sankul);
+          const ch = Array.isArray(info.chapters) ? info.chapters : [];
           for(let c=0;c<C;c++){
-            const a=ch[c] && ch[c].asked;
-            if(!String(o.ch[c].asked||"").trim() && a) o.ch[c].asked=String(a);
+            const a = ch[c] && ch[c].asked;
+            if(!String(o.ch[c].asked||"").trim() && a) o.ch[c].asked = String(a);
           }
         }
         saveAll();
-        return n;
+        if(seen.size && !err){ try{ localStorage.setItem(syncKey(sub, code), String(Date.now())); }catch(e){} }
+        return {n:seen.size, reads, err, hasForm:!!formDoc, deep:!!deep};
       }
 
-      function kickSync(){
-        const sub=app.sub;
-        syncSaved(sub).then(n=>{
-          if(app.sub!==sub) return;
-          if(n===-1){ say("⚠ पहले सेव किया हुआ डाटा Firebase से पढ़ नहीं पाए (Rules में studentMarks की read अनुमति चाहिए)।","warn"); return; }
-          if(n>0){
-            app.status="✔ पहले से भरा डाटा लोड हुआ ("+n+" विद्यार्थी)"; say(app.status,"ok");
-            const ae=document.activeElement;
-            if(ae && ae.matches && ae.matches("input,select")) ae.addEventListener("blur",()=>render(),{once:true}); else render();
-          }
-        }).catch(()=>{});
+      function softRender(){
+        const ae = document.activeElement;
+        if(ae && ae.matches && ae.matches("input,select")) ae.addEventListener("blur", () => render(), {once:true});
+        else render();
+      }
+
+      function showSyncResult(res, sub, noRender){
+        if(!res || res.aborted || res.skipped || app.sub !== sub) return;
+        if(res.err && !res.n){
+          const c = res.err.code || "";
+          say(c === "permission-denied"
+            ? "⚠ पहले सेव किया हुआ डाटा Firebase से पढ़ नहीं पाए (Rules में classForms / studentMarks की read अनुमति चाहिए)।"
+            : "⚠ सेव्ड डाटा नहीं पढ़ पाए: " + (res.err.message || c), "warn");
+          return;
+        }
+        if(res.n > 0){
+          app.status = "✔ पहले से भरा डाटा लोड हुआ — " + res.n + " विद्यार्थी (" + res.reads + " Reads)";
+          say(app.status + ((res.hasForm && !res.deep) ? "\nएक-एक विद्यार्थी के और नए सेव भी देखने हों तो '🔄 सर्वर से ताज़ा डाटा' दबाएँ।" : ""), "ok");
+          if(!noRender) softRender();
+        } else {
+          say("ℹ इस विषय का पहले से सेव किया हुआ डाटा नहीं मिला (" + res.reads + " Reads)।", "warn");
+        }
+      }
+
+      function kickSync(force){
+        const sub = app.sub, code = String(app.common.dise||"").trim();
+        if(!/^\d{11}$/.test(code)){ if(force) say("पहले 11 अंकों का UDISE कोड भरें।", "warn"); return; }
+        if(!force){ try{ if(localStorage.getItem(syncKey(sub, code))) return; }catch(e){} }
+        say("⏳ सेव्ड डाटा देखा जा रहा है...", "warn");
+        syncSaved(sub, !!force).then(res => showSyncResult(res, sub)).catch(() => {});
       }
 
       function cleanForFirestore(obj) {
@@ -530,20 +630,11 @@ title: deo
       async function updateReportIndexSafely(info) {
         try {
           if (!info.dise && !info.school) return;
-          const idxRef = doc(db, "meta", "reportIndex");
-          const snapIdx = await getDoc(idxRef);
-          const items = (snapIdx.exists() && Array.isArray(snapIdx.data().items)) ? [...snapIdx.data().items] : [];
-          const entry = {
-            dise: info.dise || "",
-            school: info.school || "",
-            block: info.block || "",
-            sankul: info.sankul || ""
-          };
-          const exists = items.some(x => x.dise === entry.dise && x.school === entry.school && x.block === entry.block && x.sankul === entry.sankul);
-          if (!exists) {
-            items.push(entry);
-            await setDoc(idxRef, { items, updatedAt: new Date().toISOString() }, { merge: true });
-          }
+          const entry = { dise: info.dise || "", school: info.school || "", block: info.block || "", sankul: info.sankul || "" };
+          const k = "ankan-idx2-" + [entry.dise, entry.school, entry.block, entry.sankul].join("|");
+          try { if (localStorage.getItem(k)) return; } catch (e) {}
+          await setDoc(doc(db, "meta", "reportIndex"), { items: arrayUnion(entry), updatedAt: new Date().toISOString() }, { merge: true });
+          try { localStorage.setItem(k, "1"); } catch (e) {}
         } catch (e) {}
       }
 
@@ -617,9 +708,9 @@ title: deo
             '<div><label class="lbl">पद</label><input class="fld" id="f-dsg" value="'+esc(app.stObj.desig)+'"/></div>'+
             '<div><label class="lbl req">मो. नम्बर</label><input class="fld mono" id="f-mob" inputmode="numeric" maxlength="10" value="'+esc(app.stObj.mobile)+'"/></div></div></div>'
           ):'')+'</section>'+
-          '<section class="card"><div class="head noprint"><div><h2>3. अंकों का विवरण — कक्षा 9 '+esc(app.sub)+'</h2><p class="hint">शीट में <b>Student Name / अध्याय</b> लॉक हैं और अंकों में <b>केवल नंबर</b> लिखे जा सकते हैं।</p></div><div class="seg"><button type="button" data-em="single" class="'+(app.emode==='single'?'active':'')+'">एक-एक विद्यार्थी</button><button type="button" data-em="table" class="'+(app.emode==='table'?'active':'')+'">पूर्ण तालिका</button></div></div>'+
+          '<section class="card"><div class="head noprint"><div><h2>3. अंकों का विवरण — कक्षा 9 '+esc(app.sub)+'</h2><p class="hint">शीट में <b>Student Name / अध्याय</b> लॉक हैं और अंकों में <b>केवल नंबर</b> लिखे जा सकते हैं।<br>⚠ दूसरे मोबाइल पर डाटा दिखाने के लिए <b>"सेव व सबमिट"</b> या <b>"पूर्ण प्रपत्र जमा करें"</b> दबाना ज़रूरी है — सिर्फ़ टाइप करने से डाटा इसी मोबाइल में रहता है।</p></div><div class="seg"><button type="button" data-em="single" class="'+(app.emode==='single'?'active':'')+'">एक-एक विद्यार्थी</button><button type="button" data-em="table" class="'+(app.emode==='table'?'active':'')+'">पूर्ण तालिका</button></div></div>'+
           '<div class="thr noprint">सीमा: उत्कृष्ट ≥ <input class="num-only" id="t-hi" inputmode="decimal" value="'+esc(app.stObj.hi)+'"/> % · संतोषजनक ≥ <input class="num-only" id="t-lo" inputmode="decimal" value="'+esc(app.stObj.lo)+'"/> %</div>'+
-          '<div class="row noprint"><button type="button" class="btn btn-p btn-sm" id="tg-add">➕ नया विद्यार्थी जोड़ें</button><button type="button" class="btn btn-l btn-sm" id="tg-ask">⚙ पूछे गए अंक सेट करें</button><button type="button" class="btn btn-d btn-sm" id="print-btn">🖨 प्रपत्र प्रिंट करें</button><button type="button" class="btn btn-x btn-sm" id="xl-btn">📥 Excel डाउनलोड</button><button type="button" class="btn btn-r btn-sm" id="clr-s">🗑 ड्राफ्ट साफ़ करें</button></div>'+
+          '<div class="row noprint"><button type="button" class="btn btn-p btn-sm" id="tg-add">➕ नया विद्यार्थी जोड़ें</button><button type="button" class="btn btn-l btn-sm" id="tg-ask">⚙ पूछे गए अंक सेट करें</button><button type="button" class="btn btn-d btn-sm" id="print-btn">🖨 प्रपत्र प्रिंट करें</button><button type="button" class="btn btn-x btn-sm" id="xl-btn">📥 Excel डाउनलोड</button><button type="button" class="btn btn-l btn-sm" id="resync-btn">🔄 सर्वर से ताज़ा डाटा</button><button type="button" class="btn btn-r btn-sm" id="clr-s">🗑 ड्राफ्ट साफ़ करें</button></div>'+
           (app.openAdd?'<div class="grid g3 noprint" style="background:#ecfdf5;padding:12px;border-radius:8px;margin-top:10px;"><input class="fld" id="n-nm" placeholder="विद्यार्थी का नाम *"/><input class="fld mono" id="n-rl" inputmode="numeric" placeholder="Samagra ID / रोल"/><div style="display:flex;gap:6px;"><button type="button" class="btn btn-p" id="n-sv" style="flex:1;">जोड़ें</button><button type="button" class="btn btn-l" id="n-cn">रद्द</button></div></div>':'')+
           (app.openAsk?'<div class="grid g3 noprint" style="background:#fffbeb;padding:12px;border-radius:8px;margin-top:10px;">'+app.stObj.ch.map((c,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:6px 8px;border-radius:6px;border:1px solid var(--line);"><span style="font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+(i+1)+'. '+esc(c.name)+'</span><input class="fld mono num-only" data-ak="'+i+'" value="'+esc(c.asked)+'" inputmode="decimal" placeholder="'+esc(c.allot)+'" style="width:68px;min-height:34px;padding:4px;text-align:center;"/></div>').join("")+'</div>':'')+
           (app.emode==="single"?(
@@ -813,7 +904,8 @@ title: deo
         const on=(id,ev,fn)=>{ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
         document.querySelectorAll("[data-sub]").forEach(b=>b.addEventListener("click",()=>{saveAll();loadSub(b.dataset.sub);say("");render();kickSync();}));
         on("tg-det","click",()=>{app.openDet=!app.openDet;render();});
-        on("f-dis","input",e=>{app.common.dise=e.target.value.replace(/\D/g,"");e.target.value=app.common.dise;saveAll();});
+        on("f-dis","input",e=>{app.common.dise=e.target.value.replace(/\D/g,"");e.target.value=app.common.dise;saveAll();
+          if(app.common.dise.length===11 && !(app.common.rosterDise===app.common.dise && app.stObj.st.length) && !app.loading) searchByUdise(app.common.dise);});
         on("btn-udise-search","click",()=>searchByUdise(app.common.dise));
         on("f-sch","input",e=>{app.common.school=e.target.value;saveAll();});
         on("f-tch","input",e=>{app.stObj.teacher=e.target.value;saveAll();});
@@ -864,6 +956,7 @@ title: deo
         }));
 
         on("abs-one","change",e=>{ const s=app.stObj.st[app.idx]; if(!s) return; s.absent=e.target.checked; app.savedIds.delete(s.id); saveAll(); render(); });
+        on("resync-btn","click",()=>kickSync(true));
         on("sv-one","click",saveOne);
         on("clr-s","click",()=>{if(confirm("इस विषय का स्थानीय ड्राफ्ट साफ़ करें?")){app.stObj=fresh(app.sub);app.idx=0;saveAll();say("");render();}});
 
