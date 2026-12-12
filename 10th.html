@@ -2,134 +2,81 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>सेवाएँ अस्थायी रूप से बंद</title>
 
-  <title>पेज स्थानांतरित कर दिया गया है | </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-  <!-- Auto Redirect -->
-  <meta http-equiv="refresh" content="5;url=https://deomandsaur.gmsharipura.in/ankan-guide.html#links">
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+        .container {
+            background: #ffffff;
+            max-width: 480px;
+            width: 100%;
+            padding: 45px 25px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: #f1f5f9;
-      font-family: Arial, "Noto Sans Devanagari", sans-serif;
-      color: #1e293b;
-    }
+        .icon {
+            font-size: 55px;
+            margin-bottom: 20px;
+        }
 
-    .container {
-      max-width: 480px;
-      width: 100%;
-      background: white;
-      padding: 35px 25px;
-      border-radius: 16px;
-      text-align: center;
-      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
-      border-top: 5px solid #0b3c5d;
-    }
+        h1 {
+            color: #263b59;
+            font-size: 25px;
+            margin-bottom: 18px;
+        }
 
-    .icon {
-      font-size: 48px;
-      margin-bottom: 15px;
-    }
+        p {
+            color: #596579;
+            font-size: 17px;
+            line-height: 1.8;
+        }
 
-    h2 {
-      color: #0b3c5d;
-      font-size: 23px;
-      margin-bottom: 15px;
-    }
-
-    p {
-      font-size: 16px;
-      line-height: 1.8;
-      color: #475569;
-    }
-
-    .btn {
-      display: inline-block;
-      margin-top: 18px;
-      padding: 13px 25px;
-      background: #0b3c5d;
-      color: white;
-      text-decoration: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-    }
-
-    .btn:hover {
-      background: #e67e22;
-    }
-
-    .timer {
-      margin-top: 20px;
-      font-size: 14px;
-      color: #64748b;
-    }
-
-    #count {
-      color: #e67e22;
-      font-weight: bold;
-    }
-  </style>
+        .footer {
+            margin-top: 30px;
+            font-size: 13px;
+            color: #929baa;
+        }
+    </style>
 </head>
 
 <body>
 
-  <div class="container">
+    <div class="container">
 
-    <div class="icon">🔔</div>
+        <div class="icon">🔧</div>
 
-    <h2>महत्वपूर्ण सूचना</h2>
+        <h1>यह पेज अस्थायी रूप से बंद है।</h1>
 
-    <p>
-      इस पेज को स्थाई रूप से बंद कर दिया गया है।
-      अब इसकी सभी नवीनतम जानकारी नए पेज पर उपलब्ध है।
-    </p>
+        <p>
+            सेवाएँ जल्द ही पुनः प्रारंभ की जाएँगी।
+            <br>
+            असुविधा के लिए खेद है।
+        </p>
 
-    <p>
-      कृपया नीचे दिए गए बटन पर क्लिक करें
-      या ऑटो रीडायरेक्ट होने की प्रतीक्षा करें।
-    </p>
+        <div class="footer">
+            धन्यवाद!
+        </div>
 
-    <a class="btn"
-       href="https://deomandsaur.gmsharipura.in/ankan-guide.html#links">
-       नए पेज पर जाएं →
-    </a>
-
-    <div class="timer">
-      <span id="count">5</span> सेकंड में आप नए पेज पर पहुंच जाएंगे।
     </div>
-
-  </div>
-
-  <script>
-    const newPage =
-      "https://deomandsaur.gmsharipura.in/ankan-guide.html#links";
-
-    let seconds = 5;
-
-    const timer = setInterval(function () {
-      seconds--;
-      document.getElementById("count").textContent = seconds;
-
-      if (seconds <= 0) {
-        clearInterval(timer);
-        window.location.replace(newPage);
-      }
-    }, 1000);
-  </script>
 
 </body>
 </html>
