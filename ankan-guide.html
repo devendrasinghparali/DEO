@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1459d8" />
+<title>अंकन प्रपत्र – शिक्षकों के लिए निर्देश व सभी लिंक</title>
+<style>
+  :root{--or:#ff8f5c;--or2:#f47b4f;--bd:#f4a47c;--navy:#1b2a6b;--rail:#1459d8;--lab:#1b7ba3;--red:#b83030;--bg:#eef0f5;--ink:#222a3a;--ok:#16803c;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Devanagari",Roboto,sans-serif;font-size:14.5px;line-height:1.55;padding-left:46px}
+  #rail{position:fixed;left:0;top:0;bottom:0;width:46px;background:var(--rail);z-index:30;display:flex;flex-direction:column;align-items:center;padding-top:calc(10px + env(safe-area-inset-top,0));gap:10px;font-size:20px}
+  #rail a{color:#fff;text-decoration:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+  #rail a:active{background:rgba(255,255,255,.2)}
+  .crumb{background:#fff;padding:calc(11px + env(safe-area-inset-top,0)) 12px 11px;display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;font-size:12.5px;font-weight:700}
+  .crumb i{font-style:normal;color:#8a93a8}
+  .pcard{background:#fff;margin:12px;border:1px solid var(--bd);border-radius:4px;padding:0 0 14px;max-width:1100px}
+  @media (min-width:900px){.pcard{margin-left:auto;margin-right:auto}}
+  .phead{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+  .pill{background:var(--or2);color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:9px 14px;white-space:nowrap}
+  .phead h1{flex:1;min-width:180px;margin:0;text-align:center;font-size:17px;color:var(--red)}
+  .fs{margin:24px 12px 6px;border:1.5px solid var(--bd);border-radius:6px;padding:20px 12px 14px;position:relative;min-width:0;display:block}
+  .fs>legend{position:absolute;top:-17px;left:14px;background:#fff;border:1.5px solid var(--bd);border-radius:10px;padding:4px 12px;color:#0f2f7a;font-weight:700;font-size:14px;width:auto;float:none}
+  .steps{list-style:none;margin:0;padding:0;counter-reset:s}
+  .steps li{counter-increment:s;position:relative;padding:10px 10px 10px 50px;margin-bottom:8px;border:1px solid #f1d5c4;border-radius:8px;background:#fffaf6}
+  .steps li::before{content:counter(s);position:absolute;left:10px;top:10px;width:30px;height:30px;border-radius:50%;background:var(--or2);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .steps b{color:var(--navy)}
+  .box{border-radius:8px;padding:10px 12px;margin:10px 0;font-weight:600}
+  .box.warn{background:var(--warnbg);color:#7a3d06;border:1px solid #f6d58a}
+  .box.bad{background:var(--badbg);color:#8e1b1b;border:1px solid #f5b5b5}
+  .box.ok{background:var(--okbg);color:#14532d;border:1px solid #a7e3bd}
+  .box ul{margin:6px 0 0;padding-left:20px;font-weight:500}
+  ul.pl{margin:6px 0;padding-left:20px}
+  .bg{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+  .bg.s{background:var(--okbg);color:var(--ok)}.bg.p{background:var(--badbg);color:var(--bad)}.bg.d{background:var(--warnbg);color:var(--warn)}.bg.u{background:#ede9fe;color:#6d28d9}
+  .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .lk{display:block;text-decoration:none;color:var(--ink);border:1.5px solid var(--bd);border-radius:8px;padding:12px;background:#fff;font-weight:700}
+  .lk small{display:block;font-weight:500;color:#6b7690;margin-top:2px}
+  .lk:active{background:#fff3ec}
+  .lk.f{border-left:6px solid #16a34a}.lk.r{border-left:6px solid var(--rail)}
+  h3.sec{margin:14px 0 8px;color:var(--navy);font-size:14.5px;border-bottom:2px solid var(--bd);padding-bottom:4px}
+  details{border:1px solid #f1d5c4;border-radius:8px;margin-bottom:8px;background:#fff}
+  details summary{cursor:pointer;padding:10px 12px;font-weight:800;color:var(--navy)}
+  details p{margin:0;padding:0 12px 12px}
+  .ftr{padding:14px 18px 26px;font-size:12.5px;font-weight:700}
+  .pr{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:7px;padding:9px 14px;font-weight:800;cursor:pointer}
+  @media print{#rail,.noprint{display:none}body{padding:0;background:#fff}.pcard{border:0;margin:0}details{display:block}details[open] summary{display:block}}
+</style>
+</head>
+<body>
+<nav id="rail"><a href="#links" title="लिंक">🔗</a><a href="#rules" title="निर्देश">📝</a><a href="#faq" title="सवाल-जवाब">❓</a></nav>
+
+<div class="crumb"><span>Home</span><i>›</i><span>अंकन</span><i>›</i><b>शिक्षक निर्देश</b></div>
+
+<div class="pcard">
+  <div class="phead"><span class="pill">Ankan Guide</span><h1>अंकन प्रपत्र (कक्षा 9 व 10) – शिक्षकों के लिए निर्देश व सभी लिंक</h1></div>
+
+  <fieldset class="fs" id="links"><legend>प्रपत्र व रिपोर्ट लिंक</legend>
+    <p style="margin:0 0 4px">अपनी <b>कक्षा</b> और <b>विषय</b> का सही पेज खोलें। हर विषय का प्रपत्र अलग है और उसका रिपोर्ट पेज भी अलग है।</p>
+
+    <h3 class="sec">📝 कक्षा 9 – प्रपत्र भरें</h3>
+    <div class="lgrid">
+      <a class="lk f" href="class9-maths-form.html">गणित<small>कक्षा 9 · प्रपत्र</small></a>
+      <a class="lk f" href="class9-english-form.html">अंग्रेजी<small>कक्षा 9 · प्रपत्र</small></a>
+      <a class="lk f" href="class9-science-form.html">विज्ञान<small>कक्षा 9 · प्रपत्र</small></a>
+      <a class="lk f" href="class9-social-form.html">सामाजिक विज्ञान<small>कक्षा 9 · प्रपत्र</small></a>
+    </div>
+    <h3 class="sec">📝 कक्षा 10 – प्रपत्र भरें</h3>
+    <div class="lgrid">
+      <a class="lk f" href="class10-maths-form.html">गणित<small>कक्षा 10 · प्रपत्र</small></a>
+      <a class="lk f" href="class10-english-form.html">अंग्रेजी<small>कक्षा 10 · प्रपत्र</small></a>
+      <a class="lk f" href="class10-science-form.html">विज्ञान<small>कक्षा 10 · प्रपत्र</small></a>
+      <a class="lk f" href="class10-social-form.html">सामाजिक विज्ञान<small>कक्षा 10 · प्रपत्र</small></a>
+    </div>
+    <h3 class="sec">📃 कक्षा 9 – रिपोर्ट देखें (सेव हुआ या नहीं)</h3>
+    <div class="lgrid">
+      <a class="lk r" href="class9-maths-report.html">गणित<small>कक्षा 9 · रिपोर्ट</small></a>
+      <a class="lk r" href="class9-english-report.html">अंग्रेजी<small>कक्षा 9 · रिपोर्ट</small></a>
+      <a class="lk r" href="class9-science-report.html">विज्ञान<small>कक्षा 9 · रिपोर्ट</small></a>
+      <a class="lk r" href="class9-social-report.html">सामाजिक विज्ञान<small>कक्षा 9 · रिपोर्ट</small></a>
+    </div>
+    <h3 class="sec">📃 कक्षा 10 – रिपोर्ट देखें (सेव हुआ या नहीं)</h3>
+    <div class="lgrid">
+      <a class="lk r" href="class10-maths-report.html">गणित<small>कक्षा 10 · रिपोर्ट</small></a>
+      <a class="lk r" href="class10-english-report.html">अंग्रेजी<small>कक्षा 10 · रिपोर्ट</small></a>
+      <a class="lk r" href="class10-science-report.html">विज्ञान<small>कक्षा 10 · रिपोर्ट</small></a>
+      <a class="lk r" href="class10-social-report.html">सामाजिक विज्ञान<small>कक्षा 10 · रिपोर्ट</small></a>
+    </div>
+  </fieldset>
+
+  <fieldset class="fs" id="rules"><legend>प्रपत्र कैसे भरें (क्रम से)</legend>
+    <ol class="steps">
+      <li><b>सही पेज खोलें।</b> ऊपर से अपनी कक्षा व अपने विषय का प्रपत्र चुनें। (गणित शिक्षक केवल गणित का, अंग्रेजी शिक्षक केवल अंग्रेजी का आदि।)</li>
+      <li><b>UDISE कोड डालें।</b> "School UDISE Code" में 11 अंकों का कोड लिखें। 11 अंक पूरे होते ही (या Search दबाने पर) शाला का नाम, ब्लॉक, संकुल, बच्चों की सूची और पहले से सेव किया हुआ डाटा अपने-आप आ जाता है। बार-बार कोई बटन दबाने की ज़रूरत नहीं।</li>
+      <li><b>शिक्षक की जानकारी भरें।</b> अध्यापनकर्ता का नाम, पद और सही 10 अंकों का मोबाइल नंबर भरें (नाम व मोबाइल ज़रूरी हैं)।</li>
+      <li><b>"Chapter Marks Setup" में पूछे गए अंक भरें।</b> हर अध्याय में परीक्षा/मूल्यांकन में जितने अंक पूछे गए, वे लिखें। यह पूरी कक्षा के लिए एक ही बार भरना है। इसके बिना कोई बच्चा सेव नहीं होगा।</li>
+      <li><b>बच्चे के अंक भरें।</b> दो तरीके हैं:
+        <ul class="pl">
+          <li><b>सूची:</b> बच्चे की पंक्ति में ✎ दबाएँ, अध्यायवार अंक लिखें।</li>
+          <li><b>तालिका (अंक भरें):</b> "तालिका" टैब में एक ही पंक्ति में सारे अध्यायों के अंक लिखें।</li>
+        </ul>
+      </li>
+      <li><b>हर बच्चे के सामने "💾 सेव" दबाएँ।</b> सेव करने पर ही डाटा सर्वर पर जाता है। पूरी तालिका एक साथ जमा करने का विकल्प नहीं है — एक-एक बच्चा सेव होता है।</li>
+      <li><b>अनुपस्थित बच्चा।</b> जो बच्चा परीक्षा में अनुपस्थित था उसके सामने "🚫 अनुपस्थित" पर टिक करें और सेव करें। उसके अंक नहीं भरने हैं।</li>
+      <li><b>सेव के बाद बदलाव।</b> सेव होते ही बच्चा लॉक हो जाता है (🔒) और "✎ अपडेट" का बटन आता है। अंक सुधारने हों तो पहले "अपडेट" दबाएँ, अंक बदलें और फिर दोबारा "सेव" दबाएँ।</li>
+      <li><b>सभी बच्चे पूरे करें।</b> जब तक सूची में "⏳ बाकी" लिखे बच्चे हैं, तब तक प्रपत्र अधूरा है। "बाकी" फ़िल्टर दबाकर छूटे बच्चे देखें।</li>
+      <li><b>जाँच व डाउनलोड।</b> "📋 पूरा प्रपत्र व्यू" से पूरी कक्षा का प्रपत्र देखें/प्रिंट करें। "Export To Excel" से पूरी कक्षा की Excel फ़ाइल डाउनलोड करें।</li>
+    </ol>
+
+    <h3 class="sec">स्थिति के निशान (सूची में)</h3>
+    <p><span class="bg s">✔ सेव</span> सर्वर पर सेव हो चुका (लॉक) &nbsp; <span class="bg u">✎ अपडेट जारी</span> बदलाव चल रहा है, दोबारा सेव करें &nbsp; <span class="bg d">✎ ड्राफ्ट – सेव नहीं</span> अंक भरे हैं पर सेव नहीं किए &nbsp; <span class="bg p">⏳ बाकी</span> अभी कुछ नहीं भरा</p>
+
+    <div class="box bad"><b>⚠ ज़रूरी नियम</b>
+      <ul>
+        <li>कोई भी बच्चा <b>बिना अंक के</b> सेव नहीं होगा — या तो कम से कम एक अध्याय के अंक भरें या उसे <b>अनुपस्थित</b> मार्क करें।</li>
+        <li>किसी अध्याय में <b>पूछे गए अंकों से ज़्यादा</b> अंक नहीं भरे जा सकते।</li>
+        <li>सिर्फ़ टाइप करने से डाटा केवल <b>आपके इसी फ़ोन</b> में रहता है। दूसरे फ़ोन/कंप्यूटर पर दिखाने के लिए <b>"सेव" दबाना ज़रूरी है</b>।</li>
+        <li>"सेव हो रहा है..." लिखा हो तब <b>पेज बंद न करें</b>। "✔ सेव हो गया" आने के बाद ही आगे बढ़ें।</li>
+      </ul>
+    </div>
+    <div class="box warn"><b>💡 सुझाव</b>
+      <ul>
+        <li>पहली बार स्कूल खोलने पर सूची आने में कुछ सेकंड लगते हैं; इंटरनेट अच्छा हो तो ही खोलें।</li>
+        <li>इंटरनेट कमज़ोर हो तो पेज 3 बार अपने-आप कोशिश करता है। फिर भी न हो तो "सेव नहीं हुआ" लिखा आएगा — इंटरनेट देखकर दोबारा "सेव" दबाएँ। टाइप किया डाटा फ़ोन में सुरक्षित रहता है।</li>
+        <li>कोई विद्यार्थी सूची में न हो तो "➕ विद्यार्थी जोड़ें" से नाम व Scholar/Samagra नंबर डालकर जोड़ें।</li>
+        <li>अपना डाटा जाँचने के लिए अपने विषय का <b>रिपोर्ट पेज</b> खोलें, UDISE डालें — वहाँ सेव और बाकी बच्चे दिखेंगे।</li>
+      </ul>
+    </div>
+  </fieldset>
+
+  <fieldset class="fs"><legend>रिपोर्ट पेज कैसे देखें</legend>
+    <ol class="steps">
+      <li>ऊपर से अपनी कक्षा व विषय का <b>रिपोर्ट</b> पेज खोलें।</li>
+      <li>UDISE कोड डालें — बच्चों की सूची, कितने सेव हुए, कितने बाकी और कितने अनुपस्थित हैं, सब दिखेगा।</li>
+      <li>"सभी / सेव / बाकी / अनुपस्थित" बटन से सूची छाँटें। बच्चे के आगे ◉ दबाकर उसके अध्यायवार अंक देखें।</li>
+      <li>"पूरा प्रपत्र व्यू" व "Export To Excel" से पूरी कक्षा का प्रपत्र देखें/डाउनलोड करें। रिपोर्ट पेज पर कुछ बदला नहीं जा सकता।</li>
+    </ol>
+  </fieldset>
+
+  <fieldset class="fs" id="faq"><legend>अक्सर आने वाली समस्याएँ</legend>
+    <details><summary>बच्चों की सूची नहीं आई / कम आई</summary><p>UDISE कोड दोबारा जाँचें (11 अंक)। फिर भी न आए तो इंटरनेट देखकर पेज दोबारा खोलें और कोड डालें। जो बच्चे सूची में नहीं हैं उन्हें "➕ विद्यार्थी जोड़ें" से जोड़ें।</p></details>
+    <details><summary>"सेव" दबाने पर संदेश आया – पूछे गए अंक भरें</summary><p>ऊपर "Chapter Marks Setup" में हर अध्याय के पूछे गए अंक भरें, फिर सेव करें।</p></details>
+    <details><summary>"अंक पूछे गए अंकों से अधिक हैं"</summary><p>लाल निशान वाले अध्याय में अंक सुधारें — वे उस अध्याय के पूछे गए अंकों से ज़्यादा नहीं हो सकते।</p></details>
+    <details><summary>सेव हो गया पर अंक बदलने हैं</summary><p>बच्चे के सामने "✎ अपडेट" दबाएँ, अंक सुधारें और फिर "💾 सेव" दबाएँ।</p></details>
+    <details><summary>दूसरे फ़ोन पर मेरा भरा डाटा नहीं दिख रहा</summary><p>जो बच्चे "सेव" हो चुके हैं वे नए फ़ोन पर UDISE डालते ही दिख जाते हैं। जो सिर्फ़ टाइप किए गए थे (ड्राफ्ट) वे सिर्फ़ पुराने फ़ोन में हैं — उसी फ़ोन से खोलकर सेव करें।</p></details>
+    <details><summary>"सेव नहीं हुआ (नेटवर्क/सर्वर समस्या)" आया</summary><p>इंटरनेट जाँचें और फिर "सेव" दबाएँ। बार-बार यही आए तो संदेश का स्क्रीनशॉट अपने संकुल/ब्लॉक समन्वयक को भेजें।</p></details>
+    <details><summary>ब्लॉक / संकुल अपने-आप नहीं भरा</summary><p>UDISE से न मिलने पर ये खाने खुले रहते हैं — अपना सही ब्लॉक व संकुल लिखें।</p></details>
+    <div class="noprint" style="margin-top:10px"><button class="pr" onclick="window.print()">🖨 निर्देश प्रिंट करें</button></div>
+  </fieldset>
+</div>
+<div class="ftr">2026 © M.P. School Education Department – अंकन प्रपत्र, जिला मंदसौर</div>
+</body>
+</html>
