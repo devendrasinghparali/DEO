@@ -101,7 +101,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, getDocs, query, where, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, query, where, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const db = getFirestore(initializeApp({
       apiKey: "AIzaSyCxk16OtY3tvYgp8QVjDp4_l3rp5I0ychg",
       authDomain: "th-mandsaur.firebaseapp.com",
@@ -154,12 +154,31 @@ async function loadDirectory() {
   snaps.forEach((sn) => { if (sn && sn.exists() && Array.isArray(sn.data().items)) sn.data().items.forEach((x) => { if (x && x.dise) mm.set(String(x.dise), { dise: String(x.dise), school: x.school || "", block: x.block || "", sankul: x.sankul || "" }); }); });
   return [...mm.values()];
 }
+// Firestore structured query की अधिकतम सीमा से नीचे छोटे बैच में सभी रिकॉर्ड पढ़ें।
+const READ_PAGE_SIZE = 1000;
+async function getAllDocsPaged(baseQuery) {
+  const docs = [];
+  let cursor = null, reads = 0;
+  while (true) {
+    const pageQuery = cursor
+      ? query(baseQuery, startAfter(cursor), limit(READ_PAGE_SIZE))
+      : query(baseQuery, limit(READ_PAGE_SIZE));
+    const snap = await getDocs(pageQuery);
+    reads += Math.max(1, snap.size);
+    docs.push(...snap.docs);
+    if (snap.size < READ_PAGE_SIZE) break;
+    cursor = snap.docs[snap.docs.length - 1];
+  }
+  return { docs, reads };
+}
 async function loadBlockRaw(cls, blk, hints, fresh) {
   const ck = "deo-cache-" + cls + "-" + blk, c = getJ(ck);
   if (!fresh && c && c.t && Date.now() - c.t < CACHE_TTL && Array.isArray(c.rows)) return { rows: c.rows, reads: 0, cached: true };
   const f = [where("cls", "==", cls)]; if (blk) f.push(where("block", "==", blk));
-  const [sm, cf] = await Promise.all([getDocs(query(collection(db, "studentMarks"), ...f, limit(40000))), getDocs(query(collection(db, "classForms"), ...f, limit(5000)))]);
-  const reads = Math.max(1, sm.size) + Math.max(1, cf.size); addReads(reads);
+  const smBase = query(collection(db, "studentMarks"), ...f);
+  const cfBase = query(collection(db, "classForms"), ...f);
+  const [sm, cf] = await Promise.all([getAllDocsPaged(smBase), getAllDocsPaged(cfBase)]);
+  const reads = sm.reads + cf.reads; addReads(reads);
   const by = new Map(), get = (d, s) => { const k = d + "|" + s; if (!by.has(k)) by.set(k, { dise: d, sub: s, form: null, recs: [] }); return by.get(k); };
   cf.docs.forEach((d) => { const x = d.data(); if (x && x.dise && SUBS.includes(x.subject)) { const g = get(String(x.dise), x.subject); if (!g.form || String(x.updatedAt || "") > String(g.form.updatedAt || "")) g.form = x; } });
   sm.docs.forEach((d) => { const x = d.data(); if (x && x.dise && SUBS.includes(x.subject)) get(String(x.dise), x.subject).recs.push(x); });
